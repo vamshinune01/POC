@@ -18,6 +18,12 @@ public class RestaurantBotPOCDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<Restaurant> Restaurants => Set<Restaurant>();
+    public DbSet<MenuCategory> MenuCategories => Set<MenuCategory>();
+    public DbSet<MenuItem> MenuItems => Set<MenuItem>();
+    public DbSet<SpiceLevel> SpiceLevels => Set<SpiceLevel>();
+    public DbSet<MenuItemSpiceLevel> MenuItemSpiceLevels => Set<MenuItemSpiceLevel>();
+    public DbSet<AddOn> AddOns => Set<AddOn>();
+    public DbSet<MenuItemAddOn> MenuItemAddOns => Set<MenuItemAddOn>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

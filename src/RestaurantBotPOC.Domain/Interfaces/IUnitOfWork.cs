@@ -23,6 +23,26 @@ public interface IUnitOfWork : IDisposable
     IRestaurantRepository Restaurants { get; }
 
     /// <summary>
+    /// Gets the repository instance for MenuCategories.
+    /// </summary>
+    IMenuCategoryRepository MenuCategories { get; }
+
+    /// <summary>
+    /// Gets the repository instance for MenuItems.
+    /// </summary>
+    IMenuItemRepository MenuItems { get; }
+
+    /// <summary>
+    /// Gets the repository instance for AddOns.
+    /// </summary>
+    IAddOnRepository AddOns { get; }
+
+    /// <summary>
+    /// Gets the repository instance for SpiceLevels.
+    /// </summary>
+    ISpiceLevelRepository SpiceLevels { get; }
+
+    /// <summary>
     /// Commits all changes made in this unit of work to the database.
     /// </summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

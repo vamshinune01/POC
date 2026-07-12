@@ -1,0 +1,22 @@
+using Microsoft.EntityFrameworkCore;
+using RestaurantBotPOC.Domain.Entities;
+using RestaurantBotPOC.Domain.Interfaces;
+using RestaurantBotPOC.Persistence.Context;
+
+namespace RestaurantBotPOC.Persistence.Repositories;
+
+/// <summary>
+/// Implements database read/write queries for SpiceLevel entities.
+/// </summary>
+public class SpiceLevelRepository : GenericRepository<SpiceLevel>, ISpiceLevelRepository
+{
+    public SpiceLevelRepository(RestaurantBotPOCDbContext context) : base(context)
+    {
+    }
+
+    public async Task<bool> IsReferencedAsync(Guid spiceLevelId)
+    {
+        return await Context.MenuItemSpiceLevels
+            .AnyAsync(ms => ms.SpiceLevelId == spiceLevelId);
+    }
+}

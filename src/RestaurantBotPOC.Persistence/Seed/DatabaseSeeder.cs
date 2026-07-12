@@ -140,6 +140,140 @@ public static class DatabaseSeeder
                     await context.SaveChangesAsync();
                 }
             }
+
+            // Seed Spice Levels
+            var hasSpice = await context.SpiceLevels.AnyAsync();
+            var noneSpiceId = Guid.Parse("11111111-0000-0000-0000-000000000000");
+            var mildSpiceId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+            var mediumSpiceId = Guid.Parse("11111111-2222-2222-2222-222222222222");
+            var hotSpiceId = Guid.Parse("11111111-3333-3333-3333-333333333333");
+            var extraHotSpiceId = Guid.Parse("11111111-4444-4444-4444-444444444444");
+
+            if (!hasSpice)
+            {
+                logger.LogInformation("Seeding default spice levels...");
+                var spiceLevels = new List<SpiceLevel>
+                {
+                    new() { Id = noneSpiceId, Name = "None", DisplayOrder = 0, IsActive = true },
+                    new() { Id = mildSpiceId, Name = "Mild", DisplayOrder = 1, IsActive = true },
+                    new() { Id = mediumSpiceId, Name = "Medium", DisplayOrder = 2, IsActive = true },
+                    new() { Id = hotSpiceId, Name = "Hot", DisplayOrder = 3, IsActive = true },
+                    new() { Id = extraHotSpiceId, Name = "Extra Hot", DisplayOrder = 4, IsActive = true }
+                };
+                await context.SpiceLevels.AddRangeAsync(spiceLevels);
+                await context.SaveChangesAsync();
+            }
+
+            // Seed Menu Category
+            var biryaniCategoryId = Guid.Parse("D1111111-1111-1111-1111-111111111111");
+            var hasCategories = await context.MenuCategories.IgnoreQueryFilters().AnyAsync(c => c.RestaurantId == demoRestaurantId);
+            if (!hasCategories)
+            {
+                logger.LogInformation("Seeding default menu category...");
+                var category = new MenuCategory
+                {
+                    Id = biryaniCategoryId,
+                    RestaurantId = demoRestaurantId,
+                    Name = "Biryani",
+                    Description = "Aromatic rice dishes cooked with spices and meat or vegetables.",
+                    DisplayOrder = 0,
+                    IsActive = true,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedBy = "System Seeder"
+                };
+                await context.MenuCategories.AddAsync(category);
+                await context.SaveChangesAsync();
+            }
+
+            // Seed Add-Ons
+            var eggAddOnId = Guid.Parse("E1111111-1111-1111-1111-111111111111");
+            var chickenAddOnId = Guid.Parse("E2222222-2222-2222-2222-222222222222");
+            var raitaAddOnId = Guid.Parse("E3333333-3333-3333-3333-333333333333");
+            var hasAddOns = await context.AddOns.IgnoreQueryFilters().AnyAsync(a => a.RestaurantId == demoRestaurantId);
+            if (!hasAddOns)
+            {
+                logger.LogInformation("Seeding default add-ons...");
+                var addOns = new List<AddOn>
+                {
+                    new()
+                    {
+                        Id = eggAddOnId,
+                        RestaurantId = demoRestaurantId,
+                        Name = "Extra Egg",
+                        Description = "Add an extra boiled egg to your dish.",
+                        Price = 1.50m,
+                        IsAvailable = true,
+                        DisplayOrder = 0,
+                        CreatedDate = DateTime.UtcNow,
+                        CreatedBy = "System Seeder"
+                    },
+                    new()
+                    {
+                        Id = chickenAddOnId,
+                        RestaurantId = demoRestaurantId,
+                        Name = "Extra Chicken",
+                        Description = "Add extra spiced chicken meat.",
+                        Price = 3.50m,
+                        IsAvailable = true,
+                        DisplayOrder = 1,
+                        CreatedDate = DateTime.UtcNow,
+                        CreatedBy = "System Seeder"
+                    },
+                    new()
+                    {
+                        Id = raitaAddOnId,
+                        RestaurantId = demoRestaurantId,
+                        Name = "Raita",
+                        Description = "Cool yogurt cucumber sauce.",
+                        Price = 1.00m,
+                        IsAvailable = true,
+                        DisplayOrder = 2,
+                        CreatedDate = DateTime.UtcNow,
+                        CreatedBy = "System Seeder"
+                    }
+                };
+                await context.AddOns.AddRangeAsync(addOns);
+                await context.SaveChangesAsync();
+            }
+
+            // Seed Menu Item (Chicken Dum Biryani)
+            var biryaniItemId = Guid.Parse("F1111111-1111-1111-1111-111111111111");
+            var hasMenuItems = await context.MenuItems.IgnoreQueryFilters().AnyAsync(m => m.RestaurantId == demoRestaurantId);
+            if (!hasMenuItems)
+            {
+                logger.LogInformation("Seeding default menu item...");
+                var item = new MenuItem
+                {
+                    Id = biryaniItemId,
+                    RestaurantId = demoRestaurantId,
+                    CategoryId = biryaniCategoryId,
+                    Name = "Chicken Dum Biryani",
+                    Description = "Fragrant long-grain basmati rice layered with spiced chicken, cooked on dum.",
+                    ShortDescription = "Fragrant basmati rice with spiced chicken.",
+                    Price = 14.99m,
+                    PreparationTimeMinutes = 20,
+                    IsVegetarian = false,
+                    IsVegan = false,
+                    IsGlutenFree = true,
+                    IsAvailable = true,
+                    DisplayOrder = 0,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedBy = "System Seeder"
+                };
+
+                // Link spice levels (Medium, Hot, Extra Hot)
+                item.MenuItemSpiceLevels.Add(new MenuItemSpiceLevel { Id = Guid.NewGuid(), SpiceLevelId = mediumSpiceId, MenuItemId = biryaniItemId });
+                item.MenuItemSpiceLevels.Add(new MenuItemSpiceLevel { Id = Guid.NewGuid(), SpiceLevelId = hotSpiceId, MenuItemId = biryaniItemId });
+                item.MenuItemSpiceLevels.Add(new MenuItemSpiceLevel { Id = Guid.NewGuid(), SpiceLevelId = extraHotSpiceId, MenuItemId = biryaniItemId });
+
+                // Link add-ons (Extra Egg, Extra Chicken, Raita)
+                item.MenuItemAddOns.Add(new MenuItemAddOn { Id = Guid.NewGuid(), AddOnId = eggAddOnId, MenuItemId = biryaniItemId });
+                item.MenuItemAddOns.Add(new MenuItemAddOn { Id = Guid.NewGuid(), AddOnId = chickenAddOnId, MenuItemId = biryaniItemId });
+                item.MenuItemAddOns.Add(new MenuItemAddOn { Id = Guid.NewGuid(), AddOnId = raitaAddOnId, MenuItemId = biryaniItemId });
+
+                await context.MenuItems.AddAsync(item);
+                await context.SaveChangesAsync();
+            }
         }
         catch (Exception ex)
         {

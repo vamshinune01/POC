@@ -15,6 +15,10 @@ public class UnitOfWork : IUnitOfWork
     private IUserRepository? _users;
     private IGenericRepository<Role>? _roles;
     private IRestaurantRepository? _restaurants;
+    private IMenuCategoryRepository? _menuCategories;
+    private IMenuItemRepository? _menuItems;
+    private IAddOnRepository? _addOns;
+    private ISpiceLevelRepository? _spiceLevels;
 
     public UnitOfWork(RestaurantBotPOCDbContext context)
     {
@@ -26,6 +30,14 @@ public class UnitOfWork : IUnitOfWork
     public IGenericRepository<Role> Roles => _roles ??= new GenericRepository<Role>(_context);
 
     public IRestaurantRepository Restaurants => _restaurants ??= new RestaurantRepository(_context);
+
+    public IMenuCategoryRepository MenuCategories => _menuCategories ??= new MenuCategoryRepository(_context);
+
+    public IMenuItemRepository MenuItems => _menuItems ??= new MenuItemRepository(_context);
+
+    public IAddOnRepository AddOns => _addOns ??= new AddOnRepository(_context);
+
+    public ISpiceLevelRepository SpiceLevels => _spiceLevels ??= new SpiceLevelRepository(_context);
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
