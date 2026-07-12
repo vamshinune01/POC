@@ -122,6 +122,7 @@ try
 
     // 7. Request pipeline configuration
     app.UseMiddleware<ExceptionMiddleware>();
+    app.UseMiddleware<BotApiKeyMiddleware>();
 
     if (app.Environment.IsDevelopment())
     {

@@ -34,6 +34,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPaymentService, PaymentService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IBotOrderingService, BotOrderingService>();
 
         return services;
     }

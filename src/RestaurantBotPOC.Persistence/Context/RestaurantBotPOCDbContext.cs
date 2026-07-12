@@ -32,6 +32,7 @@ public class RestaurantBotPOCDbContext : DbContext
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<OrderItemAddOn> OrderItemAddOns => Set<OrderItemAddOn>();
     public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<BotSession> BotSessions => Set<BotSession>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
