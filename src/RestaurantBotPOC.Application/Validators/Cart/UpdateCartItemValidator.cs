@@ -1,0 +1,16 @@
+using FluentValidation;
+using RestaurantBotPOC.Contracts.DTOs.Cart;
+
+namespace RestaurantBotPOC.Application.Validators.Cart;
+
+/// <summary>
+/// Validates requests to update an existing cart item.
+/// </summary>
+public class UpdateCartItemValidator : AbstractValidator<UpdateCartItemRequest>
+{
+    public UpdateCartItemValidator()
+    {
+        RuleFor(x => x.Quantity)
+            .GreaterThan(0).WithMessage("Quantity must be greater than zero.");
+    }
+}

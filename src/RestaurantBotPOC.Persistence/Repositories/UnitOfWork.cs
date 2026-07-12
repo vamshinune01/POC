@@ -19,6 +19,9 @@ public class UnitOfWork : IUnitOfWork
     private IMenuItemRepository? _menuItems;
     private IAddOnRepository? _addOns;
     private ISpiceLevelRepository? _spiceLevels;
+    private ICustomerRepository? _customers;
+    private ICartRepository? _carts;
+    private ICartItemRepository? _cartItems;
 
     public UnitOfWork(RestaurantBotPOCDbContext context)
     {
@@ -38,6 +41,12 @@ public class UnitOfWork : IUnitOfWork
     public IAddOnRepository AddOns => _addOns ??= new AddOnRepository(_context);
 
     public ISpiceLevelRepository SpiceLevels => _spiceLevels ??= new SpiceLevelRepository(_context);
+
+    public ICustomerRepository Customers => _customers ??= new CustomerRepository(_context);
+
+    public ICartRepository Carts => _carts ??= new CartRepository(_context);
+
+    public ICartItemRepository CartItems => _cartItems ??= new CartItemRepository(_context);
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

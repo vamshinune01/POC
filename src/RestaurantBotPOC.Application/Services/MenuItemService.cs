@@ -200,4 +200,35 @@ public class MenuItemService : IMenuItemService
         _logger.LogInformation("Menu Item Deleted: ID {Id}", id);
         return ApiResponse<bool>.SuccessResponse(true, "Menu item deleted successfully.");
     }
+
+    public async Task<ApiResponse<CustomerMenuResponse>> GetCustomerMenuAsync(Guid restaurantId, string? categoryName)
+    {
+        // 1. Fetch active categories for the restaurant
+        var categoriesResult = await _unitOfWork.MenuCategories.GetPagedAsync(
+            1, 100,
+            c => c.RestaurantId == restaurantId && c.IsActive && !c.IsDeleted &&
+                 (string.IsNullOrEmpty(categoryName) || c.Name.ToLower() == categoryName.ToLower()),
+            null,
+            null
+        );
+
+        var categories = categoriesResult.Items;
+
+        // 2. Fetch available items for the restaurant
+        var itemsResult = await _unitOfWork.MenuItems.GetPagedAsync(
+            1, 1000,
+            m => m.RestaurantId == restaurantId && m.IsAvailable && !m.IsDeleted &&
+                 (string.IsNullOrEmpty(categoryName) || categories.Select(c => c.Id).Contains(m.CategoryId)),
+            null,
+            "MenuItemSpiceLevels.SpiceLevel,MenuItemAddOns.AddOn"
+        );
+
+        var response = new CustomerMenuResponse
+        {
+            Categories = _mapper.Map<List<MenuCategoryDto>>(categories.ToList()),
+            MenuItems = _mapper.Map<List<MenuItemDto>>(itemsResult.Items.ToList())
+        };
+
+        return ApiResponse<CustomerMenuResponse>.SuccessResponse(response);
+    }
 }

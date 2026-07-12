@@ -274,6 +274,61 @@ public static class DatabaseSeeder
                 await context.MenuItems.AddAsync(item);
                 await context.SaveChangesAsync();
             }
+
+            // Seed Customer and Cart
+            var customerId = Guid.Parse("77777777-7777-7777-7777-777777777777");
+            var hasCustomer = await context.Customers.IgnoreQueryFilters().AnyAsync(c => c.Id == customerId);
+            if (!hasCustomer)
+            {
+                logger.LogInformation("Seeding sample customer and cart...");
+                var customer = new Customer
+                {
+                    Id = customerId,
+                    RestaurantId = demoRestaurantId,
+                    FirstName = "John",
+                    LastName = "Smith",
+                    PhoneNumber = "5555551111",
+                    Email = "john.smith@example.com",
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedBy = "System Seeder"
+                };
+                await context.Customers.AddAsync(customer);
+
+                var cart = new Cart
+                {
+                    Id = Guid.Parse("88888888-8888-8888-8888-888888888888"),
+                    CustomerId = customerId,
+                    RestaurantId = demoRestaurantId,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedBy = "System Seeder"
+                };
+
+                var cartItem = new CartItem
+                {
+                    Id = Guid.Parse("99999999-9999-9999-9999-999999999999"),
+                    CartId = cart.Id,
+                    MenuItemId = biryaniItemId,
+                    Quantity = 1,
+                    UnitPrice = 14.99m,
+                    SpiceLevelId = mediumSpiceId,
+                    SpecialInstructions = "Extra spicy gravy",
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedBy = "System Seeder"
+                };
+
+                cartItem.CartItemAddOns.Add(new CartItemAddOn
+                {
+                    Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
+                    CartItemId = cartItem.Id,
+                    AddOnId = eggAddOnId,
+                    Price = 1.50m,
+                    CreatedDate = DateTime.UtcNow
+                });
+
+                cart.CartItems.Add(cartItem);
+                await context.Carts.AddAsync(cart);
+                await context.SaveChangesAsync();
+            }
         }
         catch (Exception ex)
         {

@@ -43,6 +43,21 @@ public interface IUnitOfWork : IDisposable
     ISpiceLevelRepository SpiceLevels { get; }
 
     /// <summary>
+    /// Gets the repository instance for Customers.
+    /// </summary>
+    ICustomerRepository Customers { get; }
+
+    /// <summary>
+    /// Gets the repository instance for Carts.
+    /// </summary>
+    ICartRepository Carts { get; }
+
+    /// <summary>
+    /// Gets the repository instance for CartItems.
+    /// </summary>
+    ICartItemRepository CartItems { get; }
+
+    /// <summary>
     /// Commits all changes made in this unit of work to the database.
     /// </summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

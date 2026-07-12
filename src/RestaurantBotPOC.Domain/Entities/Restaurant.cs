@@ -111,4 +111,9 @@ public class Restaurant : AuditableEntity
     /// Gets or sets the collection of users belonging to this restaurant.
     /// </summary>
     public ICollection<User> Users { get; set; } = new List<User>();
+
+    /// <summary>
+    /// Gets or sets the collection of customers registered for this restaurant.
+    /// </summary>
+    public ICollection<Customer> Customers { get; set; } = new List<Customer>();
 }

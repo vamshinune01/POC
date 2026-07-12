@@ -34,6 +34,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMenuItemRepository, MenuItemRepository>();
         services.AddScoped<IAddOnRepository, AddOnRepository>();
         services.AddScoped<ISpiceLevelRepository, SpiceLevelRepository>();
+        services.AddScoped<ICustomerRepository, CustomerRepository>();
+        services.AddScoped<ICartRepository, CartRepository>();
+        services.AddScoped<ICartItemRepository, CartItemRepository>();
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 
         return services;

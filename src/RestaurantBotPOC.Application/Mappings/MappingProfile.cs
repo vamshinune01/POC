@@ -3,6 +3,8 @@ using AutoMapper;
 using RestaurantBotPOC.Contracts.DTOs.Auth;
 using RestaurantBotPOC.Contracts.DTOs.Menu;
 using RestaurantBotPOC.Contracts.DTOs.Restaurant;
+using RestaurantBotPOC.Contracts.DTOs.Customer;
+using RestaurantBotPOC.Contracts.DTOs.Cart;
 using RestaurantBotPOC.Domain.Entities;
 
 namespace RestaurantBotPOC.Application.Mappings;
@@ -47,5 +49,21 @@ public class MappingProfile : Profile
 
         // SpiceLevel mappings
         CreateMap<SpiceLevel, SpiceLevelDto>().ReverseMap();
+
+        // Customer mappings
+        CreateMap<Customer, CustomerDto>().ReverseMap();
+        CreateMap<CreateCustomerRequest, Customer>();
+
+        // Cart mappings
+        CreateMap<Cart, CartDto>()
+            .ForMember(dest => dest.Items, opt => opt.MapFrom(src => src.CartItems));
+
+        CreateMap<CartItem, CartItemDto>()
+            .ForMember(dest => dest.MenuItemName, opt => opt.MapFrom(src => src.MenuItem != null ? src.MenuItem.Name : string.Empty))
+            .ForMember(dest => dest.SpiceLevelName, opt => opt.MapFrom(src => src.SpiceLevel != null ? src.SpiceLevel.Name : null))
+            .ForMember(dest => dest.AddOns, opt => opt.MapFrom(src => src.CartItemAddOns));
+
+        CreateMap<CartItemAddOn, CartItemAddOnDto>()
+            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.AddOn != null ? src.AddOn.Name : string.Empty));
     }
 }

@@ -14,4 +14,5 @@ public interface IMenuItemService
     Task<ApiResponse<MenuItemDto>> CreateAsync(CreateMenuItemRequest request);
     Task<ApiResponse<MenuItemDto>> UpdateAsync(Guid id, UpdateMenuItemRequest request);
     Task<ApiResponse<bool>> DeleteAsync(Guid id);
+    Task<ApiResponse<CustomerMenuResponse>> GetCustomerMenuAsync(Guid restaurantId, string? categoryName);
 }

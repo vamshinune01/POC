@@ -29,6 +29,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMenuItemService, MenuItemService>();
         services.AddScoped<IAddOnService, AddOnService>();
         services.AddScoped<ISpiceLevelService, SpiceLevelService>();
+        services.AddScoped<ICustomerService, CustomerService>();
+        services.AddScoped<ICartService, CartService>();
 
         return services;
     }
