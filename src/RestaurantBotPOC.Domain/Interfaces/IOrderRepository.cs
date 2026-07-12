@@ -1,4 +1,5 @@
 using RestaurantBotPOC.Domain.Entities;
+using RestaurantBotPOC.Domain.Enums;
 
 namespace RestaurantBotPOC.Domain.Interfaces;
 
@@ -21,4 +22,17 @@ public interface IOrderRepository : IGenericRepository<Order>
     /// Retrieves all orders placed by a specific customer, sorted newest first.
     /// </summary>
     Task<IReadOnlyList<Order>> GetCustomerOrdersAsync(Guid customerId);
+
+    /// <summary>
+    /// Retrieves a paginated and optionally status-filtered list of orders for a restaurant.
+    /// Eagerly loads Customer for queue display (name, phone) and OrderItems for count.
+    /// </summary>
+    Task<(IReadOnlyList<Order> Orders, int TotalCount)> GetByRestaurantWithFilterAsync(
+        Guid restaurantId, OrderStatus? statusFilter, int pageNumber, int pageSize);
+
+    /// <summary>
+    /// Retrieves all orders for a restaurant within the given date range (fromDate inclusive, toDate exclusive).
+    /// Used for sales aggregation — does NOT eagerly load all navigation properties.
+    /// </summary>
+    Task<IReadOnlyList<Order>> GetSalesReportAsync(Guid restaurantId, DateTime fromDate, DateTime toDate);
 }

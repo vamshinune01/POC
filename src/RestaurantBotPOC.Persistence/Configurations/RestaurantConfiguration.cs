@@ -67,6 +67,13 @@ public class RestaurantConfiguration : IEntityTypeConfiguration<Restaurant>
         builder.Property(r => r.TimeZone)
             .HasMaxLength(100);
 
+        builder.Property(r => r.IsOpen)
+            .IsRequired()
+            .HasDefaultValue(true);
+
+        builder.Property(r => r.ClosedMessage)
+            .HasMaxLength(500);
+
         // Unique constraint on Restaurant Name
         builder.HasIndex(r => r.Name)
             .IsUnique();

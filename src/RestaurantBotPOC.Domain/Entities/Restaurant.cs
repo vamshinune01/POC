@@ -108,6 +108,16 @@ public class Restaurant : AuditableEntity
     public bool IsActive { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the restaurant is currently open and accepting orders.
+    /// </summary>
+    public bool IsOpen { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets a message shown to customers when the restaurant is closed (e.g. "Closed for maintenance").
+    /// </summary>
+    public string? ClosedMessage { get; set; }
+
+    /// <summary>
     /// Gets or sets the collection of users belonging to this restaurant.
     /// </summary>
     public ICollection<User> Users { get; set; } = new List<User>();

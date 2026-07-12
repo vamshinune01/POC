@@ -18,6 +18,7 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
     public async Task<Order?> GetWithDetailsAsync(Guid id)
     {
         return await DbSet
+            .Include(o => o.Customer)
             .Include(o => o.Payment)
             .Include(o => o.OrderItems)
                 .ThenInclude(oi => oi.OrderItemAddOns)
@@ -45,4 +46,41 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
             .OrderByDescending(o => o.CreatedDate)
             .ToListAsync();
     }
+
+    public async Task<(IReadOnlyList<Order> Orders, int TotalCount)> GetByRestaurantWithFilterAsync(
+        Guid restaurantId, OrderStatus? statusFilter, int pageNumber, int pageSize)
+    {
+        var query = DbSet
+            .Include(o => o.Customer)
+            .Include(o => o.OrderItems)
+            .Where(o => o.RestaurantId == restaurantId && !o.IsDeleted);
+
+        if (statusFilter.HasValue)
+        {
+            query = query.Where(o => o.OrderStatus == statusFilter.Value);
+        }
+
+        var totalCount = await query.CountAsync();
+
+        var orders = await query
+            .OrderByDescending(o => o.CreatedDate)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return (orders, totalCount);
+    }
+
+    public async Task<IReadOnlyList<Order>> GetSalesReportAsync(
+        Guid restaurantId, DateTime fromDate, DateTime toDate)
+    {
+        return await DbSet
+            .Where(o => o.RestaurantId == restaurantId
+                     && !o.IsDeleted
+                     && o.CreatedDate >= fromDate
+                     && o.CreatedDate < toDate)
+            .OrderBy(o => o.CreatedDate)
+            .ToListAsync();
+    }
 }
+

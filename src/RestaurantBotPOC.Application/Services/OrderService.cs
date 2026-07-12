@@ -59,6 +59,18 @@ public class OrderService : IOrderService
                 new List<string> { "Associated restaurant is missing or inactive." });
         }
 
+        // 3. Guard: Restaurant must be open to accept new orders
+        if (!restaurant.IsOpen)
+        {
+            var closedMsg = string.IsNullOrWhiteSpace(restaurant.ClosedMessage)
+                ? "The restaurant is currently closed and not accepting new orders."
+                : $"Restaurant is currently closed: {restaurant.ClosedMessage}";
+            _logger.LogWarning(
+                "Checkout blocked — Restaurant {RestaurantId} is closed. Customer {CustomerId}",
+                cart.RestaurantId, request.CustomerId);
+            return ApiResponse<OrderResponse>.FailureResponse(new List<string> { closedMsg });
+        }
+
         // 3. Verify Menu Items are available
         decimal subtotal = 0;
         decimal addOnsTotal = 0;
