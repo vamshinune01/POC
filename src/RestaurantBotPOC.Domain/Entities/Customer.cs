@@ -41,4 +41,9 @@ public class Customer : AuditableEntity
     /// Gets or sets the customer's active shopping cart.
     /// </summary>
     public Cart? Cart { get; set; }
+
+    /// <summary>
+    /// Gets or sets the collection of orders placed by this customer.
+    /// </summary>
+    public ICollection<Order> Orders { get; set; } = new List<Order>();
 }

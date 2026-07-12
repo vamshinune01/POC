@@ -1,0 +1,317 @@
+using AutoMapper;
+using Microsoft.Extensions.Logging;
+using RestaurantBotPOC.Application.Interfaces;
+using RestaurantBotPOC.Contracts.Common;
+using RestaurantBotPOC.Contracts.DTOs.Order;
+using RestaurantBotPOC.Domain.Entities;
+using RestaurantBotPOC.Domain.Enums;
+using RestaurantBotPOC.Domain.Interfaces;
+
+namespace RestaurantBotPOC.Application.Services;
+
+/// <summary>
+/// Service implementing customer checkouts and order state machine rules.
+/// </summary>
+public class OrderService : IOrderService
+{
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IPaymentService _paymentService;
+    private readonly IMapper _mapper;
+    private readonly ILogger<OrderService> _logger;
+
+    public OrderService(
+        IUnitOfWork unitOfWork,
+        IPaymentService paymentService,
+        IMapper mapper,
+        ILogger<OrderService> logger)
+    {
+        _unitOfWork = unitOfWork;
+        _paymentService = paymentService;
+        _mapper = mapper;
+        _logger = logger;
+    }
+
+    public async Task<ApiResponse<OrderResponse>> CheckoutAsync(CheckoutRequest request)
+    {
+        _logger.LogInformation("Checkout Started for Customer {CustomerId}", request.CustomerId);
+
+        // 1. Fetch Customer
+        var customer = await _unitOfWork.Customers.GetByIdAsync(request.CustomerId);
+        if (customer == null || customer.IsDeleted)
+        {
+            return ApiResponse<OrderResponse>.FailureResponse(
+                new List<string> { "Customer profile not found." });
+        }
+
+        // 2. Fetch Active Cart with items and restaurant settings
+        var cart = await _unitOfWork.Carts.GetByCustomerIdWithDetailsAsync(request.CustomerId);
+        if (cart == null || cart.IsDeleted || !cart.CartItems.Any(ci => !ci.IsDeleted))
+        {
+            return ApiResponse<OrderResponse>.FailureResponse(
+                new List<string> { "Customer's shopping cart is empty or does not exist." });
+        }
+
+        // Fetch Restaurant details for Tax calculation
+        var restaurant = await _unitOfWork.Restaurants.GetByIdAsync(cart.RestaurantId);
+        if (restaurant == null || restaurant.IsDeleted)
+        {
+            return ApiResponse<OrderResponse>.FailureResponse(
+                new List<string> { "Associated restaurant is missing or inactive." });
+        }
+
+        // 3. Verify Menu Items are available
+        decimal subtotal = 0;
+        decimal addOnsTotal = 0;
+        var orderItems = new List<OrderItem>();
+
+        foreach (var cartItem in cart.CartItems.Where(ci => !ci.IsDeleted))
+        {
+            // Eager load MenuItem with its configurations to verify validity
+            var menuItemsResult = await _unitOfWork.MenuItems.GetPagedAsync(
+                1, 1, m => m.Id == cartItem.MenuItemId, null, "MenuItemSpiceLevels,MenuItemAddOns");
+            var menuItem = menuItemsResult.Items.FirstOrDefault();
+
+            if (menuItem == null || menuItem.IsDeleted || !menuItem.IsAvailable)
+            {
+                return ApiResponse<OrderResponse>.FailureResponse(
+                    new List<string> { $"The menu item '{cartItem.MenuItem?.Name ?? "Unknown"}' is no longer available." });
+            }
+
+            // Verify Spice Level matches allowed configurations
+            string? spiceLevelName = null;
+            if (cartItem.SpiceLevelId.HasValue)
+            {
+                var allowedSpice = menuItem.MenuItemSpiceLevels
+                    .FirstOrDefault(ms => ms.SpiceLevelId == cartItem.SpiceLevelId.Value);
+                if (allowedSpice == null)
+                {
+                    return ApiResponse<OrderResponse>.FailureResponse(
+                        new List<string> { $"Spice level is not configured for item '{menuItem.Name}'." });
+                }
+
+                var spiceDetails = await _unitOfWork.SpiceLevels.GetByIdAsync(cartItem.SpiceLevelId.Value);
+                spiceLevelName = spiceDetails?.Name;
+            }
+
+            // Create OrderItem snapshot
+            var orderItem = new OrderItem
+            {
+                MenuItemId = menuItem.Id,
+                ItemName = menuItem.Name,
+                Quantity = cartItem.Quantity,
+                UnitPrice = menuItem.Price,
+                SpiceLevelName = spiceLevelName,
+                SpecialInstructions = cartItem.SpecialInstructions,
+                CreatedDate = DateTime.UtcNow
+            };
+
+            subtotal += menuItem.Price * cartItem.Quantity;
+
+            // Verify and copy Add-ons snapshots
+            foreach (var cartAddOn in cartItem.CartItemAddOns)
+            {
+                var allowedAddOn = menuItem.MenuItemAddOns
+                    .FirstOrDefault(ma => ma.AddOnId == cartAddOn.AddOnId);
+                if (allowedAddOn == null)
+                {
+                    return ApiResponse<OrderResponse>.FailureResponse(
+                        new List<string> { $"Add-on is not configured for item '{menuItem.Name}'." });
+                }
+
+                var addOnDetails = await _unitOfWork.AddOns.GetByIdAsync(cartAddOn.AddOnId);
+                if (addOnDetails == null || addOnDetails.IsDeleted)
+                {
+                    return ApiResponse<OrderResponse>.FailureResponse(
+                        new List<string> { $"Add-on '{cartAddOn.AddOnId}' no longer exists." });
+                }
+
+                var orderAddOn = new OrderItemAddOn
+                {
+                    AddOnName = addOnDetails.Name,
+                    Price = addOnDetails.Price,
+                    CreatedDate = DateTime.UtcNow
+                };
+
+                orderItem.OrderItemAddOns.Add(orderAddOn);
+                addOnsTotal += addOnDetails.Price * cartItem.Quantity;
+            }
+
+            orderItems.Add(orderItem);
+        }
+
+        // Calculate tax based on restaurant settings
+        decimal taxRate = restaurant.TaxPercentage / 100.0m;
+        decimal taxAmount = Math.Round((subtotal + addOnsTotal) * taxRate, 2);
+        decimal totalAmount = subtotal + addOnsTotal + taxAmount;
+
+        // 4. Generate unique order number
+        var todayStr = DateTime.UtcNow.ToString("yyyyMMdd");
+        var today = DateTime.UtcNow.Date;
+        var (_, totalOrdersToday) = await _unitOfWork.Orders.GetPagedAsync(
+            1, 1, o => o.CreatedDate >= today);
+        var orderNumber = $"ORD-{todayStr}-{(totalOrdersToday + 1):D4}";
+
+        // Validate parsed payment method
+        if (!Enum.TryParse<PaymentMethod>(request.PaymentMethod, true, out var paymentMethodEnum))
+        {
+            return ApiResponse<OrderResponse>.FailureResponse(
+                new List<string> { $"Invalid payment method '{request.PaymentMethod}'." });
+        }
+
+        // 5. Create Order record
+        var order = new Order
+        {
+            OrderNumber = orderNumber,
+            RestaurantId = cart.RestaurantId,
+            CustomerId = request.CustomerId,
+            Subtotal = subtotal,
+            TaxAmount = taxAmount,
+            TotalAmount = totalAmount,
+            OrderStatus = OrderStatus.New,
+            PaymentStatus = PaymentStatus.Pending,
+            PaymentMethod = paymentMethodEnum,
+            PickupTime = request.PickupTime,
+            CustomerNotes = request.CustomerNotes,
+            CreatedBy = "CustomerSystem",
+            OrderItems = orderItems
+        };
+
+        await _unitOfWork.Orders.AddAsync(order);
+
+        // 6. Process Mock Payment
+        var payment = await _paymentService.ProcessMockPaymentAsync(order.Id, paymentMethodEnum, totalAmount);
+        order.Payment = payment;
+        order.PaymentStatus = PaymentStatus.Completed;
+
+        // 7. Clear Shopping Cart (Soft delete)
+        foreach (var item in cart.CartItems)
+        {
+            item.IsDeleted = true;
+            item.ModifiedDate = DateTime.UtcNow;
+            item.ModifiedBy = "CustomerSystem";
+            _unitOfWork.CartItems.Update(item);
+        }
+        cart.IsDeleted = true;
+        cart.ModifiedDate = DateTime.UtcNow;
+        cart.ModifiedBy = "CustomerSystem";
+        _unitOfWork.Carts.Update(cart);
+
+        // 8. Persist all changes atomically
+        await _unitOfWork.SaveChangesAsync();
+
+        _logger.LogInformation("Order Created: OrderId={OrderId}, OrderNumber={OrderNumber}, TotalAmount={TotalAmount}", 
+            order.Id, order.OrderNumber, order.TotalAmount);
+        _logger.LogInformation("Payment Created: TransactionId={TransactionId} for Order {OrderNumber}", 
+            payment.TransactionId, order.OrderNumber);
+
+        var response = new OrderResponse
+        {
+            OrderId = order.Id,
+            OrderNumber = order.OrderNumber,
+            TotalAmount = order.TotalAmount,
+            OrderStatus = order.OrderStatus.ToString(),
+            PaymentStatus = order.PaymentStatus.ToString(),
+            TransactionId = payment.TransactionId
+        };
+
+        return ApiResponse<OrderResponse>.SuccessResponse(response, "Checkout completed successfully.");
+    }
+
+    public async Task<ApiResponse<OrderDto>> GetOrderByIdAsync(Guid orderId)
+    {
+        var order = await _unitOfWork.Orders.GetWithDetailsAsync(orderId);
+        if (order == null || order.IsDeleted)
+        {
+            return ApiResponse<OrderDto>.FailureResponse(
+                new List<string> { "Order not found." });
+        }
+
+        var dto = _mapper.Map<OrderDto>(order);
+        return ApiResponse<OrderDto>.SuccessResponse(dto);
+    }
+
+    public async Task<ApiResponse<IReadOnlyList<OrderDto>>> GetCustomerOrdersAsync(Guid customerId)
+    {
+        var orders = await _unitOfWork.Orders.GetCustomerOrdersAsync(customerId);
+        var dtos = _mapper.Map<IReadOnlyList<OrderDto>>(orders);
+        return ApiResponse<IReadOnlyList<OrderDto>>.SuccessResponse(dtos);
+    }
+
+    public async Task<ApiResponse<IReadOnlyList<OrderDto>>> GetPendingOrdersAsync(Guid restaurantId)
+    {
+        var orders = await _unitOfWork.Orders.GetPendingOrdersAsync(restaurantId);
+        var dtos = _mapper.Map<IReadOnlyList<OrderDto>>(orders);
+        return ApiResponse<IReadOnlyList<OrderDto>>.SuccessResponse(dtos);
+    }
+
+    public async Task<ApiResponse<OrderDto>> UpdateOrderStatusAsync(Guid orderId, string status)
+    {
+        // 1. Fetch Order
+        var order = await _unitOfWork.Orders.GetWithDetailsAsync(orderId);
+        if (order == null || order.IsDeleted)
+        {
+            return ApiResponse<OrderDto>.FailureResponse(
+                new List<string> { "Order not found." });
+        }
+
+        // 2. Validate Status string parsed to enum
+        if (!Enum.TryParse<OrderStatus>(status, true, out var newStatus))
+        {
+            return ApiResponse<OrderDto>.FailureResponse(
+                new List<string> { $"Invalid order status value '{status}'." });
+        }
+
+        var oldStatus = order.OrderStatus;
+
+        // 3. Enforce State Machine Transitions
+        bool isValidTransition = false;
+        switch (oldStatus)
+        {
+            case OrderStatus.New:
+                isValidTransition = newStatus == OrderStatus.Accepted || newStatus == OrderStatus.Cancelled;
+                break;
+            case OrderStatus.Accepted:
+                isValidTransition = newStatus == OrderStatus.Preparing || newStatus == OrderStatus.Cancelled;
+                break;
+            case OrderStatus.Preparing:
+                isValidTransition = newStatus == OrderStatus.ReadyForPickup;
+                break;
+            case OrderStatus.ReadyForPickup:
+                isValidTransition = newStatus == OrderStatus.Completed;
+                break;
+            case OrderStatus.Completed:
+            case OrderStatus.Cancelled:
+                isValidTransition = false; // Terminal states cannot transition further
+                break;
+        }
+
+        if (!isValidTransition)
+        {
+            _logger.LogWarning("Invalid Order Status Transition Attempted: {OldStatus} -> {NewStatus} for Order {OrderId}", 
+                oldStatus, newStatus, orderId);
+            return ApiResponse<OrderDto>.FailureResponse(
+                new List<string> { $"Transition from '{oldStatus}' to '{newStatus}' is not allowed." });
+        }
+
+        // Apply transition
+        order.OrderStatus = newStatus;
+        order.ModifiedDate = DateTime.UtcNow;
+        order.ModifiedBy = "ManagementSystem";
+
+        if (newStatus == OrderStatus.Cancelled)
+        {
+            _logger.LogInformation("Order Cancelled: OrderId={OrderId}, OrderNumber={OrderNumber}", 
+                order.Id, order.OrderNumber);
+        }
+        else
+        {
+            _logger.LogInformation("Order Status Updated: OrderId={OrderId}, OrderNumber={OrderNumber}, Status={Status}", 
+                order.Id, order.OrderNumber, newStatus);
+        }
+
+        await _unitOfWork.SaveChangesAsync();
+
+        var dto = _mapper.Map<OrderDto>(order);
+        return ApiResponse<OrderDto>.SuccessResponse(dto, $"Order status transitioned to '{newStatus}' successfully.");
+    }
+}

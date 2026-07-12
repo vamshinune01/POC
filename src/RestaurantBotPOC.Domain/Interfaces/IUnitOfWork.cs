@@ -58,6 +58,21 @@ public interface IUnitOfWork : IDisposable
     ICartItemRepository CartItems { get; }
 
     /// <summary>
+    /// Gets the repository instance for Orders.
+    /// </summary>
+    IOrderRepository Orders { get; }
+
+    /// <summary>
+    /// Gets the repository instance for OrderItems.
+    /// </summary>
+    IOrderItemRepository OrderItems { get; }
+
+    /// <summary>
+    /// Gets the repository instance for Payments.
+    /// </summary>
+    IPaymentRepository Payments { get; }
+
+    /// <summary>
     /// Commits all changes made in this unit of work to the database.
     /// </summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

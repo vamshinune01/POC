@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Domain.Entities;
+using RestaurantBotPOC.Domain.Enums;
 using RestaurantBotPOC.Persistence.Context;
 
 namespace RestaurantBotPOC.Persistence.Seed;
@@ -327,6 +328,72 @@ public static class DatabaseSeeder
 
                 cart.CartItems.Add(cartItem);
                 await context.Carts.AddAsync(cart);
+                await context.SaveChangesAsync();
+            }
+
+            // Seed completed Order for John Smith
+            var orderId = Guid.Parse("11112222-3333-4444-5555-666677778888");
+            var hasOrder = await context.Orders.IgnoreQueryFilters().AnyAsync(o => o.Id == orderId);
+            if (!hasOrder)
+            {
+                logger.LogInformation("Seeding completed sample order for John Smith...");
+                var order = new Order
+                {
+                    Id = orderId,
+                    OrderNumber = "ORD-20260711-0001",
+                    RestaurantId = demoRestaurantId,
+                    CustomerId = customerId,
+                    Subtotal = 14.99m,
+                    TaxAmount = 1.36m,
+                    TotalAmount = 17.85m,
+                    OrderStatus = OrderStatus.Completed,
+                    PaymentStatus = PaymentStatus.Completed,
+                    PaymentMethod = PaymentMethod.Card,
+                    PickupTime = DateTime.UtcNow.AddMinutes(30),
+                    CustomerNotes = "Medium spice and extra egg please",
+                    CreatedDate = DateTime.UtcNow.AddDays(-1),
+                    CreatedBy = "System Seeder"
+                };
+
+                var orderItem = new OrderItem
+                {
+                    Id = Guid.Parse("22223333-4444-5555-6666-777788889999"),
+                    OrderId = order.Id,
+                    MenuItemId = biryaniItemId,
+                    ItemName = "Chicken Dum Biryani",
+                    Quantity = 1,
+                    UnitPrice = 14.99m,
+                    SpiceLevelName = "Medium",
+                    SpecialInstructions = "Extra spicy gravy",
+                    CreatedDate = DateTime.UtcNow.AddDays(-1)
+                };
+
+                orderItem.OrderItemAddOns.Add(new OrderItemAddOn
+                {
+                    Id = Guid.Parse("33334444-5555-6666-7777-88889999aaaa"),
+                    OrderItemId = orderItem.Id,
+                    AddOnName = "Extra Egg",
+                    Price = 1.50m,
+                    CreatedDate = DateTime.UtcNow.AddDays(-1)
+                });
+
+                order.OrderItems.Add(orderItem);
+
+                var payment = new Payment
+                {
+                    Id = Guid.Parse("44445555-6666-7777-8888-9999aaaabbbb"),
+                    OrderId = order.Id,
+                    TransactionId = "TXN-SEED-TRANSACTION-ID-999",
+                    PaymentMethod = PaymentMethod.Card,
+                    Amount = 17.85m,
+                    PaymentStatus = PaymentStatus.Completed,
+                    PaymentDate = DateTime.UtcNow.AddDays(-1),
+                    CreatedDate = DateTime.UtcNow.AddDays(-1)
+                };
+
+                order.Payment = payment;
+
+                await context.Orders.AddAsync(order);
                 await context.SaveChangesAsync();
             }
         }

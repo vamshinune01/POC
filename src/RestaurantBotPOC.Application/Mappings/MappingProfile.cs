@@ -5,6 +5,7 @@ using RestaurantBotPOC.Contracts.DTOs.Menu;
 using RestaurantBotPOC.Contracts.DTOs.Restaurant;
 using RestaurantBotPOC.Contracts.DTOs.Customer;
 using RestaurantBotPOC.Contracts.DTOs.Cart;
+using RestaurantBotPOC.Contracts.DTOs.Order;
 using RestaurantBotPOC.Domain.Entities;
 
 namespace RestaurantBotPOC.Application.Mappings;
@@ -65,5 +66,18 @@ public class MappingProfile : Profile
 
         CreateMap<CartItemAddOn, CartItemAddOnDto>()
             .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.AddOn != null ? src.AddOn.Name : string.Empty));
+
+        // Order mappings
+        CreateMap<Order, OrderDto>()
+            .ForMember(dest => dest.OrderStatus, opt => opt.MapFrom(src => src.OrderStatus.ToString()))
+            .ForMember(dest => dest.PaymentStatus, opt => opt.MapFrom(src => src.PaymentStatus.ToString()))
+            .ForMember(dest => dest.PaymentMethod, opt => opt.MapFrom(src => src.PaymentMethod.ToString()))
+            .ForMember(dest => dest.AddOnsTotal, opt => opt.MapFrom(src => src.OrderItems.Sum(oi => oi.OrderItemAddOns.Sum(oia => oia.Price) * oi.Quantity)));
+
+        CreateMap<OrderItem, OrderItemDto>();
+        CreateMap<OrderItemAddOn, OrderItemAddOnDto>();
+        CreateMap<Payment, PaymentDto>()
+            .ForMember(dest => dest.PaymentStatus, opt => opt.MapFrom(src => src.PaymentStatus.ToString()))
+            .ForMember(dest => dest.PaymentMethod, opt => opt.MapFrom(src => src.PaymentMethod.ToString()));
     }
 }
