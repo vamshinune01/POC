@@ -78,10 +78,14 @@ except Exception as e:
 
 # 5. Create a new Restaurant
 new_id = ""
+import time
+unique_suffix = str(int(time.time()))
+restaurant_name = f"Spicy Indian Bistro {unique_suffix}"
+
 try:
     print("\n--- 5. Creating a new restaurant profile ---")
     restaurant_data = {
-        "name": "Spicy Indian Bistro",
+        "name": restaurant_name,
         "description": "Authentic North & South Indian cuisine.",
         "phoneNumber": "555-019-2834",
         "email": "bistro@spicyindian.com",
@@ -113,7 +117,7 @@ except Exception as e:
 try:
     print("\n--- 6. Verifying duplicate name check constraint ---")
     restaurant_data = {
-        "name": "Spicy Indian Bistro",
+        "name": restaurant_name,
         "phoneNumber": "555-999-9999",
         "email": "another@spicyindian.com",
         "pickupPreparationTimeMinutes": 10,
@@ -135,7 +139,7 @@ try:
     print("\n--- 7. Updating restaurant details ---")
     update_data = {
         "id": new_id,
-        "name": "Spicy Indian Bistro (Updated)",
+        "name": f"{restaurant_name} (Updated)",
         "description": "Premium Indian Fusion Cuisine",
         "phoneNumber": "555-019-2834",
         "email": "bistro@spicyindian.com",
@@ -161,7 +165,7 @@ try:
         print(f"Updated Name: {data['data']['name']}")
         print(f"Updated Description: {data['data']['description']}")
         print(f"Updated Address: {data['data']['addressLine1']}")
-        assert data["data"]["name"] == "Spicy Indian Bistro (Updated)", "Name update should be saved"
+        assert data["data"]["name"] == f"{restaurant_name} (Updated)", "Name update should be saved"
 except Exception as e:
     print(f"Update failed: {e}")
     if isinstance(e, urllib.error.HTTPError):
