@@ -36,4 +36,14 @@ public class User : AuditableEntity
     /// Gets or sets the navigation property for the role assigned to the user.
     /// </summary>
     public Role Role { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the associated restaurant identifier.
+    /// </summary>
+    public Guid? RestaurantId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the navigation property for the restaurant the user belongs to.
+    /// </summary>
+    public Restaurant? Restaurant { get; set; }
 }

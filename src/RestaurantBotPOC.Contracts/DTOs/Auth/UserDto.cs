@@ -24,4 +24,9 @@ public class UserDto
     /// Gets or sets the role metadata associated with the user.
     /// </summary>
     public RoleDto Role { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the associated restaurant identifier.
+    /// </summary>
+    public Guid? RestaurantId { get; set; }
 }

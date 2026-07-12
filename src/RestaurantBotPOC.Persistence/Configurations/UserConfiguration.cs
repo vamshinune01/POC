@@ -44,6 +44,12 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasForeignKey(u => u.RoleId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        // Relationship to Restaurant
+        builder.HasOne(u => u.Restaurant)
+            .WithMany(r => r.Users)
+            .HasForeignKey(u => u.RestaurantId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         // Apply soft delete query filter
         builder.HasQueryFilter(u => !u.IsDeleted);
     }

@@ -1,5 +1,6 @@
 using AutoMapper;
 using RestaurantBotPOC.Contracts.DTOs.Auth;
+using RestaurantBotPOC.Contracts.DTOs.Restaurant;
 using RestaurantBotPOC.Domain.Entities;
 
 namespace RestaurantBotPOC.Application.Mappings;
@@ -15,5 +16,10 @@ public class MappingProfile : Profile
         
         CreateMap<User, UserDto>()
             .ForMember(dest => dest.Role, opt => opt.MapFrom(src => src.Role));
+
+        CreateMap<Restaurant, RestaurantDto>().ReverseMap();
+        CreateMap<Restaurant, RestaurantResponse>();
+        CreateMap<CreateRestaurantRequest, Restaurant>();
+        CreateMap<UpdateRestaurantRequest, Restaurant>();
     }
 }

@@ -13,7 +13,7 @@ namespace RestaurantBotPOC.Persistence.Seed;
 public static class DatabaseSeeder
 {
     /// <summary>
-    /// Seeds initial roles and administrative/owner accounts.
+    /// Seeds initial roles, default restaurant, and administrative/owner accounts.
     /// </summary>
     public static async Task SeedAsync(IServiceProvider serviceProvider)
     {
@@ -61,6 +61,36 @@ public static class DatabaseSeeder
                 await context.SaveChangesAsync();
             }
 
+            // Seed Restaurant
+            var demoRestaurantId = Guid.Parse("C3333333-3333-3333-3333-333333333333");
+            var hasRestaurants = await context.Restaurants.IgnoreQueryFilters().AnyAsync();
+            if (!hasRestaurants)
+            {
+                logger.LogInformation("Seeding default restaurant...");
+                var restaurant = new Restaurant
+                {
+                    Id = demoRestaurantId,
+                    Name = "Demo Indian Kitchen",
+                    Description = "Indian Cuisine",
+                    PhoneNumber = "555-555-1000",
+                    Email = "demo@restaurantbot.com",
+                    City = "Dallas",
+                    State = "Texas",
+                    Country = "USA",
+                    PickupEnabled = true,
+                    PickupPreparationTimeMinutes = 20,
+                    TaxPercentage = 8.25m,
+                    Currency = "USD",
+                    TimeZone = "Central Standard Time",
+                    IsActive = true,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedBy = "System Seeder"
+                };
+
+                await context.Restaurants.AddAsync(restaurant);
+                await context.SaveChangesAsync();
+            }
+
             // Seed Users
             var hasUsers = await context.Users.IgnoreQueryFilters().AnyAsync();
             if (!hasUsers)
@@ -91,12 +121,24 @@ public static class DatabaseSeeder
                     PasswordHash = ownerPasswordHash,
                     Salt = ownerSalt,
                     RoleId = ownerRoleId,
+                    RestaurantId = demoRestaurantId, // Associated to Seeded Restaurant
                     CreatedDate = DateTime.UtcNow,
                     CreatedBy = "System Seeder"
                 };
 
                 await context.Users.AddRangeAsync(adminUser, ownerUser);
                 await context.SaveChangesAsync();
+            }
+            else
+            {
+                // Self-healing: link existing Owner to the Seeded Restaurant if not already linked
+                var owner = await context.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.RoleId == ownerRoleId);
+                if (owner != null && owner.RestaurantId == null)
+                {
+                    logger.LogInformation("Self-healing: Linking existing owner user to the seeded restaurant...");
+                    owner.RestaurantId = demoRestaurantId;
+                    await context.SaveChangesAsync();
+                }
             }
         }
         catch (Exception ex)

@@ -24,6 +24,7 @@ public static class ServiceCollectionExtensions
 
         // Register Application Services
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IRestaurantService, RestaurantService>();
 
         return services;
     }

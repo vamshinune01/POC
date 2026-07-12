@@ -14,6 +14,7 @@ public class UnitOfWork : IUnitOfWork
     private IDbContextTransaction? _transaction;
     private IUserRepository? _users;
     private IGenericRepository<Role>? _roles;
+    private IRestaurantRepository? _restaurants;
 
     public UnitOfWork(RestaurantBotPOCDbContext context)
     {
@@ -23,6 +24,8 @@ public class UnitOfWork : IUnitOfWork
     public IUserRepository Users => _users ??= new UserRepository(_context);
 
     public IGenericRepository<Role> Roles => _roles ??= new GenericRepository<Role>(_context);
+
+    public IRestaurantRepository Restaurants => _restaurants ??= new RestaurantRepository(_context);
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
