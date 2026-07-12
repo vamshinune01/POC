@@ -1,0 +1,47 @@
+## Ignore Visual Studio Temporary Files, Build Results, and Build Artifacts
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# User-specific files (MonoDevelop/xamarin)
+*.userprefs
+
+# Mono auto-generated files
+mono_crash.*
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Re]leases/
+x64/
+x86/
+[Ww]in32/
+[Aa]rm/
+[Aa]rm64/
+asDouble/
+asFloat/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio 2015/2017/2019/2022 cache directory
+.vs/
+# Uninstall files
+Publish/
+
+# API keys / app secrets in dev (keep appsettings.Development.json checked in for local development setup)
+
+# Tooling
+_ReSharper*/
+*.[Cc]ode[Cc]leanup[S]etting
+*.DotSettings.user
+
+# OS-specific files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,156 @@
+using System.Reflection;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using Serilog;
+using RestaurantBotPOC.Application.Extensions;
+using RestaurantBotPOC.Infrastructure.Extensions;
+using RestaurantBotPOC.Persistence.Extensions;
+using RestaurantBotPOC.Persistence.Seed;
+using RestaurantBotPOC.Api.Middleware;
+
+try
+{
+    var builder = WebApplication.CreateBuilder(args);
+
+    // 1. Configure Serilog Logging
+    Log.Logger = new LoggerConfiguration()
+        .ReadFrom.Configuration(builder.Configuration)
+        .Enrich.FromLogContext()
+        .CreateLogger();
+
+    builder.Host.UseSerilog();
+
+    Log.Information("Starting RestaurantBotPOC API...");
+
+    // 2. Add Clean Architecture Layers
+    builder.Services.AddApplicationServices();
+    builder.Services.AddInfrastructureServices();
+    builder.Services.AddPersistenceServices(builder.Configuration);
+
+    builder.Services.AddControllers();
+    builder.Services.AddEndpointsApiExplorer();
+
+    // 3. Configure CORS (Allow localhost Angular app)
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("AngularApp", policy =>
+        {
+            policy.WithOrigins("http://localhost:4200", "https://localhost:4200")
+                  .AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials();
+        });
+    });
+
+    // 4. Configure JWT Authentication
+    var jwtSecret = builder.Configuration["JwtSettings:Secret"] 
+                    ?? throw new InvalidOperationException("JWT Secret key is missing from configuration.");
+    var jwtKey = Encoding.UTF8.GetBytes(jwtSecret);
+
+    builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(jwtKey),
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["JwtSettings:Issuer"],
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["JwtSettings:Audience"],
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
+    // 5. Configure Swagger with JWT Support
+    builder.Services.AddSwaggerGen(options =>
+    {
+        options.SwaggerDoc("v1", new OpenApiInfo
+        {
+            Title = "RestaurantBotPOC API",
+            Version = "v1",
+            Description = "AI Restaurant Ordering System Proof of Concept Backend API"
+        });
+
+        // Eager load XML documentation file if available
+        var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+        var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+        if (File.Exists(xmlPath))
+        {
+            options.IncludeXmlComments(xmlPath);
+        }
+
+        // Add Bearer authentication configuration
+        options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+        {
+            Name = "Authorization",
+            Type = SecuritySchemeType.ApiKey,
+            Scheme = "Bearer",
+            BearerFormat = "JWT",
+            In = ParameterLocation.Header,
+            Description = "JWT Authorization header using the Bearer scheme. \r\n\r\n Enter 'Bearer' [space] and then your token in the text input below.\r\n\r\nExample: \"Bearer 12345abcdef\""
+        });
+
+        options.AddSecurityRequirement(new OpenApiSecurityRequirement
+        {
+            {
+                new OpenApiSecurityScheme
+                {
+                    Reference = new OpenApiReference
+                    {
+                        Type = ReferenceType.SecurityScheme,
+                        Id = "Bearer"
+                    }
+                },
+                Array.Empty<string>()
+            }
+        });
+    });
+
+    var app = builder.Build();
+
+    // 6. Database Migrations & Seeding at Startup
+    Log.Information("Initializing database migrations and seeding...");
+    await DatabaseSeeder.SeedAsync(app.Services);
+
+    // 7. Request pipeline configuration
+    app.UseMiddleware<ExceptionMiddleware>();
+
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseSwagger();
+        app.UseSwaggerUI(c =>
+        {
+            c.SwaggerEndpoint("/swagger/v1/swagger.json", "RestaurantBotPOC API v1");
+            c.RoutePrefix = "swagger";
+        });
+    }
+
+    app.UseSerilogRequestLogging();
+
+    app.UseHttpsRedirection();
+
+    app.UseCors("AngularApp");
+
+    app.UseAuthentication();
+    app.UseAuthorization();
+
+    app.MapControllers();
+
+    app.Run();
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "Host terminated unexpectedly.");
+}
+finally
+{
+    Log.CloseAndFlush();
+}

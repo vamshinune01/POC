@@ -1,0 +1,36 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using RestaurantBotPOC.Domain.Interfaces;
+using RestaurantBotPOC.Persistence.Context;
+using RestaurantBotPOC.Persistence.Repositories;
+
+namespace RestaurantBotPOC.Persistence.Extensions;
+
+/// <summary>
+/// Service collection extension methods for registering Persistence dependencies.
+/// </summary>
+public static class ServiceCollectionExtensions
+{
+    /// <summary>
+    /// Configures the DbContext and registers generic/specific repositories and Unit of Work.
+    /// </summary>
+    public static IServiceCollection AddPersistenceServices(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("DefaultConnection") 
+                               ?? throw new InvalidOperationException("Connection string 'DefaultConnection' was not found.");
+
+        // Register EF DbContext
+        services.AddDbContext<RestaurantBotPOCDbContext>(options =>
+            options.UseSqlServer(
+                connectionString,
+                b => b.MigrationsAssembly(typeof(RestaurantBotPOCDbContext).Assembly.FullName)));
+
+        // Register Repositories and Unit of Work
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
+        return services;
+    }
+}
