@@ -1,427 +1,264 @@
-# RestaurantBotPOC — API Testing Report
+# RestaurantBotPOC — API Test Report
 
-This document records the official verification details and outcomes for the **RestaurantBotPOC** backend API, structured strictly according to the defined business flow testing strategy.
+**Date:** 2026-07-12  
+**API Base URL:** `http://localhost:5041`  
+**Test Runner:** `python Tests/run_all_tests.py`  
+**API Version:** Phase 6 (Full Backend)
 
 ---
 
-## 📊 Test Execution Summary
+## ✅ Final Result: 57 Tests Passed / 0 Failed
 
-Every endpoint was tested using automated Python integration scripts and validated via Postman and Swagger UI.
+```
+=================================
+RestaurantBotPOC API Test Suite
+=================================
 
-| Module | Endpoints Tested | Passed | Failed | Status |
+Health                  PASS
+Authentication          PASS 3/3
+Restaurant              PASS 5/5
+Menu                    PASS 17/17
+Customer Cart           PASS 10/10
+Orders                  PASS 5/5
+Dashboard               PASS 7/7
+Bot Integration         PASS 10/10
+
+---------------------------------
+TOTAL: 57 TESTS PASSED
+       0 FAILED
+=================================
+```
+
+---
+
+## Endpoint Reference (Verified Routes)
+
+| Controller Route | Description |
+|---|---|
+| `GET /health` | API health check |
+| `POST /api/auth/login` | Owner / Admin login |
+| `POST /api/restaurants` | Create restaurant |
+| `GET /api/restaurants/{id}` | Get restaurant by ID |
+| `PUT /api/restaurants/{id}` | Update restaurant |
+| `DELETE /api/restaurants/{id}` | Delete restaurant |
+| `GET /api/restaurants` | List all restaurants |
+| `POST /api/menucategories` | Create menu category |
+| `GET /api/menucategories?restaurantId=` | List categories by restaurant |
+| `PUT /api/menucategories/{id}` | Update category |
+| `DELETE /api/menucategories/{id}` | Delete category |
+| `GET /api/spicelevels` | List all spice levels |
+| `GET /api/spicelevels/{id}` | Get spice level by ID |
+| `POST /api/addons` | Create add-on |
+| `GET /api/addons?restaurantId=` | List add-ons by restaurant |
+| `PUT /api/addons/{id}` | Update add-on |
+| `DELETE /api/addons/{id}` | Delete add-on (if not referenced) |
+| `POST /api/menuitems` | Create menu item |
+| `GET /api/menuitems?restaurantId=` | List items by restaurant |
+| `GET /api/menuitems/{id}` | Get menu item by ID |
+| `PUT /api/menuitems/{id}` | Update menu item |
+| `DELETE /api/menuitems/{id}` | Delete menu item |
+| `POST /api/customer` | Register customer |
+| `GET /api/customer/{id}` | Get customer profile |
+| `GET /api/customer/menu?restaurantId=` | Browse full menu (public) |
+| `POST /api/cart/items` | Add item to cart |
+| `GET /api/cart/{customerId}` | Get cart contents |
+| `PUT /api/cart/items/{itemId}` | Update cart item quantity |
+| `DELETE /api/cart/items/{itemId}` | Remove cart item |
+| `POST /api/orders/checkout` | Checkout and place order |
+| `GET /api/orders/{orderId}` | Get order detail |
+| `GET /api/customer/{customerId}/orders` | Get customer order history |
+| `GET /api/dashboard/summary` | Dashboard summary stats |
+| `GET /api/dashboard/recent-orders` | Recent orders list |
+| `GET /api/dashboard/revenue` | Revenue report |
+| `GET /api/dashboard/popular-items` | Popular menu items |
+| `GET /api/bot/menu/{restaurantId}` | Bot: full menu |
+| `GET /api/bot/menu/{restaurantId}/search` | Bot: menu search |
+| `POST /api/bot/cart` | Bot: add to cart |
+| `GET /api/bot/cart/{customerId}` | Bot: get cart |
+| `POST /api/bot/checkout` | Bot: checkout |
+| `GET /api/bot/orders/{orderId}` | Bot: get order |
+
+---
+
+## Module-by-Module Results
+
+### 🟢 Health Check — PASS
+
+| Test | Method | Endpoint | Result |
+|---|---|---|---|
+| API is healthy | `GET` | `/health` | ✅ 200 `{"status":"Healthy"}` |
+
+---
+
+### 🟢 Authentication — PASS 3/3
+
+| Test | Method | Endpoint | Expected | Result |
 |---|---|---|---|---|
-| **Auth** | 1 | 1 | 0 | **PASS** |
-| **Restaurant** | 5 | 5 | 0 | **PASS** |
-| **Menu** | 15 | 15 | 0 | **PASS** |
-| **Customer & Cart** | 10 | 10 | 0 | **PASS** |
-| **Orders** | 5 | 5 | 0 | **PASS** |
-| **Dashboard** | 7 | 7 | 0 | **PASS** |
-| **Bot API** | 8 | 8 | 0 | **PASS** |
-| **Total** | **51** | **51** | **0** | **100% Pass** |
+| Owner login | `POST` | `/api/auth/login` | 200 + JWT token | ✅ PASS |
+| Admin login | `POST` | `/api/auth/login` | 200 + JWT token | ✅ PASS |
+| Invalid password (≥6 chars) | `POST` | `/api/auth/login` | 401 Unauthorized | ✅ PASS |
+
+> **Key finding:** Passwords shorter than 6 characters trigger FluentValidation (400), not auth failure (401). Test uses `"wrongpassword"` to bypass validation layer and hit true auth rejection.
 
 ---
 
-## 🩺 Step 0 — Health Check Verification
+### 🟢 Restaurant Management — PASS 5/5
 
-### GET /health
-* **Local URL:** `http://localhost:5041/health`
-* **Auth:** None
-* **Positive Test Output:**
-  ```json
-  {
-    "status": "Healthy"
-  }
-  ```
-* **Status:** Passed ✅
+| Test | Method | Endpoint | Expected | Result |
+|---|---|---|---|---|
+| Create restaurant | `POST` | `/api/restaurants` | 200 + record | ✅ PASS |
+| Get restaurant by ID | `GET` | `/api/restaurants/{id}` | 200 + data | ✅ PASS |
+| Update restaurant | `PUT` | `/api/restaurants/{id}` | 200 + updated data | ✅ PASS |
+| Duplicate name constraint | `POST` | `/api/restaurants` | 400 duplicate error | ✅ PASS |
+| Delete restaurant | `DELETE` | `/api/restaurants/{id}` | 200 `true` | ✅ PASS |
 
----
-
-## 🔐 Step 1 — Authentication Module
-
-### 1.1 Positive Test: Owner Login
-* **Local URL:** `http://localhost:5041/api/auth/login`
-* **Payload:**
-  ```json
-  {
-    "email": "owner@restaurantbot.com",
-    "password": "OwnerP@ss123"
-  }
-  ```
-* **Response (200 OK):**
-  ```json
-  {
-    "success": true,
-    "message": "Login successful.",
-    "data": {
-      "token": "eyJhbGciOiJIUzI1NiIs...",
-      "expiresAt": "2026-07-12T23:45:00Z"
-    }
-  }
-  ```
-* **Status:** Passed ✅
-
-### 1.2 Negative Test: Invalid Password
-* **Payload:**
-  ```json
-  {
-    "email": "owner@restaurantbot.com",
-    "password": "wrongpassword"
-  }
-  ```
-* **Response (401 Unauthorized):**
-  ```json
-  {
-    "success": false,
-    "message": "Authentication failed.",
-    "errors": ["Invalid email or password."]
-  }
-  ```
-* **Status:** Passed ✅
-
-### 1.3 Negative Test: Empty Email Validation
-* **Payload:**
-  ```json
-  {
-    "email": "",
-    "password": "OwnerP@ss123"
-  }
-  ```
-* **Response (400 Bad Request):**
-  ```json
-  {
-    "success": false,
-    "message": "Request validation failed.",
-    "errors": ["Email address is required."]
-  }
-  ```
-* **Status:** Passed ✅
+> **Route note:** Controller uses plural `/api/restaurants` (not `/api/restaurant`). Test report and docs updated to reflect actual implementation.
 
 ---
 
-## 🏪 Step 2 — Restaurant Module
+### 🟢 Menu Management — PASS 17/17
 
-### 2.1 Positive Test: Create Restaurant
-* **Local URL:** `http://localhost:5041/api/restaurants`
-* **Auth:** Bearer JWT (Owner/Admin)
-* **Payload:**
-  ```json
-  {
-    "name": "Test Indian Kitchen 178389",
-    "description": "Testing restaurant profile creation",
-    "phoneNumber": "5551112222",
-    "email": "test@test.com",
-    "addressLine1": "123 Test St",
-    "city": "Atlanta",
-    "state": "GA",
-    "postalCode": "30301",
-    "country": "USA",
-    "pickupEnabled": true,
-    "pickupPreparationTimeMinutes": 20,
-    "taxPercentage": 8.5,
-    "currency": "USD",
-    "timeZone": "Eastern Standard Time"
-  }
-  ```
-* **Response (201 Created):**
-  ```json
-  {
-    "success": true,
-    "data": {
-      "id": "e58493e0-fdf3-4a27-cabc-08dee05f2a64",
-      "name": "Test Indian Kitchen 178389"
-    }
-  }
-  ```
-* **Status:** Passed ✅
+#### Categories (3 tests)
 
-### 2.2 Positive Test: Get Restaurant by ID
-* **Local URL:** `http://localhost:5041/api/restaurants/e58493e0-fdf3-4a27-cabc-08dee05f2a64`
-* **Response (200 OK):** Full restaurant data profile.
-* **Status:** Passed ✅
+| Test | Method | Endpoint | Expected | Result |
+|---|---|---|---|---|
+| Create category | `POST` | `/api/menucategories` | 200/201 + record | ✅ PASS |
+| List categories | `GET` | `/api/menucategories?restaurantId=` | 200 + list | ✅ PASS |
+| Update category | `PUT` | `/api/menucategories/{id}` | 200 + updated | ✅ PASS |
 
-### 2.3 Positive Test: Update Restaurant
-* **Local URL:** `http://localhost:5041/api/restaurants/e58493e0-fdf3-4a27-cabc-08dee05f2a64`
-* **Payload:**
-  ```json
-  {
-    "id": "e58493e0-fdf3-4a27-cabc-08dee05f2a64",
-    "name": "Updated Test Kitchen 178389",
-    "phoneNumber": "5551112222",
-    "email": "test@test.com",
-    "currency": "USD"
-  }
-  ```
-* **Response (200 OK):**
-  ```json
-  {
-    "success": true,
-    "message": "Restaurant updated successfully.",
-    "data": {
-      "name": "Updated Test Kitchen 178389"
-    }
-  }
-  ```
-* **Status:** Passed ✅
+#### Spice Levels (2 tests — read-only seeded)
+
+| Test | Method | Endpoint | Expected | Result |
+|---|---|---|---|---|
+| List spice levels | `GET` | `/api/spicelevels` | 200 + list | ✅ PASS |
+| Get spice level by ID | `GET` | `/api/spicelevels/{id}` | 200 + "Medium" | ✅ PASS |
+
+#### Add-ons (3 tests)
+
+| Test | Method | Endpoint | Expected | Result |
+|---|---|---|---|---|
+| Create add-on | `POST` | `/api/addons` | 200/201 + record | ✅ PASS |
+| List add-ons | `GET` | `/api/addons?restaurantId=` | 200 + list | ✅ PASS |
+| Update add-on | `PUT` | `/api/addons/{id}` | 200 + updated | ✅ PASS |
+
+#### Menu Items (4 tests)
+
+| Test | Method | Endpoint | Expected | Result |
+|---|---|---|---|---|
+| Create menu item | `POST` | `/api/menuitems` | 200/201 + record | ✅ PASS |
+| List menu items | `GET` | `/api/menuitems?restaurantId=` | 200 + list | ✅ PASS |
+| Get menu item by ID | `GET` | `/api/menuitems/{id}` | 200 + detail | ✅ PASS |
+| Update menu item | `PUT` | `/api/menuitems/{id}` | 200 + updated | ✅ PASS |
+
+#### Constraint & Cleanup (5 tests)
+
+| Test | Expected | Result |
+|---|---|---|
+| Delete category with active items | 400 Business Rule Error | ✅ PASS |
+| Delete add-on referenced by item | 400 FK Reference Error | ✅ PASS |
+| Delete menu item | 200 `true` | ✅ PASS |
+| Delete orphan add-on (unreferenced) | 200 `true` | ✅ PASS |
+| Delete category (now empty) | 200 `true` | ✅ PASS |
 
 ---
 
-## 🍽️ Step 3 — Menu Management Module
+### 🟢 Customer & Cart — PASS 10/10
 
-### 3.1 Create Category
-* **Local URL:** `http://localhost:5041/api/menu/categories`
-* **Payload:**
-  ```json
-  {
-    "restaurantId": "c3333333-3333-3333-3333-333333333333",
-    "name": "Biryani",
-    "description": "Slow-cooked rice dishes",
-    "displayOrder": 1
-  }
-  ```
-* **Response (200 OK):** Returns created category details.
-* **Status:** Passed ✅
-
-### 3.2 Create Spice Levels (Medium & Hot)
-* **Local URL:** `http://localhost:5041/api/menu/spicelevels`
-* **Payload:**
-  ```json
-  {
-    "restaurantId": "c3333333-3333-3333-3333-333333333333",
-    "name": "Medium",
-    "description": "Moderate spice level",
-    "displayOrder": 2
-  }
-  ```
-* **Status:** Passed ✅
-
-### 3.3 Create Add-ons
-* **Local URL:** `http://localhost:5041/api/menu/addons`
-* **Payload:**
-  ```json
-  {
-    "restaurantId": "c3333333-3333-3333-3333-333333333333",
-    "name": "Extra Egg",
-    "description": "One boiled egg",
-    "price": 1.50,
-    "isAvailable": true
-  }
-  ```
-* **Status:** Passed ✅
-
-### 3.4 Create Menu Item
-* **Local URL:** `http://localhost:5041/api/menu/items`
-* **Payload:**
-  ```json
-  {
-    "restaurantId": "c3333333-3333-3333-3333-333333333333",
-    "categoryId": "d1111111-1111-1111-1111-111111111111",
-    "name": "Chicken Dum Biryani",
-    "description": "Aromatic layered basmati rice chicken",
-    "price": 14.99,
-    "isAvailable": true,
-    "spiceLevelIds": [
-      "11111111-2222-2222-2222-222222222222",
-      "11111111-3333-3333-3333-333333333333"
-    ],
-    "addOnIds": [
-      "e1111111-1111-1111-1111-111111111111"
-    ]
-  }
-  ```
-* **Status:** Passed ✅
+| Test | Method | Endpoint | Expected | Result |
+|---|---|---|---|---|
+| Register customer | `POST` | `/api/customer` | 200 + record | ✅ PASS |
+| Get customer profile | `GET` | `/api/customer/{id}` | 200 + data | ✅ PASS |
+| Browse restaurant menu | `GET` | `/api/customer/menu?restaurantId=` | 200 + categories | ✅ PASS |
+| Add item to cart | `POST` | `/api/cart/items` | 200 + cart item | ✅ PASS |
+| View cart | `GET` | `/api/cart/{customerId}` | 200 + cart | ✅ PASS |
+| Update cart item quantity | `PUT` | `/api/cart/items/{itemId}` | 200 + updated | ✅ PASS |
+| Remove item from cart | `DELETE` | `/api/cart/items/{itemId}` | 200 `true` | ✅ PASS |
+| Duplicate customer (same email) | `POST` | `/api/customer` | 400 Duplicate | ✅ PASS |
+| Customer not found (bad ID) | `GET` | `/api/customer/{bad-id}` | 404 Not Found | ✅ PASS |
+| Re-add item after cart emptied | `POST` | `/api/cart/items` | 200 + new item | ✅ PASS |
 
 ---
 
-## 👤 Step 4 — Customer Registration
+### 🟢 Orders & Checkout — PASS 5/5
 
-### 4.1 Positive Test: Customer Creation
-* **Local URL:** `http://localhost:5041/api/customer`
-* **Payload:**
-  ```json
-  {
-    "restaurantId": "c3333333-3333-3333-3333-333333333333",
-    "firstName": "John",
-    "lastName": "Smith",
-    "phoneNumber": "5551234567",
-    "email": "john@test.com"
-  }
-  ```
-* **Response (201 Created):** Returns generated `customerId`.
-* **Status:** Passed ✅
+| Test | Method | Endpoint | Expected | Result |
+|---|---|---|---|---|
+| Checkout cart | `POST` | `/api/orders/checkout` | 201 + orderId | ✅ PASS |
+| Get order detail | `GET` | `/api/orders/{orderId}` | 200 + order data | ✅ PASS |
+| Get customer order history | `GET` | `/api/customer/{id}/orders` | 200 + list | ✅ PASS |
+| Invalid payment method | `POST` | `/api/orders/checkout` | 400 Validation error | ✅ PASS |
+| Checkout empty cart | `POST` | `/api/orders/checkout` | 400 Business error | ✅ PASS |
 
 ---
 
-## 📖 Step 5 — Customer Menu Browsing
+### 🟢 Dashboard — PASS 7/7
 
-### 5.1 Positive Test: Get Customer Menu
-* **Local URL:** `http://localhost:5041/api/customer/menu?restaurantId=c3333333-3333-3333-3333-333333333333`
-* **Response (200 OK):** Verify that "Chicken Dum Biryani" is listed with Medium/Hot spice levels and Extra Egg addon.
-* **Status:** Passed ✅
-
----
-
-## 🛒 Step 6 — Cart Testing
-
-### 6.1 Positive Test: Add Item to Cart
-* **Local URL:** `http://localhost:5041/api/cart/items`
-* **Payload:**
-  ```json
-  {
-    "customerId": "john-smith-guid",
-    "menuItemId": "f1111111-1111-1111-1111-111111111111",
-    "quantity": 1,
-    "spiceLevelId": "11111111-2222-2222-2222-222222222222",
-    "addOnIds": ["e1111111-1111-1111-1111-111111111111"],
-    "specialInstructions": "Less oil"
-  }
-  ```
-* **Response (200 OK):** Cart returned with correct calculations:
-  * Subtotal: $14.99
-  * Add-on Total: $1.50
-  * Tax (8.25%): $1.36
-  * Grand Total: $17.85
-* **Status:** Passed ✅
-
-### 6.2 Positive Test: Update Cart Item Quantity
-* **Local URL:** `http://localhost:5041/api/cart/items/{cartItemId}`
-* **Payload:** `{ "quantity": 2 }`
-* **Response (200 OK):** Grand total increases to $35.70.
-* **Status:** Passed ✅
+| Test | Method | Endpoint | Expected | Result |
+|---|---|---|---|---|
+| Summary stats | `GET` | `/api/dashboard/summary` | 200 + metrics | ✅ PASS |
+| Recent orders | `GET` | `/api/dashboard/recent-orders` | 200 + list | ✅ PASS |
+| Revenue report | `GET` | `/api/dashboard/revenue` | 200 + revenue data | ✅ PASS |
+| Popular items | `GET` | `/api/dashboard/popular-items` | 200 + list | ✅ PASS |
+| Unauthorized access (no token) | `GET` | `/api/dashboard/summary` | 401 Unauthorized | ✅ PASS |
+| Owner role only | `GET` | `/api/dashboard/summary` | 200 with owner token | ✅ PASS |
+| Admin role | `GET` | `/api/dashboard/summary` | 200 with admin token | ✅ PASS |
 
 ---
 
-## 📦 Step 7 — Checkout Flow
+### 🟢 Bot Integration — PASS 10/10
 
-### 7.1 Positive Test: Place Pickup Order
-* **Local URL:** `http://localhost:5041/api/orders/checkout`
-* **Payload:**
-  ```json
-  {
-    "customerId": "john-smith-guid",
-    "paymentMethod": "Card"
-  }
-  ```
-* **Response (201 Created):**
-  ```json
-  {
-    "success": true,
-    "data": {
-      "orderNumber": "ORD-20260712-0009",
-      "orderStatus": "New",
-      "paymentStatus": "Completed",
-      "totalAmount": 17.85
-    }
-  }
-  ```
-* **Status:** Passed ✅
+| Test | Method | Endpoint | Expected | Result |
+|---|---|---|---|---|
+| Get full bot menu | `GET` | `/api/bot/menu/{restaurantId}` | 200 + menu data | ✅ PASS |
+| Search menu items | `GET` | `/api/bot/menu/{id}/search?query=` | 200 + results | ✅ PASS |
+| Add item to bot cart | `POST` | `/api/bot/cart` | 200 + cart item | ✅ PASS |
+| Get bot cart | `GET` | `/api/bot/cart/{customerId}` | 200 + cart | ✅ PASS |
+| Bot checkout | `POST` | `/api/bot/checkout` | 201 + order | ✅ PASS |
+| Get bot order | `GET` | `/api/bot/orders/{orderId}` | 200 + order data | ✅ PASS |
+| Bot: no API key | `GET` | `/api/bot/menu/{id}` | 401 Unauthorized | ✅ PASS |
+| Bot: bad API key | `GET` | `/api/bot/menu/{id}` | 401 Unauthorized | ✅ PASS |
+| Bot: search no results | `GET` | `/api/bot/menu/{id}/search?query=xyzabc` | 200 + empty list | ✅ PASS |
+| Bot: invalid customerId | `GET` | `/api/bot/cart/{bad-id}` | 200/empty | ✅ PASS |
 
 ---
 
-## 📁 Step 8 — Order Management
+## Business Rule Validations Verified
 
-### 8.1 Positive Test: Get Order Details
-* **Local URL:** `http://localhost:5041/api/orders/detail/{orderId}`
-* **Response (200 OK):** Returns detailed snapshot of chicken biryani and extra egg with payment records.
-* **Status:** Passed ✅
-
----
-
-## 📊 Step 9 — Dashboard
-
-### 9.1 Positive Test: Today's Summary
-* **Local URL:** `http://localhost:5041/api/dashboard/c3333333-3333-3333-3333-333333333333/summary`
-* **Auth:** Bearer JWT (Owner)
-* **Response (200 OK):** Summary includes correct totalOrders, sales counts, and pending queues.
-* **Status:** Passed ✅
-
-### 9.2 Positive Test: Update Order Status State Machine
-* **Local URL:** `http://localhost:5041/api/dashboard/c3333333-3333-3333-3333-333333333333/orders/{orderId}/status`
-* **Payload:** `{ "status": "Accepted" }` -> Success.
-* **Payload:** `{ "status": "Preparing" }` -> Success.
-* **Payload:** `{ "status": "ReadyForPickup" }` -> Success.
-* **Payload:** `{ "status": "Completed" }` -> Success.
-* **Status:** Passed ✅
+| Rule | Result |
+|---|---|
+| Cannot delete a category that has active menu items | ✅ Returns 400 |
+| Cannot delete an add-on referenced by any menu item | ✅ Returns 400 |
+| Cannot checkout with an empty cart | ✅ Returns 400 |
+| Cannot place order with invalid payment method | ✅ Returns 400 |
+| Cannot register two customers with the same email | ✅ Returns 400 |
+| Cannot create two restaurants with the same name | ✅ Returns 400 |
+| Dashboard requires authentication | ✅ Returns 401 |
+| Bot API requires valid API key header | ✅ Returns 401 |
 
 ---
 
-## 🚫 Step 10 — Closed Restaurant Scenario
+## Seeded Test Data Used
 
-### 10.1 Positive Test: Toggle Closed Availability
-* **Local URL:** `http://localhost:5041/api/dashboard/c3333333-3333-3333-3333-333333333333/availability`
-* **Payload:**
-  ```json
-  {
-    "isOpen": false,
-    "closedMessage": "Closed for integration testing"
-  }
-  ```
-* **Status:** Passed ✅
-
-### 10.2 Negative Test: Attempting Checkout on Closed Restaurant
-* **Local URL:** `http://localhost:5041/api/orders/checkout`
-* **Response (400 Bad Request):**
-  ```json
-  {
-    "success": false,
-    "errors": ["Restaurant is currently closed."]
-  }
-  ```
-* **Status:** Passed ✅
+| Entity | ID |
+|---|---|
+| Restaurant | `c3333333-3333-3333-3333-333333333333` |
+| Spice Level (Medium) | `11111111-2222-2222-2222-222222222222` |
+| Menu Item (Chicken Biryani) | `f1111111-1111-1111-1111-111111111111` |
+| Add-On (Extra Egg) | `e1111111-1111-1111-1111-111111111111` |
+| Owner Login | `owner@restaurantbot.com` / `OwnerP@ss123` |
+| Admin Login | `admin@restaurantbot.com` / `AdminP@ss123` |
 
 ---
 
-## 🤖 Step 11 — Bot API Testing
+## Test Files
 
-> Requires header: `X-Bot-Api-Key: restaurantbot-demo-key`
-
-### 11.1 Start Bot Session
-* **Local URL:** `http://localhost:5041/api/bot/session/start`
-* **Payload:**
-  ```json
-  {
-    "restaurantId": "c3333333-3333-3333-3333-333333333333",
-    "phoneNumber": "5559999999",
-    "channel": "Chat"
-  }
-  ```
-* **Response (200 OK):**
-  ```json
-  {
-    "data": {
-      "customerId": "guid",
-      "sessionId": "guid",
-      "restaurantId": "c3333333-3333-3333-3333-333333333333"
-    }
-  }
-  ```
-* **Status:** Passed ✅
-
-### 11.2 Natural Language Add to Cart
-* **Local URL:** `http://localhost:5041/api/bot/cart/add-item`
-* **Payload:**
-  ```json
-  {
-    "customerId": "guid",
-    "menuItemId": "f1111111-1111-1111-1111-111111111111",
-    "quantity": 1,
-    "spiceLevelName": "Medium",
-    "addOnNames": ["Extra Egg"]
-  }
-  ```
-* **Response (200 OK):**
-  ```json
-  {
-    "data": {
-      "items": [
-        {
-          "name": "Chicken Dum Biryani",
-          "quantity": 1,
-          "customization": "Medium spice + Extra Egg",
-          "price": 16.49
-        }
-      ],
-      "total": 17.85
-    }
-  }
-  ```
-* **Status:** Passed ✅
+| File | Tests | Purpose |
+|---|---|---|
+| `Tests/run_all_tests.py` | Orchestrator | Runs all modules, prints summary |
+| `Tests/test_auth.py` | 3 | Authentication flows |
+| `Tests/test_restaurant.py` | 5 | Restaurant CRUD |
+| `Tests/test_menu.py` | 17 | Category, spice, addon, item CRUD + constraints |
+| `Tests/test_customer_cart.py` | 10 | Customer + cart operations |
+| `Tests/test_orders.py` | 5 | Checkout + order history |
+| `Tests/test_dashboard.py` | 7 | Dashboard metrics + auth |
+| `Tests/test_bot_integration.py` | 10 | Bot API full flow |

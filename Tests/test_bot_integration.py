@@ -1,0 +1,180 @@
+import urllib.request
+import urllib.error
+import json
+import time
+
+def run_tests(base_url, api_key, restaurant_id, menu_item_id):
+    passed = 0
+    failed = 0
+    results = []
+
+    def request(url, method, payload=None, key=None):
+        req_data = json.dumps(payload).encode('utf-8') if payload else None
+        headers = {'Content-Type': 'application/json'}
+        req = urllib.request.Request(url, data=req_data, method=method, headers=headers)
+        if key:
+            req.add_header("X-Bot-Api-Key", key)
+        try:
+            with urllib.request.urlopen(req) as r:
+                return True, r.status, json.loads(r.read().decode('utf-8'))
+        except urllib.error.HTTPError as e:
+            try:
+                body = json.loads(e.read().decode('utf-8'))
+            except Exception:
+                body = {}
+            return False, e.code, body
+        except Exception as e:
+            return False, 500, {"errors": [str(e)]}
+
+    unique_phone = f"555{int(time.time()) % 10000000:07d}"
+    customer_id = None
+    session_id = None
+    order_number = None
+
+    # Test 1: API key missing
+    success, code, body = request(
+        f"{base_url}/api/bot/session/start", "POST",
+        {"restaurantId": restaurant_id, "phoneNumber": unique_phone, "channel": "Chat"},
+        key=None
+    )
+    if not success and code == 401:
+        passed += 1
+        results.append(("Test 1: API key missing rejected", True, None))
+    else:
+        failed += 1
+        results.append(("Test 1: API key missing rejected", False, f"Expected 401, got {code}"))
+
+    # Test 2: Invalid API key
+    success, code, body = request(
+        f"{base_url}/api/bot/session/start", "POST",
+        {"restaurantId": restaurant_id, "phoneNumber": unique_phone, "channel": "Chat"},
+        key="invalid-key"
+    )
+    if not success and code == 401:
+        passed += 1
+        results.append(("Test 2: Invalid API key rejected", True, None))
+    else:
+        failed += 1
+        results.append(("Test 2: Invalid API key rejected", False, f"Expected 401, got {code}"))
+
+    # Test 3: Start Session
+    success, code, body = request(
+        f"{base_url}/api/bot/session/start", "POST",
+        {"restaurantId": restaurant_id, "phoneNumber": unique_phone, "channel": "Chat"},
+        key=api_key
+    )
+    if success and code == 200:
+        customer_id = body["data"]["customerId"]
+        session_id = body["data"]["sessionId"]
+        passed += 1
+        results.append(("Test 3: Start Session", True, None))
+    else:
+        failed += 1
+        results.append(("Test 3: Start Session", False, f"Code: {code}"))
+
+    # Test 4: Existing customer reuse
+    if customer_id and session_id:
+        success, code, body = request(
+            f"{base_url}/api/bot/session/start", "POST",
+            {"restaurantId": restaurant_id, "phoneNumber": unique_phone, "channel": "Voice"},
+            key=api_key
+        )
+        if success and code == 200 and body["data"]["customerId"] == customer_id and body["data"]["sessionId"] != session_id:
+            passed += 1
+            results.append(("Test 4: Existing customer reuse", True, None))
+        else:
+            failed += 1
+            results.append(("Test 4: Existing customer reuse", False, f"Code: {code}"))
+    else:
+        failed += 1
+        results.append(("Test 4: Existing customer reuse", False, "Skipped"))
+
+    # Test 5: Menu fetch
+    success, code, body = request(f"{base_url}/api/bot/menu/{restaurant_id}", "GET", key=api_key)
+    if success and code == 200 and len(body["data"]["categories"]) > 0:
+        passed += 1
+        results.append(("Test 5: Menu fetch", True, None))
+    else:
+        failed += 1
+        results.append(("Test 5: Menu fetch", False, f"Code: {code}"))
+
+    # Test 6: Menu search
+    success, code, body = request(f"{base_url}/api/bot/menu/{restaurant_id}/search?query=chicken", "GET", key=api_key)
+    if success and code == 200 and len(body["data"]) > 0:
+        passed += 1
+        results.append(("Test 6: Menu search", True, None))
+    else:
+        failed += 1
+        results.append(("Test 6: Menu search", False, f"Code: {code}"))
+
+    # Test 7: Add cart NLP names
+    if customer_id:
+        success, code, body = request(
+            f"{base_url}/api/bot/cart/add-item", "POST",
+            {
+                "customerId": customer_id,
+                "menuItemId": menu_item_id,
+                "quantity": 1,
+                "spiceLevelName": "Medium",
+                "addOnNames": ["Extra Egg"]
+            },
+            key=api_key
+        )
+        if success and code == 200 and body["data"]["items"][0]["customization"] == "Medium spice + Extra Egg":
+            passed += 1
+            results.append(("Test 7: Add cart NLP names", True, None))
+        else:
+            failed += 1
+            results.append(("Test 7: Add cart NLP names", False, f"Code: {code} {body}"))
+    else:
+        failed += 1
+        results.append(("Test 7: Add cart NLP names", False, "Skipped"))
+
+    # Test 8: Get cart
+    if customer_id:
+        success, code, body = request(f"{base_url}/api/bot/cart/{customer_id}", "GET", key=api_key)
+        if success and code == 200 and len(body["data"]["items"]) > 0:
+            passed += 1
+            results.append(("Test 8: Get cart", True, None))
+        else:
+            failed += 1
+            results.append(("Test 8: Get cart", False, f"Code: {code}"))
+    else:
+        failed += 1
+        results.append(("Test 8: Get cart", False, "Skipped"))
+
+    # Test 9: Place order
+    if customer_id:
+        success, code, body = request(
+            f"{base_url}/api/bot/order/place", "POST",
+            {
+                "customerId": customer_id,
+                "paymentMethod": "Card"
+            },
+            key=api_key
+        )
+        if success and code == 200:
+            order_number = body["data"]["orderNumber"]
+            passed += 1
+            results.append(("Test 9: Place order", True, None))
+        else:
+            failed += 1
+            results.append(("Test 9: Place order", False, f"Code: {code} {body}"))
+    else:
+        failed += 1
+        results.append(("Test 9: Place order", False, "Skipped"))
+
+    # Test 10: Order status
+    if order_number:
+        success, code, body = request(f"{base_url}/api/bot/order/status/{order_number}", "GET", key=api_key)
+        if success and code == 200 and body["data"]["orderNumber"] == order_number:
+            passed += 1
+            results.append(("Test 10: Order status", True, None))
+        else:
+            failed += 1
+            results.append(("Test 10: Order status", False, f"Code: {code}"))
+    else:
+        failed += 1
+        results.append(("Test 10: Order status", False, "Skipped"))
+
+    return passed, failed, results
