@@ -22,7 +22,7 @@ public static class ServiceCollectionExtensions
 
         // Register EF DbContext
         services.AddDbContext<RestaurantBotPOCDbContext>(options =>
-            options.UseSqlServer(
+            options.UseNpgsql(
                 connectionString,
                 b => b.MigrationsAssembly(typeof(RestaurantBotPOCDbContext).Assembly.FullName)));
 
