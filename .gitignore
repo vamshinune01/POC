@@ -1,5 +1,11 @@
 ## Ignore Visual Studio Temporary Files, Build Results, and Build Artifacts
 
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+
 # User-specific files
 *.rsuser
 *.suo
