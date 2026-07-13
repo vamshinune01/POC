@@ -136,9 +136,6 @@ try
 
     app.UseSerilogRequestLogging();
 
-    app.UseDefaultFiles();
-    app.UseStaticFiles();
-
     app.UseHttpsRedirection();
 
     app.UseCors("AngularApp");
