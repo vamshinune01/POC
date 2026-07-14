@@ -44,9 +44,46 @@ public class BotOrderingService : IBotOrderingService
     /// <inheritdoc />
     public async Task<ApiResponse<BotSessionResponse>> StartSessionAsync(BotSessionRequest request)
     {
+        Guid restaurantId;
+
+        // Security Validation (Rule 1): Resolve restaurant ID securely
+        if (!string.IsNullOrWhiteSpace(request.DialedPhoneNumber))
+        {
+            var mappings = await _unitOfWork.RestaurantPhoneMappings.FindAsync(m =>
+                m.PhoneNumber == request.DialedPhoneNumber &&
+                m.IsActive &&
+                !m.IsDeleted);
+
+            var mapping = mappings.FirstOrDefault();
+            if (mapping == null)
+            {
+                return ApiResponse<BotSessionResponse>.FailureResponse(
+                    new List<string> { $"No active restaurant mapping found for phone number '{request.DialedPhoneNumber}'." },
+                    "Mismatched phone mapping.");
+            }
+            restaurantId = mapping.RestaurantId;
+        }
+        else if (request.RestaurantId.HasValue)
+        {
+            restaurantId = request.RestaurantId.Value;
+            var restaurant = await _unitOfWork.Restaurants.GetByIdAsync(restaurantId);
+            if (restaurant == null || restaurant.IsDeleted || !restaurant.IsActive)
+            {
+                return ApiResponse<BotSessionResponse>.FailureResponse(
+                    new List<string> { "Restaurant is inactive or does not exist." },
+                    "Restaurant not found.");
+            }
+        }
+        else
+        {
+            return ApiResponse<BotSessionResponse>.FailureResponse(
+                new List<string> { "Either RestaurantId or DialedPhoneNumber must be provided." },
+                "Missing restaurant identifier.");
+        }
+
         // 1. Check if customer exists by restaurant + phone number
         var customers = await _unitOfWork.Customers.FindAsync(c =>
-            c.RestaurantId == request.RestaurantId &&
+            c.RestaurantId == restaurantId &&
             c.PhoneNumber == request.PhoneNumber &&
             !c.IsDeleted);
 
@@ -56,10 +93,10 @@ public class BotOrderingService : IBotOrderingService
         if (customer == null)
         {
             // Create customer using clean defaults
-            var cleanEmail = $"bot_{request.PhoneNumber}_{request.RestaurantId}@restaurantbot.com";
+            var cleanEmail = $"bot_{request.PhoneNumber}_{restaurantId}@restaurantbot.com";
             var createRequest = new CreateCustomerRequest
             {
-                RestaurantId = request.RestaurantId,
+                RestaurantId = restaurantId,
                 FirstName = "Bot",
                 LastName = "Customer",
                 PhoneNumber = request.PhoneNumber,
@@ -90,7 +127,7 @@ public class BotOrderingService : IBotOrderingService
         var sessionId = Guid.NewGuid();
         var session = new BotSession
         {
-            RestaurantId = request.RestaurantId,
+            RestaurantId = restaurantId,
             CustomerId = customerId,
             SessionId = sessionId.ToString(),
             Channel = channelEnum,
@@ -109,7 +146,7 @@ public class BotOrderingService : IBotOrderingService
         {
             CustomerId = customerId,
             SessionId = sessionId,
-            RestaurantId = request.RestaurantId
+            RestaurantId = restaurantId
         };
 
         return ApiResponse<BotSessionResponse>.SuccessResponse(response, "Bot session started successfully.");
@@ -351,6 +388,76 @@ public class BotOrderingService : IBotOrderingService
         };
 
         return ApiResponse<BotOrderResponse>.SuccessResponse(response);
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<BotRestaurantResponse>> GetRestaurantDetailsAsync(Guid restaurantId)
+    {
+        var restaurant = await _unitOfWork.Restaurants.GetByIdAsync(restaurantId);
+        if (restaurant == null || restaurant.IsDeleted)
+        {
+            return ApiResponse<BotRestaurantResponse>.FailureResponse(
+                new List<string> { "Restaurant not found." });
+        }
+
+        var response = new BotRestaurantResponse
+        {
+            Id = restaurant.Id,
+            Name = restaurant.Name,
+            Description = restaurant.Description,
+            PhoneNumber = restaurant.PhoneNumber,
+            Address = string.IsNullOrEmpty(restaurant.AddressLine1)
+                ? ""
+                : $"{restaurant.AddressLine1}, {restaurant.City}, {restaurant.State} {restaurant.PostalCode}",
+            BusinessHours = restaurant.BusinessHoursJson,
+            IsOpen = restaurant.IsOpen,
+            ClosedMessage = restaurant.ClosedMessage
+        };
+
+        return ApiResponse<BotRestaurantResponse>.SuccessResponse(response);
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<BotCartResponse>> UpdateCartItemQuantityAsync(Guid cartItemId, int newQuantity)
+    {
+        var cartItemsResult = await _unitOfWork.CartItems.GetPagedAsync(
+            1, 1, ci => ci.Id == cartItemId && !ci.IsDeleted, null, "CartItemAddOns");
+        var cartItem = cartItemsResult.Items.FirstOrDefault();
+
+        if (cartItem == null)
+        {
+            return ApiResponse<BotCartResponse>.FailureResponse(
+                new List<string> { "Cart item not found." });
+        }
+
+        var cart = await _unitOfWork.Carts.GetByIdAsync(cartItem.CartId);
+        if (cart == null || cart.IsDeleted)
+        {
+            return ApiResponse<BotCartResponse>.FailureResponse(
+                new List<string> { "Cart associated with the item is inactive or missing." });
+        }
+
+        var updateRequest = new UpdateCartItemRequest
+        {
+            Quantity = newQuantity,
+            SpiceLevelId = cartItem.SpiceLevelId,
+            AddOnIds = cartItem.CartItemAddOns.Select(cia => cia.AddOnId).ToList(),
+            SpecialInstructions = cartItem.SpecialInstructions
+        };
+
+        var updateResult = await _cartService.UpdateCartItemAsync(cartItemId, updateRequest);
+        if (!updateResult.Success)
+        {
+            return ApiResponse<BotCartResponse>.FailureResponse(updateResult.Errors, updateResult.Message);
+        }
+
+        return MapToBotCartResponse(updateResult.Data!);
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<bool>> ClearCartAsync(Guid customerId)
+    {
+        return await _cartService.ClearCartAsync(customerId);
     }
 
     // -----------------------------------------------------------------------

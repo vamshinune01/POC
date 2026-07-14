@@ -11,6 +11,7 @@ import test_customer_cart
 import test_orders
 import test_dashboard
 import test_bot_integration
+import test_bot_multitenancy
 
 base_url = "http://localhost:5041"
 bot_api_key = "restaurantbot-demo-key"
@@ -95,6 +96,11 @@ def main():
     bot_p, bot_f, bot_res = test_bot_integration.run_tests(base_url, bot_api_key, restaurant_id, menu_item_id)
     total_passed += bot_p
     total_failed += bot_f
+
+    # 8. Bot Multitenancy Tests
+    multi_p, multi_f, multi_res = test_bot_multitenancy.run_tests(base_url, bot_api_key, restaurant_id, menu_item_id)
+    total_passed += multi_p
+    total_failed += multi_f
     
     print("\n=================================")
     print("RestaurantBotPOC API Test Suite")
@@ -108,6 +114,7 @@ def main():
     print(f"Orders                  {'PASS' if order_f == 0 else 'FAIL'} {order_p}/{order_p + order_f}")
     print(f"Dashboard               {'PASS' if dash_f == 0 else 'FAIL'} {dash_p}/{dash_p + dash_f}")
     print(f"Bot Integration         {'PASS' if bot_f == 0 else 'FAIL'} {bot_p}/{bot_p + bot_f}")
+    print(f"Bot Multitenancy        {'PASS' if multi_f == 0 else 'FAIL'} {multi_p}/{multi_p + multi_f}")
     
     print("\n---------------------------------")
     print(f"TOTAL: {total_passed} TESTS PASSED")
@@ -117,7 +124,7 @@ def main():
     # Print details of any failures
     if total_failed > 0:
         print("\n!!! FAILURE DETAILS !!!")
-        for suite, res in [("Auth", auth_res), ("Restaurant", rest_res), ("Menu", menu_res), ("Cart", cart_res), ("Orders", order_res), ("Dashboard", dash_res), ("Bot", bot_res)]:
+        for suite, res in [("Auth", auth_res), ("Restaurant", rest_res), ("Menu", menu_res), ("Cart", cart_res), ("Orders", order_res), ("Dashboard", dash_res), ("Bot", bot_res), ("Multitenancy", multi_res)]:
             for name, success, err in res:
                 if not success:
                     print(f"[{suite}] {name} failed: {err}")

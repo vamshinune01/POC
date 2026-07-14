@@ -47,4 +47,19 @@ public interface IBotOrderingService
     /// Retrieves current progress status for an order by its reference number.
     /// </summary>
     Task<ApiResponse<BotOrderResponse>> GetOrderStatusAsync(string orderNumber);
+
+    /// <summary>
+    /// Retrieves full detailed info about a restaurant for bot consumption (Dialogue 9 FAQ).
+    /// </summary>
+    Task<ApiResponse<BotRestaurantResponse>> GetRestaurantDetailsAsync(Guid restaurantId);
+
+    /// <summary>
+    /// Updates quantity of an item in the cart.
+    /// </summary>
+    Task<ApiResponse<BotCartResponse>> UpdateCartItemQuantityAsync(Guid cartItemId, int newQuantity);
+
+    /// <summary>
+    /// Clears the customer's shopping cart.
+    /// </summary>
+    Task<ApiResponse<bool>> ClearCartAsync(Guid customerId);
 }

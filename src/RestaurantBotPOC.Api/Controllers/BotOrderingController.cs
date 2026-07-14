@@ -196,4 +196,64 @@ public class BotOrderingController : ControllerBase
 
         return Ok(result);
     }
+
+    /// <summary>
+    /// Retrieves full detailed info about a restaurant for bot consumption (Dialogue 9 FAQ).
+    /// </summary>
+    [HttpGet("restaurant/{restaurantId:guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<BotRestaurantResponse>))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(BaseResponse))]
+    [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
+    public async Task<IActionResult> GetRestaurantDetails([FromRoute] Guid restaurantId)
+    {
+        var result = await _botService.GetRestaurantDetailsAsync(restaurantId);
+        if (!result.Success)
+        {
+            return NotFound(result);
+        }
+
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Updates quantity of a specified item in the customer's cart.
+    /// </summary>
+    [HttpPut("cart/item/{cartItemId:guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<BotCartResponse>))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(BaseResponse))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(BaseResponse))]
+    public async Task<IActionResult> UpdateCartItem([FromRoute] Guid cartItemId, [FromBody] int quantity)
+    {
+        if (quantity <= 0)
+        {
+            return BadRequest(ApiResponse<BotCartResponse>.FailureResponse(
+                new List<string> { "Quantity must be greater than zero. Use DELETE endpoint to remove items." }));
+        }
+
+        var result = await _botService.UpdateCartItemQuantityAsync(cartItemId, quantity);
+        if (!result.Success)
+        {
+            return BadRequest(result);
+        }
+
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Clears the customer's shopping cart.
+    /// </summary>
+    [HttpDelete("cart/{customerId:guid}/clear")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<bool>))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(BaseResponse))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(BaseResponse))]
+    public async Task<IActionResult> ClearCart([FromRoute] Guid customerId)
+    {
+        var result = await _botService.ClearCartAsync(customerId);
+        if (!result.Success)
+        {
+            return BadRequest(result);
+        }
+
+        return Ok(result);
+    }
 }

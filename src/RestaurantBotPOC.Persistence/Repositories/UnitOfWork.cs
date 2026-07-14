@@ -26,6 +26,7 @@ public class UnitOfWork : IUnitOfWork
     private IOrderItemRepository? _orderItems;
     private IPaymentRepository? _payments;
     private IBotSessionRepository? _botSessions;
+    private IGenericRepository<RestaurantPhoneMapping>? _restaurantPhoneMappings;
 
     public UnitOfWork(RestaurantBotPOCDbContext context)
     {
@@ -59,6 +60,8 @@ public class UnitOfWork : IUnitOfWork
     public IPaymentRepository Payments => _payments ??= new PaymentRepository(_context);
 
     public IBotSessionRepository BotSessions => _botSessions ??= new BotSessionRepository(_context);
+
+    public IGenericRepository<RestaurantPhoneMapping> RestaurantPhoneMappings => _restaurantPhoneMappings ??= new GenericRepository<RestaurantPhoneMapping>(_context);
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

@@ -396,6 +396,24 @@ public static class DatabaseSeeder
                 await context.Orders.AddAsync(order);
                 await context.SaveChangesAsync();
             }
+
+            // Seed Restaurant Phone Mappings
+            var hasPhoneMappings = await context.RestaurantPhoneMappings.AnyAsync();
+            if (!hasPhoneMappings)
+            {
+                logger.LogInformation("Seeding default restaurant phone mappings...");
+                var mapping = new RestaurantPhoneMapping
+                {
+                    Id = Guid.NewGuid(),
+                    RestaurantId = demoRestaurantId,
+                    PhoneNumber = "+14045551111",
+                    IsActive = true,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedBy = "System Seeder"
+                };
+                await context.RestaurantPhoneMappings.AddAsync(mapping);
+                await context.SaveChangesAsync();
+            }
         }
         catch (Exception ex)
         {

@@ -78,6 +78,11 @@ public interface IUnitOfWork : IDisposable
     IBotSessionRepository BotSessions { get; }
 
     /// <summary>
+    /// Gets the repository instance for RestaurantPhoneMappings.
+    /// </summary>
+    IGenericRepository<RestaurantPhoneMapping> RestaurantPhoneMappings { get; }
+
+    /// <summary>
     /// Commits all changes made in this unit of work to the database.
     /// </summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

@@ -33,6 +33,7 @@ public class RestaurantBotPOCDbContext : DbContext
     public DbSet<OrderItemAddOn> OrderItemAddOns => Set<OrderItemAddOn>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<BotSession> BotSessions => Set<BotSession>();
+    public DbSet<RestaurantPhoneMapping> RestaurantPhoneMappings => Set<RestaurantPhoneMapping>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
