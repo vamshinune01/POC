@@ -16,7 +16,7 @@ public interface ICartService
     /// <summary>
     /// Retrieves a customer's cart summary.
     /// </summary>
-    Task<ApiResponse<CartDto>> GetByCustomerIdAsync(Guid customerId);
+    Task<ApiResponse<CartDto>> GetByCustomerIdAsync(Guid restaurantCustomerId);
 
     /// <summary>
     /// Updates an existing cart item's details (quantity, instructions, customizations).
@@ -31,5 +31,5 @@ public interface ICartService
     /// <summary>
     /// Clears all items in the customer's cart.
     /// </summary>
-    Task<ApiResponse<bool>> ClearCartAsync(Guid customerId);
+    Task<ApiResponse<bool>> ClearCartAsync(Guid restaurantCustomerId);
 }

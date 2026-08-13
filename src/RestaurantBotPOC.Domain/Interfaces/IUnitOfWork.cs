@@ -18,9 +18,9 @@ public interface IUnitOfWork : IDisposable
     IGenericRepository<Role> Roles { get; }
 
     /// <summary>
-    /// Gets the repository instance for Restaurants.
+    /// Gets the repository instance for Tenants (merged Tenants).
     /// </summary>
-    IRestaurantRepository Restaurants { get; }
+    ITenantRepository Tenants { get; }
 
     /// <summary>
     /// Gets the repository instance for MenuCategories.
@@ -78,9 +78,9 @@ public interface IUnitOfWork : IDisposable
     IBotSessionRepository BotSessions { get; }
 
     /// <summary>
-    /// Gets the repository instance for RestaurantPhoneMappings.
+    /// Gets the repository instance for TenantPhoneMappings.
     /// </summary>
-    IGenericRepository<RestaurantPhoneMapping> RestaurantPhoneMappings { get; }
+    IGenericRepository<TenantPhoneMapping> TenantPhoneMappings { get; }
 
     /// <summary>
     /// Commits all changes made in this unit of work to the database.

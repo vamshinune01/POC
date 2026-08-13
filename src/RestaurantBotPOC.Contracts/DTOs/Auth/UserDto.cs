@@ -28,5 +28,5 @@ public class UserDto
     /// <summary>
     /// Gets or sets the associated restaurant identifier.
     /// </summary>
-    public Guid? RestaurantId { get; set; }
+    public Guid? TenantId { get; set; }
 }

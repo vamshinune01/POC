@@ -1,12 +1,13 @@
-namespace RestaurantBotPOC.Contracts.DTOs.Restaurant;
+namespace RestaurantBotPOC.Contracts.DTOs.Tenant;
 
 /// <summary>
-/// Server response payload representing restaurant details.
+/// Data Transfer Object representing detailed tenant profile information.
 /// </summary>
-public class RestaurantResponse
+public class TenantDto
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
+    public string Slug { get; set; } = string.Empty;
     public string? Description { get; set; }
     public string PhoneNumber { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
@@ -25,9 +26,6 @@ public class RestaurantResponse
     public decimal TaxPercentage { get; set; }
     public string Currency { get; set; } = string.Empty;
     public string? TimeZone { get; set; }
+    public string Status { get; set; } = string.Empty;
     public bool IsActive { get; set; }
-    public DateTime CreatedDate { get; set; }
-    public string CreatedBy { get; set; } = string.Empty;
-    public DateTime? ModifiedDate { get; set; }
-    public string? ModifiedBy { get; set; }
 }

@@ -8,7 +8,7 @@ public class BotSessionRequest
     /// <summary>
     /// Gets or sets the associated restaurant identifier.
     /// </summary>
-    public Guid? RestaurantId { get; set; }
+    public Guid? TenantId { get; set; }
 
     /// <summary>
     /// Gets or sets the phone number dialed by the customer (DNIS).

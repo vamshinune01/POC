@@ -10,5 +10,5 @@ public interface IMenuCategoryRepository : IGenericRepository<MenuCategory>
     /// <summary>
     /// Checks if a menu category with the specified name exists within a restaurant (excluding an optional ID).
     /// </summary>
-    Task<bool> ExistsByNameAsync(string name, Guid restaurantId, Guid? excludeId = null);
+    Task<bool> ExistsByNameAsync(string name, Guid tenantId, Guid? excludeId = null);
 }

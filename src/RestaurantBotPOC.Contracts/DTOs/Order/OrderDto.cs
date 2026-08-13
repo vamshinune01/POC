@@ -7,8 +7,8 @@ public class OrderDto
 {
     public Guid Id { get; set; }
     public string OrderNumber { get; set; } = string.Empty;
-    public Guid RestaurantId { get; set; }
-    public Guid CustomerId { get; set; }
+    public Guid TenantId { get; set; }
+    public Guid RestaurantCustomerId { get; set; }
     public decimal Subtotal { get; set; }
     public decimal AddOnsTotal { get; set; }
     public decimal TaxAmount { get; set; }

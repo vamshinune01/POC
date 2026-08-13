@@ -31,7 +31,7 @@ def run_tests(base_url):
         "Login Owner (Positive)",
         f"{base_url}/api/auth/login",
         "POST",
-        {"email": "owner@restaurantbot.com", "password": "OwnerP@ss123"}
+        {"email": "owner@tenantbot.com", "password": "OwnerP@ss123"}
     )
     if success and code == 200 and "token" in body.get("data", {}):
         passed += 1
@@ -45,7 +45,7 @@ def run_tests(base_url):
         "Login Invalid Password (Negative)",
         f"{base_url}/api/auth/login",
         "POST",
-        {"email": "owner@restaurantbot.com", "password": "wrongpassword"}
+        {"email": "owner@tenantbot.com", "password": "wrongpassword"}
     )
     if not success and code == 401:
         passed += 1

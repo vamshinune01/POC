@@ -6,11 +6,11 @@ using RestaurantBotPOC.Persistence.Context;
 namespace RestaurantBotPOC.Persistence.Repositories;
 
 /// <summary>
-/// Implements database read/write queries for Restaurant entities.
+/// Implements database read/write queries for Tenant entities.
 /// </summary>
-public class RestaurantRepository : GenericRepository<Restaurant>, IRestaurantRepository
+public class TenantRepository : GenericRepository<Tenant>, ITenantRepository
 {
-    public RestaurantRepository(RestaurantBotPOCDbContext context) : base(context)
+    public TenantRepository(RestaurantBotPOCDbContext context) : base(context)
     {
     }
 

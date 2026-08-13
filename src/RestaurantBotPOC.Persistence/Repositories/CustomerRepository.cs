@@ -6,17 +6,17 @@ using RestaurantBotPOC.Persistence.Context;
 namespace RestaurantBotPOC.Persistence.Repositories;
 
 /// <summary>
-/// Implements database queries for Customer entities.
+/// Implements database queries for RestaurantCustomer entities.
 /// </summary>
-public class CustomerRepository : GenericRepository<Customer>, ICustomerRepository
+public class CustomerRepository : GenericRepository<RestaurantCustomer>, ICustomerRepository
 {
     public CustomerRepository(RestaurantBotPOCDbContext context) : base(context)
     {
     }
 
-    public async Task<bool> ExistsByEmailAsync(string email, Guid restaurantId)
+    public async Task<bool> ExistsByEmailAsync(string email, Guid tenantId)
     {
         var normalizedEmail = email.ToLower();
-        return await DbSet.AnyAsync(c => c.Email.ToLower() == normalizedEmail && c.RestaurantId == restaurantId && !c.IsDeleted);
+        return await DbSet.AnyAsync(c => c.Email.ToLower() == normalizedEmail && c.TenantId == tenantId && !c.IsDeleted);
     }
 }

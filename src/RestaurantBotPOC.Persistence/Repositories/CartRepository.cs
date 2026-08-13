@@ -14,7 +14,7 @@ public class CartRepository : GenericRepository<Cart>, ICartRepository
     {
     }
 
-    public async Task<Cart?> GetByCustomerIdWithDetailsAsync(Guid customerId)
+    public async Task<Cart?> GetByCustomerIdWithDetailsAsync(Guid restaurantCustomerId)
     {
         return await DbSet
             .Include(c => c.CartItems)
@@ -24,6 +24,6 @@ public class CartRepository : GenericRepository<Cart>, ICartRepository
             .Include(c => c.CartItems)
                 .ThenInclude(ci => ci.CartItemAddOns)
                     .ThenInclude(cia => cia.AddOn)
-            .FirstOrDefaultAsync(c => c.CustomerId == customerId && !c.IsDeleted);
+            .FirstOrDefaultAsync(c => c.RestaurantCustomerId == restaurantCustomerId && !c.IsDeleted);
     }
 }

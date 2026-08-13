@@ -58,9 +58,9 @@ public class MenuCategoryController : ControllerBase
     /// </summary>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IReadOnlyList<MenuCategoryDto>>))]
-    public async Task<IActionResult> GetAll([FromQuery] Guid restaurantId)
+    public async Task<IActionResult> GetAll([FromQuery] Guid tenantId)
     {
-        var response = await _categoryService.GetAllAsync(restaurantId);
+        var response = await _categoryService.GetAllAsync(tenantId);
         return Ok(response);
     }
 

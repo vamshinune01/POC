@@ -32,9 +32,9 @@ public class OrderManagementController : ControllerBase
     /// </summary>
     [HttpGet("pending")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IReadOnlyList<OrderDto>>))]
-    public async Task<IActionResult> GetPending([FromQuery] Guid restaurantId)
+    public async Task<IActionResult> GetPending([FromQuery] Guid tenantId)
     {
-        var result = await _orderService.GetPendingOrdersAsync(restaurantId);
+        var result = await _orderService.GetPendingOrdersAsync(tenantId);
         return Ok(result);
     }
 

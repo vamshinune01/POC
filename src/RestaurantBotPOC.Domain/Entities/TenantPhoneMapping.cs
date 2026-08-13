@@ -3,24 +3,24 @@ using RestaurantBotPOC.Domain.Common;
 namespace RestaurantBotPOC.Domain.Entities;
 
 /// <summary>
-/// Maps phone numbers dynamically to restaurants for incoming Voice IVR routing.
+/// Maps phone numbers dynamically to tenants for incoming Voice IVR routing.
 /// </summary>
-public class RestaurantPhoneMapping : AuditableEntity
+public class TenantPhoneMapping : AuditableEntity
 {
     /// <summary>
-    /// Gets or sets the phone number assigned to the restaurant.
+    /// Gets or sets the phone number assigned to the tenant.
     /// </summary>
     public string PhoneNumber { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the associated restaurant identifier.
+    /// Gets or sets the associated tenant identifier.
     /// </summary>
-    public Guid RestaurantId { get; set; }
+    public Guid TenantId { get; set; }
 
     /// <summary>
-    /// Gets or sets the linked restaurant entity.
+    /// Gets or sets the linked tenant entity.
     /// </summary>
-    public Restaurant? Restaurant { get; set; }
+    public Tenant? Tenant { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the mapping is currently active.

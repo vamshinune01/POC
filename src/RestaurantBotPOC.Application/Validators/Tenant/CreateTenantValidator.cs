@@ -1,18 +1,22 @@
 using FluentValidation;
-using RestaurantBotPOC.Contracts.DTOs.Restaurant;
+using RestaurantBotPOC.Contracts.DTOs.Tenant;
 
-namespace RestaurantBotPOC.Application.Validators.Restaurant;
+namespace RestaurantBotPOC.Application.Validators.Tenant;
 
 /// <summary>
-/// Validation rules for creating a restaurant.
+/// Validation rules for creating a tenant.
 /// </summary>
-public class CreateRestaurantValidator : AbstractValidator<CreateRestaurantRequest>
+public class CreateTenantValidator : AbstractValidator<CreateTenantRequest>
 {
-    public CreateRestaurantValidator()
+    public CreateTenantValidator()
     {
         RuleFor(x => x.Name)
-            .NotEmpty().WithMessage("Restaurant name is required.")
-            .MaximumLength(150).WithMessage("Restaurant name cannot exceed 150 characters.");
+            .NotEmpty().WithMessage("Tenant name is required.")
+            .MaximumLength(150).WithMessage("Tenant name cannot exceed 150 characters.");
+
+        RuleFor(x => x.Slug)
+            .NotEmpty().WithMessage("Tenant slug is required.")
+            .MaximumLength(100).WithMessage("Tenant slug cannot exceed 100 characters.");
 
         RuleFor(x => x.PhoneNumber)
             .NotEmpty().WithMessage("Phone number is required.");

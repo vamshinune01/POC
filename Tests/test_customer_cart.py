@@ -3,7 +3,7 @@ import urllib.error
 import json
 import time
 
-def run_tests(base_url, restaurant_id, menu_item_id, spice_level_id, addon_id):
+def run_tests(base_url, tenant_id, menu_item_id, spice_level_id, addon_id):
     passed = 0
     failed = 0
     results = []
@@ -32,7 +32,7 @@ def run_tests(base_url, restaurant_id, menu_item_id, spice_level_id, addon_id):
     success, code, body = request(
         f"{base_url}/api/customer", "POST",
         {
-            "restaurantId": restaurant_id,
+            "tenantId": tenant_id,
             "firstName": "Alice",
             "lastName": "Brown",
             "phoneNumber": "5551234567",
@@ -61,7 +61,7 @@ def run_tests(base_url, restaurant_id, menu_item_id, spice_level_id, addon_id):
         results.append(("Get Customer Details", False, "Skipped"))
 
     # 3. Get Customer Menu
-    success, code, body = request(f"{base_url}/api/customer/menu?restaurantId={restaurant_id}", "GET")
+    success, code, body = request(f"{base_url}/api/customer/menu?tenantId={tenant_id}", "GET")
     if success and code == 200:
         passed += 1
         results.append(("Get Customer Menu", True, None))
@@ -74,7 +74,7 @@ def run_tests(base_url, restaurant_id, menu_item_id, spice_level_id, addon_id):
         success, code, body = request(
             f"{base_url}/api/cart/items", "POST",
             {
-                "customerId": customer_id,
+                "restaurantCustomerId": customer_id,
                 "menuItemId": menu_item_id,
                 "quantity": 1,
                 "spiceLevelId": spice_level_id,
@@ -143,7 +143,7 @@ def run_tests(base_url, restaurant_id, menu_item_id, spice_level_id, addon_id):
         # add again to clear
         request(
             f"{base_url}/api/cart/items", "POST",
-            {"customerId": customer_id, "menuItemId": menu_item_id, "quantity": 1}
+            {"restaurantCustomerId": customer_id, "menuItemId": menu_item_id, "quantity": 1}
         )
         success, code, body = request(f"{base_url}/api/cart/{customer_id}", "DELETE")
         if success and code == 200 and body["data"] is True:
@@ -161,7 +161,7 @@ def run_tests(base_url, restaurant_id, menu_item_id, spice_level_id, addon_id):
         success, code, body = request(
             f"{base_url}/api/cart/items", "POST",
             {
-                "customerId": customer_id,
+                "restaurantCustomerId": customer_id,
                 "menuItemId": "00000000-0000-0000-0000-000000000000",
                 "quantity": 1
             }
@@ -181,7 +181,7 @@ def run_tests(base_url, restaurant_id, menu_item_id, spice_level_id, addon_id):
         success, code, body = request(
             f"{base_url}/api/cart/items", "POST",
             {
-                "customerId": customer_id,
+                "restaurantCustomerId": customer_id,
                 "menuItemId": menu_item_id,
                 "quantity": 0
             }

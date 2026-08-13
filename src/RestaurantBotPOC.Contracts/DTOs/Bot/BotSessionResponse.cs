@@ -8,7 +8,7 @@ public class BotSessionResponse
     /// <summary>
     /// Gets or sets the customer identifier.
     /// </summary>
-    public Guid CustomerId { get; set; }
+    public Guid RestaurantCustomerId { get; set; }
 
     /// <summary>
     /// Gets or sets the generated session identifier.
@@ -18,5 +18,5 @@ public class BotSessionResponse
     /// <summary>
     /// Gets or sets the restaurant identifier.
     /// </summary>
-    public Guid RestaurantId { get; set; }
+    public Guid TenantId { get; set; }
 }

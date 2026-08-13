@@ -6,7 +6,7 @@ namespace RestaurantBotPOC.Contracts.DTOs.Dashboard;
 public class DashboardSummaryDto
 {
     /// <summary>Gets or sets the restaurant identifier.</summary>
-    public Guid RestaurantId { get; set; }
+    public Guid TenantId { get; set; }
 
     /// <summary>Gets or sets the restaurant name.</summary>
     public string RestaurantName { get; set; } = string.Empty;

@@ -25,10 +25,10 @@ public class AddOnConfiguration : IEntityTypeConfiguration<AddOn>
         builder.Property(a => a.Price)
             .HasColumnType("decimal(18,2)");
 
-        // Relationship to Restaurant
-        builder.HasOne(a => a.Restaurant)
+        // Relationship to Tenant
+        builder.HasOne(a => a.Tenant)
             .WithMany()
-            .HasForeignKey(a => a.RestaurantId)
+            .HasForeignKey(a => a.TenantId)
             .OnDelete(DeleteBehavior.Cascade);
 
         // Apply soft delete query filter

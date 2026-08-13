@@ -76,7 +76,7 @@ try
         {
             Title = "RestaurantBotPOC API",
             Version = "v1",
-            Description = "AI Restaurant Ordering System Proof of Concept Backend API"
+            Description = "AI Tenant Ordering System Proof of Concept Backend API"
         });
 
         // Eager load XML documentation file if available

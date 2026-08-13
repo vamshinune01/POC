@@ -68,11 +68,11 @@ public class OrderController : ControllerBase
     /// <summary>
     /// Retrieves the list of all orders placed by a specific customer.
     /// </summary>
-    [HttpGet("/api/customer/{customerId:guid}/orders")]
+    [HttpGet("/api/customer/{restaurantCustomerId:guid}/orders")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IReadOnlyList<OrderDto>>))]
-    public async Task<IActionResult> GetCustomerOrders([FromRoute] Guid customerId)
+    public async Task<IActionResult> GetCustomerOrders([FromRoute] Guid restaurantCustomerId)
     {
-        var result = await _orderService.GetCustomerOrdersAsync(customerId);
+        var result = await _orderService.GetCustomerOrdersAsync(restaurantCustomerId);
         return Ok(result);
     }
 }

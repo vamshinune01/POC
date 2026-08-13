@@ -10,8 +10,8 @@ public class AddToCartValidator : AbstractValidator<AddToCartRequest>
 {
     public AddToCartValidator()
     {
-        RuleFor(x => x.CustomerId)
-            .NotEmpty().WithMessage("Customer ID is required.");
+        RuleFor(x => x.RestaurantCustomerId)
+            .NotEmpty().WithMessage("RestaurantCustomer ID is required.");
 
         RuleFor(x => x.MenuItemId)
             .NotEmpty().WithMessage("Menu item ID is required.");

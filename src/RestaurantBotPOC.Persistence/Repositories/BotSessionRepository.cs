@@ -17,8 +17,8 @@ public class BotSessionRepository : GenericRepository<BotSession>, IBotSessionRe
     public async Task<BotSession?> GetBySessionIdAsync(string sessionId)
     {
         return await DbSet
-            .Include(s => s.Customer)
-            .Include(s => s.Restaurant)
+            .Include(s => s.RestaurantCustomer)
+            .Include(s => s.Tenant)
             .FirstOrDefaultAsync(s => s.SessionId == sessionId && !s.IsDeleted);
     }
 }

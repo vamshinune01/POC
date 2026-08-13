@@ -1,4 +1,4 @@
-namespace RestaurantBotPOC.Contracts.DTOs.Customer;
+namespace RestaurantBotPOC.Contracts.DTOs.RestaurantCustomer;
 
 /// <summary>
 /// Payload to create a customer profile.
@@ -8,7 +8,7 @@ public class CreateCustomerRequest
     /// <summary>
     /// Gets or sets the associated restaurant identifier.
     /// </summary>
-    public Guid RestaurantId { get; set; }
+    public Guid TenantId { get; set; }
 
     /// <summary>
     /// Gets or sets the customer's first name.

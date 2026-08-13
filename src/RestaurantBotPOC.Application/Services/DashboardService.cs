@@ -30,27 +30,27 @@ public class DashboardService : IDashboardService
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<DashboardSummaryDto>> GetSummaryAsync(Guid restaurantId)
+    public async Task<ApiResponse<DashboardSummaryDto>> GetSummaryAsync(Guid tenantId)
     {
-        var restaurant = await _unitOfWork.Restaurants.GetByIdAsync(restaurantId);
+        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
         if (restaurant == null || restaurant.IsDeleted)
         {
             return ApiResponse<DashboardSummaryDto>.FailureResponse(
-                new List<string> { "Restaurant not found." });
+                new List<string> { "Tenant not found." });
         }
 
         var today = DateTime.UtcNow.Date;
         var tomorrow = today.AddDays(1);
 
         // Fetch all orders for this restaurant today in a single query
-        var todaysOrders = await _unitOfWork.Orders.GetSalesReportAsync(restaurantId, today, tomorrow);
+        var todaysOrders = await _unitOfWork.Orders.GetSalesReportAsync(tenantId, today, tomorrow);
 
         var completedOrders = todaysOrders.Where(o => o.OrderStatus == OrderStatus.Completed).ToList();
         var totalSales = completedOrders.Sum(o => o.TotalAmount);
 
         var summary = new DashboardSummaryDto
         {
-            RestaurantId = restaurant.Id,
+            TenantId = restaurant.Id,
             RestaurantName = restaurant.Name,
             IsOpen = restaurant.IsOpen,
             ClosedMessage = restaurant.ClosedMessage,
@@ -68,24 +68,24 @@ public class DashboardService : IDashboardService
         };
 
         _logger.LogInformation(
-            "Dashboard Loaded: RestaurantId={RestaurantId}, TotalOrdersToday={TotalOrders}, TotalSales={TotalSales}",
-            restaurantId, summary.TotalOrdersToday, summary.TotalSalesToday);
+            "Dashboard Loaded: TenantId={TenantId}, TotalOrdersToday={TotalOrders}, TotalSales={TotalSales}",
+            tenantId, summary.TotalOrdersToday, summary.TotalSalesToday);
 
         return ApiResponse<DashboardSummaryDto>.SuccessResponse(summary, "Dashboard summary loaded successfully.");
     }
 
     /// <inheritdoc />
     public async Task<PagedResponse<OrderQueueDto>> GetOrderQueueAsync(
-        Guid restaurantId, string? status, int pageNumber, int pageSize)
+        Guid tenantId, string? status, int pageNumber, int pageSize)
     {
         // Validate restaurant exists
-        var restaurant = await _unitOfWork.Restaurants.GetByIdAsync(restaurantId);
+        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
         if (restaurant == null || restaurant.IsDeleted)
         {
             return new PagedResponse<OrderQueueDto>
             {
                 Success = false,
-                Message = "Restaurant not found.",
+                Message = "Tenant not found.",
                 Data = new List<OrderQueueDto>()
             };
         }
@@ -107,14 +107,14 @@ public class DashboardService : IDashboardService
         }
 
         var (orders, totalCount) = await _unitOfWork.Orders.GetByRestaurantWithFilterAsync(
-            restaurantId, statusFilter, pageNumber, pageSize);
+            tenantId, statusFilter, pageNumber, pageSize);
 
         var dtos = orders.Select(o => new OrderQueueDto
         {
             OrderId = o.Id,
             OrderNumber = o.OrderNumber,
-            CustomerName = $"{o.Customer?.FirstName} {o.Customer?.LastName}".Trim(),
-            CustomerPhone = o.Customer?.PhoneNumber ?? string.Empty,
+            CustomerName = $"{o.RestaurantCustomer?.FirstName} {o.RestaurantCustomer?.LastName}".Trim(),
+            CustomerPhone = o.RestaurantCustomer?.PhoneNumber ?? string.Empty,
             TotalAmount = o.TotalAmount,
             OrderStatus = o.OrderStatus.ToString(),
             CreatedDate = o.CreatedDate,
@@ -123,15 +123,15 @@ public class DashboardService : IDashboardService
         }).ToList();
 
         _logger.LogInformation(
-            "Orders Retrieved: RestaurantId={RestaurantId}, StatusFilter={Status}, Count={Count}, Page={Page}",
-            restaurantId, status ?? "All", totalCount, pageNumber);
+            "Orders Retrieved: TenantId={TenantId}, StatusFilter={Status}, Count={Count}, Page={Page}",
+            tenantId, status ?? "All", totalCount, pageNumber);
 
         return PagedResponse<OrderQueueDto>.PagedSuccessResponse(
             dtos, pageNumber, pageSize, totalCount, "Orders retrieved successfully.");
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<OrderDto>> GetOrderDetailAsync(Guid restaurantId, Guid orderId)
+    public async Task<ApiResponse<OrderDto>> GetOrderDetailAsync(Guid tenantId, Guid orderId)
     {
         var order = await _unitOfWork.Orders.GetWithDetailsAsync(orderId);
         if (order == null || order.IsDeleted)
@@ -141,11 +141,11 @@ public class DashboardService : IDashboardService
         }
 
         // Enforce restaurant ownership — order must belong to this restaurant
-        if (order.RestaurantId != restaurantId)
+        if (order.TenantId != tenantId)
         {
             _logger.LogWarning(
-                "Unauthorized Dashboard Access Attempt: Order {OrderId} does not belong to Restaurant {RestaurantId}",
-                orderId, restaurantId);
+                "Unauthorized Dashboard Access Attempt: Order {OrderId} does not belong to Tenant {TenantId}",
+                orderId, tenantId);
             return ApiResponse<OrderDto>.FailureResponse(
                 new List<string> { "Order does not belong to this restaurant." },
                 "Access denied.");
@@ -156,16 +156,16 @@ public class DashboardService : IDashboardService
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<SalesSummaryDto>> GetTodaysSalesAsync(Guid restaurantId)
+    public async Task<ApiResponse<SalesSummaryDto>> GetTodaysSalesAsync(Guid tenantId)
     {
         var today = DateTime.UtcNow.Date;
         var tomorrow = today.AddDays(1);
-        return await BuildSalesSummaryAsync(restaurantId, today, tomorrow);
+        return await BuildSalesSummaryAsync(tenantId, today, tomorrow);
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<SalesSummaryDto>> GetSalesReportAsync(
-        Guid restaurantId, DateTime fromDate, DateTime toDate)
+        Guid tenantId, DateTime fromDate, DateTime toDate)
     {
         // Normalize to start of fromDate and end of toDate (inclusive)
         var from = fromDate.Date;
@@ -177,18 +177,18 @@ public class DashboardService : IDashboardService
                 new List<string> { "fromDate must be earlier than or equal to toDate." });
         }
 
-        return await BuildSalesSummaryAsync(restaurantId, from, to);
+        return await BuildSalesSummaryAsync(tenantId, from, to);
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<DashboardSummaryDto>> UpdateAvailabilityAsync(
-        Guid restaurantId, bool isOpen, string? closedMessage)
+        Guid tenantId, bool isOpen, string? closedMessage)
     {
-        var restaurant = await _unitOfWork.Restaurants.GetByIdAsync(restaurantId);
+        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
         if (restaurant == null || restaurant.IsDeleted)
         {
             return ApiResponse<DashboardSummaryDto>.FailureResponse(
-                new List<string> { "Restaurant not found." });
+                new List<string> { "Tenant not found." });
         }
 
         restaurant.IsOpen = isOpen;
@@ -196,15 +196,15 @@ public class DashboardService : IDashboardService
         restaurant.ModifiedDate = DateTime.UtcNow;
         restaurant.ModifiedBy = "DashboardSystem";
 
-        _unitOfWork.Restaurants.Update(restaurant);
+        _unitOfWork.Tenants.Update(restaurant);
         await _unitOfWork.SaveChangesAsync();
 
         _logger.LogInformation(
-            "Restaurant Availability Updated: RestaurantId={RestaurantId}, IsOpen={IsOpen}, Message={Message}",
-            restaurantId, isOpen, closedMessage);
+            "Tenant Availability Updated: TenantId={TenantId}, IsOpen={IsOpen}, Message={Message}",
+            tenantId, isOpen, closedMessage);
 
         // Return fresh summary after the update
-        return await GetSummaryAsync(restaurantId);
+        return await GetSummaryAsync(tenantId);
     }
 
     // -----------------------------------------------------------------------
@@ -212,16 +212,16 @@ public class DashboardService : IDashboardService
     // -----------------------------------------------------------------------
 
     private async Task<ApiResponse<SalesSummaryDto>> BuildSalesSummaryAsync(
-        Guid restaurantId, DateTime from, DateTime to)
+        Guid tenantId, DateTime from, DateTime to)
     {
-        var restaurant = await _unitOfWork.Restaurants.GetByIdAsync(restaurantId);
+        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
         if (restaurant == null || restaurant.IsDeleted)
         {
             return ApiResponse<SalesSummaryDto>.FailureResponse(
-                new List<string> { "Restaurant not found." });
+                new List<string> { "Tenant not found." });
         }
 
-        var orders = await _unitOfWork.Orders.GetSalesReportAsync(restaurantId, from, to);
+        var orders = await _unitOfWork.Orders.GetSalesReportAsync(tenantId, from, to);
 
         var completed = orders.Where(o => o.OrderStatus == OrderStatus.Completed).ToList();
         var totalRevenue = completed.Sum(o => o.TotalAmount);
@@ -240,8 +240,8 @@ public class DashboardService : IDashboardService
         };
 
         _logger.LogInformation(
-            "Sales Report Generated: RestaurantId={RestaurantId}, From={From}, To={To}, Revenue={Revenue}",
-            restaurantId, from, to, summary.TotalRevenue);
+            "Sales Report Generated: TenantId={TenantId}, From={From}, To={To}, Revenue={Revenue}",
+            tenantId, from, to, summary.TotalRevenue);
 
         return ApiResponse<SalesSummaryDto>.SuccessResponse(summary, "Sales summary generated successfully.");
     }

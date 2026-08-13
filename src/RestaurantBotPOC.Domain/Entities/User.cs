@@ -38,12 +38,12 @@ public class User : AuditableEntity
     public Role Role { get; set; } = null!;
 
     /// <summary>
-    /// Gets or sets the associated restaurant identifier.
+    /// Gets or sets the associated tenant identifier.
     /// </summary>
-    public Guid? RestaurantId { get; set; }
+    public Guid? TenantId { get; set; }
 
     /// <summary>
-    /// Gets or sets the navigation property for the restaurant the user belongs to.
+    /// Gets or sets the navigation property for the tenant the user belongs to.
     /// </summary>
-    public Restaurant? Restaurant { get; set; }
+    public Tenant? Tenant { get; set; }
 }

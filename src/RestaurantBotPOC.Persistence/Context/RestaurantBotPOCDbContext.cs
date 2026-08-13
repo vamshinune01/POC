@@ -17,14 +17,14 @@ public class RestaurantBotPOCDbContext : DbContext
 
     public DbSet<User> Users => Set<User>();
     public DbSet<Role> Roles => Set<Role>();
-    public DbSet<Restaurant> Restaurants => Set<Restaurant>();
+    public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<MenuCategory> MenuCategories => Set<MenuCategory>();
     public DbSet<MenuItem> MenuItems => Set<MenuItem>();
     public DbSet<SpiceLevel> SpiceLevels => Set<SpiceLevel>();
     public DbSet<MenuItemSpiceLevel> MenuItemSpiceLevels => Set<MenuItemSpiceLevel>();
     public DbSet<AddOn> AddOns => Set<AddOn>();
     public DbSet<MenuItemAddOn> MenuItemAddOns => Set<MenuItemAddOn>();
-    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<RestaurantCustomer> Customers => Set<RestaurantCustomer>();
     public DbSet<Cart> Carts => Set<Cart>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<CartItemAddOn> CartItemAddOns => Set<CartItemAddOn>();
@@ -33,7 +33,7 @@ public class RestaurantBotPOCDbContext : DbContext
     public DbSet<OrderItemAddOn> OrderItemAddOns => Set<OrderItemAddOn>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<BotSession> BotSessions => Set<BotSession>();
-    public DbSet<RestaurantPhoneMapping> RestaurantPhoneMappings => Set<RestaurantPhoneMapping>();
+    public DbSet<TenantPhoneMapping> TenantPhoneMappings => Set<TenantPhoneMapping>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

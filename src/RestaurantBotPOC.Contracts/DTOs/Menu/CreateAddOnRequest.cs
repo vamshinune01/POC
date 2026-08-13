@@ -5,7 +5,7 @@ namespace RestaurantBotPOC.Contracts.DTOs.Menu;
 /// </summary>
 public class CreateAddOnRequest
 {
-    public Guid RestaurantId { get; set; }
+    public Guid TenantId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
     public decimal Price { get; set; }

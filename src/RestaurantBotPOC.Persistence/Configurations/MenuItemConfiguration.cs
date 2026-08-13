@@ -31,10 +31,10 @@ public class MenuItemConfiguration : IEntityTypeConfiguration<MenuItem>
         builder.Property(m => m.ImageUrl)
             .HasMaxLength(500);
 
-        // Relationship to Restaurant
-        builder.HasOne(m => m.Restaurant)
+        // Relationship to Tenant
+        builder.HasOne(m => m.Tenant)
             .WithMany()
-            .HasForeignKey(m => m.RestaurantId)
+            .HasForeignKey(m => m.TenantId)
             .OnDelete(DeleteBehavior.Cascade);
 
         // Relationship to Category

@@ -3,7 +3,7 @@ import urllib.error
 import json
 import time
 
-def run_tests(base_url, api_key, restaurant_id, menu_item_id):
+def run_tests(base_url, api_key, tenant_id, menu_item_id):
     passed = 0
     failed = 0
     results = []
@@ -32,10 +32,10 @@ def run_tests(base_url, api_key, restaurant_id, menu_item_id):
         {"dialedPhoneNumber": "+14045551111", "phoneNumber": "5550001111", "channel": "Voice"},
         key=api_key
     )
-    if success and code == 200 and body["data"]["restaurantId"] == restaurant_id:
+    if success and code == 200 and body["data"]["tenantId"] == tenant_id:
         passed += 1
         results.append(("Test 1: Start Session via phone mapping", True, None))
-        customer_id = body["data"]["customerId"]
+        customer_id = body["data"]["restaurantCustomerId"]
     else:
         failed += 1
         results.append(("Test 1: Start Session via phone mapping", False, f"Code: {code}, Body: {body}"))
@@ -54,17 +54,17 @@ def run_tests(base_url, api_key, restaurant_id, menu_item_id):
         failed += 1
         results.append(("Test 2: Reject invalid phone mapping", False, f"Expected 400 mapping error, got {code}: {body}"))
 
-    # Test 3: Get Restaurant Details (Dialogue 9 FAQ)
+    # Test 3: Get Tenant Details (Dialogue 9 FAQ)
     success, code, body = request(
-        f"{base_url}/api/bot/restaurant/{restaurant_id}", "GET",
+        f"{base_url}/api/bot/tenant/{tenant_id}", "GET",
         key=api_key
     )
     if success and code == 200 and body["data"]["name"] == "Demo Indian Kitchen":
         passed += 1
-        results.append(("Test 3: Get Restaurant Details", True, None))
+        results.append(("Test 3: Get Tenant Details", True, None))
     else:
         failed += 1
-        results.append(("Test 3: Get Restaurant Details", False, f"Code: {code}, Body: {body}"))
+        results.append(("Test 3: Get Tenant Details", False, f"Code: {code}, Body: {body}"))
 
     # Test 4: Update Cart Item Quantity and Clear Cart
     if customer_id:
@@ -72,7 +72,7 @@ def run_tests(base_url, api_key, restaurant_id, menu_item_id):
         success, code, body = request(
             f"{base_url}/api/bot/cart/add-item", "POST",
             {
-                "customerId": customer_id,
+                "restaurantCustomerId": customer_id,
                 "menuItemId": menu_item_id,
                 "quantity": 1,
                 "spiceLevelName": "Medium",

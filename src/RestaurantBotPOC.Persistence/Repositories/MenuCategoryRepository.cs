@@ -14,15 +14,15 @@ public class MenuCategoryRepository : GenericRepository<MenuCategory>, IMenuCate
     {
     }
 
-    public async Task<bool> ExistsByNameAsync(string name, Guid restaurantId, Guid? excludeId = null)
+    public async Task<bool> ExistsByNameAsync(string name, Guid tenantId, Guid? excludeId = null)
     {
         if (excludeId.HasValue)
         {
             return await DbSet.AnyAsync(c => c.Name.ToLower() == name.ToLower() 
-                                            && c.RestaurantId == restaurantId 
+                                            && c.TenantId == tenantId 
                                             && c.Id != excludeId.Value);
         }
 
-        return await DbSet.AnyAsync(c => c.Name.ToLower() == name.ToLower() && c.RestaurantId == restaurantId);
+        return await DbSet.AnyAsync(c => c.Name.ToLower() == name.ToLower() && c.TenantId == tenantId);
     }
 }

@@ -11,15 +11,15 @@ public class BotSessionRequestValidator : AbstractValidator<BotSessionRequest>
 {
     public BotSessionRequestValidator()
     {
-        RuleFor(x => x.RestaurantId)
+        RuleFor(x => x.TenantId)
             .NotEmpty()
             .When(x => string.IsNullOrWhiteSpace(x.DialedPhoneNumber))
-            .WithMessage("Restaurant ID is required when Dialed Phone Number is not provided.");
+            .WithMessage("Tenant ID is required when Dialed Phone Number is not provided.");
 
         RuleFor(x => x.DialedPhoneNumber)
             .NotEmpty()
-            .When(x => !x.RestaurantId.HasValue)
-            .WithMessage("Dialed Phone Number is required when Restaurant ID is not provided.");
+            .When(x => !x.TenantId.HasValue)
+            .WithMessage("Dialed Phone Number is required when Tenant ID is not provided.");
 
         RuleFor(x => x.PhoneNumber)
             .NotEmpty().WithMessage("Phone number is required.")

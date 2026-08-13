@@ -26,16 +26,16 @@ public class BotSessionConfiguration : IEntityTypeConfiguration<BotSession>
             .HasConversion<string>()
             .HasMaxLength(50);
 
-        // One-to-many relationship: Restaurant -> BotSessions
-        builder.HasOne(s => s.Restaurant)
+        // One-to-many relationship: Tenant -> BotSessions
+        builder.HasOne(s => s.Tenant)
             .WithMany()
-            .HasForeignKey(s => s.RestaurantId)
+            .HasForeignKey(s => s.TenantId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // One-to-many relationship: Customer -> BotSessions (optional)
-        builder.HasOne(s => s.Customer)
+        // One-to-many relationship: RestaurantCustomer -> BotSessions (optional)
+        builder.HasOne(s => s.RestaurantCustomer)
             .WithMany()
-            .HasForeignKey(s => s.CustomerId)
+            .HasForeignKey(s => s.RestaurantCustomerId)
             .OnDelete(DeleteBehavior.SetNull);
 
         // Apply soft delete query filter

@@ -3,7 +3,7 @@ import urllib.error
 import json
 import time
 
-def run_tests(base_url, token, restaurant_id):
+def run_tests(base_url, token, tenant_id):
     passed = 0
     failed = 0
     results = []
@@ -35,7 +35,7 @@ def run_tests(base_url, token, restaurant_id):
     # 1. Create Category (POST)
     success, code, body = request(
         f"{base_url}/api/menucategories", "POST",
-        {"restaurantId": restaurant_id, "name": f"Cat_{unique_suffix}", "description": "Test Category", "displayOrder": 1}
+        {"tenantId": tenant_id, "name": f"Cat_{unique_suffix}", "description": "Test Category", "displayOrder": 1}
     )
     if success and code in [200, 201]:
         cat_id = body["data"]["id"]
@@ -45,9 +45,9 @@ def run_tests(base_url, token, restaurant_id):
         failed += 1
         results.append(("Create Category", False, f"Code: {code} {body}"))
 
-    # 2. Get Categories (GET ?restaurantId=...)
+    # 2. Get Categories (GET ?tenantId=...)
     if cat_id:
-        success, code, body = request(f"{base_url}/api/menucategories?restaurantId={restaurant_id}", "GET")
+        success, code, body = request(f"{base_url}/api/menucategories?tenantId={tenant_id}", "GET")
         if success and code == 200 and any(c["id"] == cat_id for c in body["data"]):
             passed += 1
             results.append(("Get Categories List", True, None))
@@ -62,7 +62,7 @@ def run_tests(base_url, token, restaurant_id):
     if cat_id:
         success, code, body = request(
             f"{base_url}/api/menucategories/{cat_id}", "PUT",
-            {"id": cat_id, "restaurantId": restaurant_id, "name": f"Cat_{unique_suffix} (Updated)", "displayOrder": 2}
+            {"id": cat_id, "tenantId": tenant_id, "name": f"Cat_{unique_suffix} (Updated)", "displayOrder": 2}
         )
         if success and code == 200 and body["data"]["name"] == f"Cat_{unique_suffix} (Updated)":
             passed += 1
@@ -105,7 +105,7 @@ def run_tests(base_url, token, restaurant_id):
     # 6. Create Add-on (POST) — linked to menu item
     success, code, body = request(
         f"{base_url}/api/addons", "POST",
-        {"restaurantId": restaurant_id, "name": f"Addon_{unique_suffix}", "description": "Test Addon", "price": 2.00, "isAvailable": True}
+        {"tenantId": tenant_id, "name": f"Addon_{unique_suffix}", "description": "Test Addon", "price": 2.00, "isAvailable": True}
     )
     if success and code in [200, 201]:
         addon_id = body["data"]["id"]
@@ -115,9 +115,9 @@ def run_tests(base_url, token, restaurant_id):
         failed += 1
         results.append(("Create Add-on", False, f"Code: {code} {body}"))
 
-    # 7. Get Add-ons List (GET ?restaurantId=...)
+    # 7. Get Add-ons List (GET ?tenantId=...)
     if addon_id:
-        success, code, body = request(f"{base_url}/api/addons?restaurantId={restaurant_id}", "GET")
+        success, code, body = request(f"{base_url}/api/addons?tenantId={tenant_id}", "GET")
         if success and code == 200 and any(a["id"] == addon_id for a in body["data"]):
             passed += 1
             results.append(("Get Add-ons List", True, None))
@@ -132,7 +132,7 @@ def run_tests(base_url, token, restaurant_id):
     if addon_id:
         success, code, body = request(
             f"{base_url}/api/addons/{addon_id}", "PUT",
-            {"id": addon_id, "restaurantId": restaurant_id, "name": f"Addon_{unique_suffix} (Updated)", "price": 2.50}
+            {"id": addon_id, "tenantId": tenant_id, "name": f"Addon_{unique_suffix} (Updated)", "price": 2.50}
         )
         if success and code == 200 and body["data"]["name"] == f"Addon_{unique_suffix} (Updated)":
             passed += 1
@@ -147,7 +147,7 @@ def run_tests(base_url, token, restaurant_id):
     # Create an orphan addon (not referenced) — used for DELETE test
     _, _, _b = request(
         f"{base_url}/api/addons", "POST",
-        {"restaurantId": restaurant_id, "name": f"OrphanAddon_{unique_suffix}", "description": "Orphan", "price": 1.00, "isAvailable": True}
+        {"tenantId": tenant_id, "name": f"OrphanAddon_{unique_suffix}", "description": "Orphan", "price": 1.00, "isAvailable": True}
     )
     if _b.get("data"):
         orphan_addon_id = _b["data"]["id"]
@@ -162,7 +162,7 @@ def run_tests(base_url, token, restaurant_id):
         success, code, body = request(
             f"{base_url}/api/menuitems", "POST",
             {
-                "restaurantId": restaurant_id,
+                "tenantId": tenant_id,
                 "categoryId": cat_id,
                 "name": f"Item_{unique_suffix}",
                 "description": "Test Item",
@@ -184,9 +184,9 @@ def run_tests(base_url, token, restaurant_id):
         failed += 1
         results.append(("Create Menu Item", False, "Skipped: prerequisites failed"))
 
-    # 10. Get Menu Items List (GET ?restaurantId=...)
+    # 10. Get Menu Items List (GET ?tenantId=...)
     if item_id:
-        success, code, body = request(f"{base_url}/api/menuitems?restaurantId={restaurant_id}", "GET")
+        success, code, body = request(f"{base_url}/api/menuitems?tenantId={tenant_id}", "GET")
         if success and code == 200 and any(i["id"] == item_id for i in body["data"]):
             passed += 1
             results.append(("Get Menu Items List", True, None))
@@ -216,7 +216,7 @@ def run_tests(base_url, token, restaurant_id):
             f"{base_url}/api/menuitems/{item_id}", "PUT",
             {
                 "id": item_id,
-                "restaurantId": restaurant_id,
+                "tenantId": tenant_id,
                 "categoryId": cat_id,
                 "name": f"Item_{unique_suffix} (Updated)",
                 "description": "Updated description",

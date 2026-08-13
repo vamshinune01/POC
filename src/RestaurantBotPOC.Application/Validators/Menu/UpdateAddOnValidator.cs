@@ -13,8 +13,8 @@ public class UpdateAddOnValidator : AbstractValidator<UpdateAddOnRequest>
         RuleFor(x => x.Id)
             .NotEmpty().WithMessage("Add-on ID is required.");
 
-        RuleFor(x => x.RestaurantId)
-            .NotEmpty().WithMessage("Restaurant ID is required.");
+        RuleFor(x => x.TenantId)
+            .NotEmpty().WithMessage("Tenant ID is required.");
 
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("Add-on name is required.")

@@ -9,24 +9,24 @@ namespace RestaurantBotPOC.Domain.Entities;
 public class BotSession : AuditableEntity
 {
     /// <summary>
-    /// Gets or sets the associated restaurant identifier.
+    /// Gets or sets the associated tenant identifier.
     /// </summary>
-    public Guid RestaurantId { get; set; }
+    public Guid TenantId { get; set; }
 
     /// <summary>
-    /// Gets or sets the navigation property for the restaurant.
+    /// Gets or sets the navigation property for the tenant.
     /// </summary>
-    public Restaurant Restaurant { get; set; } = null!;
+    public Tenant Tenant { get; set; } = null!;
 
     /// <summary>
     /// Gets or sets the associated customer identifier. Nullable if customer is not yet identified.
     /// </summary>
-    public Guid? CustomerId { get; set; }
+    public Guid? RestaurantCustomerId { get; set; }
 
     /// <summary>
     /// Gets or sets the navigation property for the customer.
     /// </summary>
-    public Customer? Customer { get; set; }
+    public RestaurantCustomer? RestaurantCustomer { get; set; }
 
     /// <summary>
     /// Gets or sets the unique session identifier generated/tracked by the bot integration platform.

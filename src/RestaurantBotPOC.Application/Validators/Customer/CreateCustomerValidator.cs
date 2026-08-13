@@ -1,7 +1,7 @@
 using FluentValidation;
-using RestaurantBotPOC.Contracts.DTOs.Customer;
+using RestaurantBotPOC.Contracts.DTOs.RestaurantCustomer;
 
-namespace RestaurantBotPOC.Application.Validators.Customer;
+namespace RestaurantBotPOC.Application.Validators.RestaurantCustomer;
 
 /// <summary>
 /// Validates customer profile creation requests.
@@ -10,8 +10,8 @@ public class CreateCustomerValidator : AbstractValidator<CreateCustomerRequest>
 {
     public CreateCustomerValidator()
     {
-        RuleFor(x => x.RestaurantId)
-            .NotEmpty().WithMessage("Restaurant ID is required.");
+        RuleFor(x => x.TenantId)
+            .NotEmpty().WithMessage("Tenant ID is required.");
 
         RuleFor(x => x.FirstName)
             .NotEmpty().WithMessage("First name is required.")

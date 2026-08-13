@@ -1,10 +1,10 @@
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.Customer;
+using RestaurantBotPOC.Contracts.DTOs.RestaurantCustomer;
 
 namespace RestaurantBotPOC.Application.Interfaces;
 
 /// <summary>
-/// Service contract for Customer management.
+/// Service contract for RestaurantCustomer management.
 /// </summary>
 public interface ICustomerService
 {

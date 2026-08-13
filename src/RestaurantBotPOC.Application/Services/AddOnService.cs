@@ -43,9 +43,9 @@ public class AddOnService : IAddOnService
         return ApiResponse<AddOnDto>.SuccessResponse(response, "Add-on retrieved successfully.");
     }
 
-    public async Task<ApiResponse<IReadOnlyList<AddOnDto>>> GetAllAsync(Guid restaurantId)
+    public async Task<ApiResponse<IReadOnlyList<AddOnDto>>> GetAllAsync(Guid tenantId)
     {
-        var addOns = await _unitOfWork.AddOns.FindAsync(a => a.RestaurantId == restaurantId);
+        var addOns = await _unitOfWork.AddOns.FindAsync(a => a.TenantId == tenantId);
         var response = _mapper.Map<IReadOnlyList<AddOnDto>>(addOns);
         return ApiResponse<IReadOnlyList<AddOnDto>>.SuccessResponse(response, "Add-ons retrieved successfully.");
     }

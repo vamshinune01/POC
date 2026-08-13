@@ -3,12 +3,12 @@ using RestaurantBotPOC.Domain.Entities;
 namespace RestaurantBotPOC.Domain.Interfaces;
 
 /// <summary>
-/// Defines database queries specific to Customer entities.
+/// Defines database queries specific to RestaurantCustomer entities.
 /// </summary>
-public interface ICustomerRepository : IGenericRepository<Customer>
+public interface ICustomerRepository : IGenericRepository<RestaurantCustomer>
 {
     /// <summary>
-    /// Checks if a customer with the specified email exists within a restaurant.
+    /// Checks if a customer with the specified email exists within a tenant.
     /// </summary>
-    Task<bool> ExistsByEmailAsync(string email, Guid restaurantId);
+    Task<bool> ExistsByEmailAsync(string email, Guid tenantId);
 }

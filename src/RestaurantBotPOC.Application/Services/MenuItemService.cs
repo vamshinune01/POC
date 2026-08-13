@@ -47,10 +47,10 @@ public class MenuItemService : IMenuItemService
         return ApiResponse<MenuItemDto>.SuccessResponse(response, "Menu item retrieved successfully.");
     }
 
-    public async Task<ApiResponse<IReadOnlyList<MenuItemDto>>> GetAllAsync(Guid restaurantId)
+    public async Task<ApiResponse<IReadOnlyList<MenuItemDto>>> GetAllAsync(Guid tenantId)
     {
         var itemsResult = await _unitOfWork.MenuItems.GetPagedAsync(
-            1, int.MaxValue, m => m.RestaurantId == restaurantId, null, "MenuItemSpiceLevels.SpiceLevel,MenuItemAddOns.AddOn");
+            1, int.MaxValue, m => m.TenantId == tenantId, null, "MenuItemSpiceLevels.SpiceLevel,MenuItemAddOns.AddOn");
 
         var response = _mapper.Map<IReadOnlyList<MenuItemDto>>(itemsResult.Items);
         return ApiResponse<IReadOnlyList<MenuItemDto>>.SuccessResponse(response, "Menu items retrieved successfully.");
@@ -201,12 +201,12 @@ public class MenuItemService : IMenuItemService
         return ApiResponse<bool>.SuccessResponse(true, "Menu item deleted successfully.");
     }
 
-    public async Task<ApiResponse<CustomerMenuResponse>> GetCustomerMenuAsync(Guid restaurantId, string? categoryName)
+    public async Task<ApiResponse<CustomerMenuResponse>> GetCustomerMenuAsync(Guid tenantId, string? categoryName)
     {
         // 1. Fetch active categories for the restaurant
         var categoriesResult = await _unitOfWork.MenuCategories.GetPagedAsync(
             1, 100,
-            c => c.RestaurantId == restaurantId && c.IsActive && !c.IsDeleted &&
+            c => c.TenantId == tenantId && c.IsActive && !c.IsDeleted &&
                  (string.IsNullOrEmpty(categoryName) || c.Name.ToLower() == categoryName.ToLower()),
             null,
             null
@@ -217,7 +217,7 @@ public class MenuItemService : IMenuItemService
         // 2. Fetch available items for the restaurant
         var itemsResult = await _unitOfWork.MenuItems.GetPagedAsync(
             1, 1000,
-            m => m.RestaurantId == restaurantId && m.IsAvailable && !m.IsDeleted &&
+            m => m.TenantId == tenantId && m.IsAvailable && !m.IsDeleted &&
                  (string.IsNullOrEmpty(categoryName) || categories.Select(c => c.Id).Contains(m.CategoryId)),
             null,
             "MenuItemSpiceLevels.SpiceLevel,MenuItemAddOns.AddOn"

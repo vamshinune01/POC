@@ -43,20 +43,20 @@ public class MenuCategoryService : IMenuCategoryService
         return ApiResponse<MenuCategoryDto>.SuccessResponse(response, "Menu category retrieved successfully.");
     }
 
-    public async Task<ApiResponse<IReadOnlyList<MenuCategoryDto>>> GetAllAsync(Guid restaurantId)
+    public async Task<ApiResponse<IReadOnlyList<MenuCategoryDto>>> GetAllAsync(Guid tenantId)
     {
-        var categories = await _unitOfWork.MenuCategories.FindAsync(c => c.RestaurantId == restaurantId);
+        var categories = await _unitOfWork.MenuCategories.FindAsync(c => c.TenantId == tenantId);
         var response = _mapper.Map<IReadOnlyList<MenuCategoryDto>>(categories);
         return ApiResponse<IReadOnlyList<MenuCategoryDto>>.SuccessResponse(response, "Menu categories retrieved successfully.");
     }
 
     public async Task<ApiResponse<MenuCategoryDto>> CreateAsync(CreateMenuCategoryRequest request)
     {
-        // 1. Business Rule: Restaurant cannot create duplicate categories
-        var exists = await _unitOfWork.MenuCategories.ExistsByNameAsync(request.Name, request.RestaurantId);
+        // 1. Business Rule: Tenant cannot create duplicate categories
+        var exists = await _unitOfWork.MenuCategories.ExistsByNameAsync(request.Name, request.TenantId);
         if (exists)
         {
-            _logger.LogWarning("Create category failed. Duplicate name '{Name}' in restaurant {RestaurantId}", request.Name, request.RestaurantId);
+            _logger.LogWarning("Create category failed. Duplicate name '{Name}' in restaurant {TenantId}", request.Name, request.TenantId);
             return ApiResponse<MenuCategoryDto>.FailureResponse(
                 new List<string> { $"A menu category named '{request.Name}' already exists in this restaurant." },
                 "Duplicate category name conflict."
@@ -88,10 +88,10 @@ public class MenuCategoryService : IMenuCategoryService
         }
 
         // 2. Duplicate validation
-        var exists = await _unitOfWork.MenuCategories.ExistsByNameAsync(request.Name, request.RestaurantId, id);
+        var exists = await _unitOfWork.MenuCategories.ExistsByNameAsync(request.Name, request.TenantId, id);
         if (exists)
         {
-            _logger.LogWarning("Update category failed. Duplicate name conflict: '{Name}' in restaurant {RestaurantId}", request.Name, request.RestaurantId);
+            _logger.LogWarning("Update category failed. Duplicate name conflict: '{Name}' in restaurant {TenantId}", request.Name, request.TenantId);
             return ApiResponse<MenuCategoryDto>.FailureResponse(
                 new List<string> { $"Another category named '{request.Name}' already exists in this restaurant." },
                 "Duplicate category name conflict."

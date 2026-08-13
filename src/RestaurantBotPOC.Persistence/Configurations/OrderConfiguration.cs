@@ -44,16 +44,16 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(o => o.CustomerNotes)
             .HasMaxLength(1000);
 
-        // One-to-Many: Restaurant -> Orders (Restrict delete)
-        builder.HasOne(o => o.Restaurant)
-            .WithMany(r => r.Orders)
-            .HasForeignKey(o => o.RestaurantId)
+        // One-to-Many: Tenant -> Orders (Restrict delete)
+        builder.HasOne(o => o.Tenant)
+            .WithMany(t => t.Orders)
+            .HasForeignKey(o => o.TenantId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // One-to-Many: Customer -> Orders (Restrict delete)
-        builder.HasOne(o => o.Customer)
+        // One-to-Many: RestaurantCustomer -> Orders (Restrict delete)
+        builder.HasOne(o => o.RestaurantCustomer)
             .WithMany(c => c.Orders)
-            .HasForeignKey(o => o.CustomerId)
+            .HasForeignKey(o => o.RestaurantCustomerId)
             .OnDelete(DeleteBehavior.Restrict);
 
         // One-to-Many: Order -> OrderItems (Cascade delete)

@@ -10,8 +10,8 @@ public class CreateMenuCategoryValidator : AbstractValidator<CreateMenuCategoryR
 {
     public CreateMenuCategoryValidator()
     {
-        RuleFor(x => x.RestaurantId)
-            .NotEmpty().WithMessage("Restaurant ID is required.");
+        RuleFor(x => x.TenantId)
+            .NotEmpty().WithMessage("Tenant ID is required.");
 
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage("Category name is required.")

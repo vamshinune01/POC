@@ -10,5 +10,5 @@ public interface ICartRepository : IGenericRepository<Cart>
     /// <summary>
     /// Retrieves a customer's cart with all items, menu items, and selected customizations eagerly loaded.
     /// </summary>
-    Task<Cart?> GetByCustomerIdWithDetailsAsync(Guid customerId);
+    Task<Cart?> GetByCustomerIdWithDetailsAsync(Guid restaurantCustomerId);
 }

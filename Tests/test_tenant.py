@@ -27,15 +27,16 @@ def run_tests(base_url, token):
             return False, 500, {"errors": [str(e)]}
 
     unique_name = f"Test Kitchen {int(time.time())}"
-    new_restaurant_id = None
+    new_tenant_id = None
 
-    # 1. Create Restaurant (POST)
+    # 1. Create Tenant (POST)
     success, code, body = request(
-        f"{base_url}/api/restaurants",
+        f"{base_url}/api/tenants",
         "POST",
         {
             "name": unique_name,
-            "description": "Integration testing restaurant",
+            "slug": unique_name.lower().replace(' ', '-'),
+            "description": "Integration testing tenant",
             "phoneNumber": "555-111-2222",
             "email": "test@testkitchen.com",
             "city": "Atlanta",
@@ -47,47 +48,49 @@ def run_tests(base_url, token):
         token
     )
     if success and code == 201:
-        new_restaurant_id = body["data"]["id"]
+        new_tenant_id = body["data"]["id"]
         passed += 1
-        results.append(("Create Restaurant", True, None))
+        results.append(("Create Tenant", True, None))
     else:
         failed += 1
-        results.append(("Create Restaurant", False, f"Expected 210, got {code} {body}"))
+        results.append(("Create Tenant", False, f"Expected 210, got {code} {body}"))
 
-    # 2. Get All Restaurants (GET)
-    if new_restaurant_id:
-        success, code, body = request(f"{base_url}/api/restaurants", "GET", None, token)
-        if success and code == 200 and any(r["id"] == new_restaurant_id for r in body["data"]):
+    # 2. Get All Tenants (GET)
+    if new_tenant_id:
+        success, code, body = request(f"{base_url}/api/tenants", "GET", None, token)
+        if success and code == 200 and any(r["id"] == new_tenant_id for r in body["data"]):
             passed += 1
-            results.append(("Get All Restaurants", True, None))
+            results.append(("Get All Tenants", True, None))
         else:
             failed += 1
-            results.append(("Get All Restaurants", False, f"Expected 200 containing new ID, got {code}"))
+            results.append(("Get All Tenants", False, f"Expected 200 containing new ID, got {code}"))
     else:
         failed += 1
-        results.append(("Get All Restaurants", False, "Skipped: creation failed"))
+        results.append(("Get All Tenants", False, "Skipped: creation failed"))
 
-    # 3. Get Restaurant By ID (GET)
-    if new_restaurant_id:
-        success, code, body = request(f"{base_url}/api/restaurants/{new_restaurant_id}", "GET", None, token)
+    # 3. Get Tenant By ID (GET)
+    if new_tenant_id:
+        success, code, body = request(f"{base_url}/api/tenants/{new_tenant_id}", "GET", None, token)
         if success and code == 200 and body["data"]["name"] == unique_name:
             passed += 1
-            results.append(("Get Restaurant By ID", True, None))
+            results.append(("Get Tenant By ID", True, None))
         else:
             failed += 1
-            results.append(("Get Restaurant By ID", False, f"Expected 200, got {code}"))
+            results.append(("Get Tenant By ID", False, f"Expected 200, got {code}"))
     else:
         failed += 1
-        results.append(("Get Restaurant By ID", False, "Skipped: creation failed"))
+        results.append(("Get Tenant By ID", False, "Skipped: creation failed"))
 
-    # 4. Update Restaurant (PUT)
-    if new_restaurant_id:
+    # 4. Update Tenant (PUT)
+    if new_tenant_id:
         success, code, body = request(
-            f"{base_url}/api/restaurants/{new_restaurant_id}",
+            f"{base_url}/api/tenants/{new_tenant_id}",
             "PUT",
             {
-                "id": new_restaurant_id,
+                "id": new_tenant_id,
                 "name": f"{unique_name} (Updated)",
+                "slug": unique_name.lower().replace(' ', '-') + "-updated",
+                "status": "Active",
                 "phoneNumber": "555-999-9999",
                 "email": "test@testkitchen.com",
                 "currency": "USD"
@@ -96,25 +99,25 @@ def run_tests(base_url, token):
         )
         if success and code == 200 and body["data"]["name"] == f"{unique_name} (Updated)":
             passed += 1
-            results.append(("Update Restaurant", True, None))
+            results.append(("Update Tenant", True, None))
         else:
             failed += 1
-            results.append(("Update Restaurant", False, f"Expected 200, got {code} {body}"))
+            results.append(("Update Tenant", False, f"Expected 200, got {code} {body}"))
     else:
         failed += 1
-        results.append(("Update Restaurant", False, "Skipped: creation failed"))
+        results.append(("Update Tenant", False, "Skipped: creation failed"))
 
-    # 5. Delete Restaurant (DELETE)
-    if new_restaurant_id:
-        success, code, body = request(f"{base_url}/api/restaurants/{new_restaurant_id}", "DELETE", None, token)
+    # 5. Delete Tenant (DELETE)
+    if new_tenant_id:
+        success, code, body = request(f"{base_url}/api/tenants/{new_tenant_id}", "DELETE", None, token)
         if success and code == 200 and body["data"] is True:
             passed += 1
-            results.append(("Delete Restaurant", True, None))
+            results.append(("Delete Tenant", True, None))
         else:
             failed += 1
-            results.append(("Delete Restaurant", False, f"Expected 200, got {code}"))
+            results.append(("Delete Tenant", False, f"Expected 200, got {code}"))
     else:
         failed += 1
-        results.append(("Delete Restaurant", False, "Skipped: creation failed"))
+        results.append(("Delete Tenant", False, "Skipped: creation failed"))
 
     return passed, failed, results

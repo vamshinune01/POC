@@ -12,7 +12,7 @@ using RestaurantBotPOC.Domain.Interfaces;
 namespace RestaurantBotPOC.Api.Controllers;
 
 /// <summary>
-/// Restaurant Operations Dashboard API.
+/// Tenant Operations Dashboard API.
 /// Provides restaurant owners and staff with real-time operational summaries,
 /// filtered order queues, sales reports, and availability management.
 /// All endpoints require authentication and RestaurantOwner or Admin role.
@@ -42,26 +42,26 @@ public class DashboardController : ControllerBase
     }
 
     // -----------------------------------------------------------------------
-    // GET /api/dashboard/{restaurantId}/summary
+    // GET /api/dashboard/{tenantId}/summary
     // -----------------------------------------------------------------------
 
     /// <summary>
     /// Returns the current operational summary for a restaurant including order counts
     /// by status, total sales today, and restaurant availability state.
     /// </summary>
-    /// <param name="restaurantId">The restaurant identifier.</param>
-    [HttpGet("{restaurantId:guid}/summary")]
+    /// <param name="tenantId">The restaurant identifier.</param>
+    [HttpGet("{tenantId:guid}/summary")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<DashboardSummaryDto>))]
     [ProducesResponseType(StatusCodes.Status403Forbidden, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
-    public async Task<IActionResult> GetSummary([FromRoute] Guid restaurantId)
+    public async Task<IActionResult> GetSummary([FromRoute] Guid tenantId)
     {
-        if (!await IsAuthorizedForRestaurant(restaurantId))
+        if (!await IsAuthorizedForRestaurant(tenantId))
         {
             return Forbid();
         }
 
-        var result = await _dashboardService.GetSummaryAsync(restaurantId);
+        var result = await _dashboardService.GetSummaryAsync(tenantId);
         if (!result.Success)
         {
             return NotFound(result);
@@ -71,27 +71,27 @@ public class DashboardController : ControllerBase
     }
 
     // -----------------------------------------------------------------------
-    // GET /api/dashboard/{restaurantId}/orders
+    // GET /api/dashboard/{tenantId}/orders
     // -----------------------------------------------------------------------
 
     /// <summary>
     /// Returns a paginated, optionally status-filtered list of orders in the restaurant queue.
     /// Useful for the order management board.
     /// </summary>
-    /// <param name="restaurantId">The restaurant identifier.</param>
+    /// <param name="tenantId">The restaurant identifier.</param>
     /// <param name="status">Optional status filter (New, Accepted, Preparing, ReadyForPickup, Completed, Cancelled).</param>
     /// <param name="pageNumber">Page number (default 1).</param>
     /// <param name="pageSize">Page size (default 20, max 100).</param>
-    [HttpGet("{restaurantId:guid}/orders")]
+    [HttpGet("{tenantId:guid}/orders")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PagedResponse<OrderQueueDto>))]
     [ProducesResponseType(StatusCodes.Status403Forbidden, Type = typeof(BaseResponse))]
     public async Task<IActionResult> GetOrders(
-        [FromRoute] Guid restaurantId,
+        [FromRoute] Guid tenantId,
         [FromQuery] string? status = null,
         [FromQuery] int pageNumber = 1,
         [FromQuery] int pageSize = 20)
     {
-        if (!await IsAuthorizedForRestaurant(restaurantId))
+        if (!await IsAuthorizedForRestaurant(tenantId))
         {
             return Forbid();
         }
@@ -99,34 +99,34 @@ public class DashboardController : ControllerBase
         pageNumber = Math.Max(1, pageNumber);
         pageSize = Math.Clamp(pageSize, 1, 100);
 
-        var result = await _dashboardService.GetOrderQueueAsync(restaurantId, status, pageNumber, pageSize);
+        var result = await _dashboardService.GetOrderQueueAsync(tenantId, status, pageNumber, pageSize);
         return Ok(result);
     }
 
     // -----------------------------------------------------------------------
-    // GET /api/dashboard/{restaurantId}/orders/{orderId}
+    // GET /api/dashboard/{tenantId}/orders/{orderId}
     // -----------------------------------------------------------------------
 
     /// <summary>
     /// Returns complete order details including customer info, all items with customizations,
     /// add-ons, spice levels, payment record, and current status.
     /// </summary>
-    /// <param name="restaurantId">The restaurant identifier.</param>
+    /// <param name="tenantId">The restaurant identifier.</param>
     /// <param name="orderId">The order identifier.</param>
-    [HttpGet("{restaurantId:guid}/orders/{orderId:guid}")]
+    [HttpGet("{tenantId:guid}/orders/{orderId:guid}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<OrderDto>))]
     [ProducesResponseType(StatusCodes.Status403Forbidden, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
     public async Task<IActionResult> GetOrderDetail(
-        [FromRoute] Guid restaurantId,
+        [FromRoute] Guid tenantId,
         [FromRoute] Guid orderId)
     {
-        if (!await IsAuthorizedForRestaurant(restaurantId))
+        if (!await IsAuthorizedForRestaurant(tenantId))
         {
             return Forbid();
         }
 
-        var result = await _dashboardService.GetOrderDetailAsync(restaurantId, orderId);
+        var result = await _dashboardService.GetOrderDetailAsync(tenantId, orderId);
         if (!result.Success)
         {
             return result.Message == "Access denied."
@@ -138,49 +138,49 @@ public class DashboardController : ControllerBase
     }
 
     // -----------------------------------------------------------------------
-    // GET /api/dashboard/{restaurantId}/sales/today
+    // GET /api/dashboard/{tenantId}/sales/today
     // -----------------------------------------------------------------------
 
     /// <summary>
     /// Returns today's aggregated sales summary for the restaurant.
     /// Revenue is calculated from Completed orders only.
     /// </summary>
-    /// <param name="restaurantId">The restaurant identifier.</param>
-    [HttpGet("{restaurantId:guid}/sales/today")]
+    /// <param name="tenantId">The restaurant identifier.</param>
+    [HttpGet("{tenantId:guid}/sales/today")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<SalesSummaryDto>))]
     [ProducesResponseType(StatusCodes.Status403Forbidden, Type = typeof(BaseResponse))]
-    public async Task<IActionResult> GetTodaysSales([FromRoute] Guid restaurantId)
+    public async Task<IActionResult> GetTodaysSales([FromRoute] Guid tenantId)
     {
-        if (!await IsAuthorizedForRestaurant(restaurantId))
+        if (!await IsAuthorizedForRestaurant(tenantId))
         {
             return Forbid();
         }
 
-        var result = await _dashboardService.GetTodaysSalesAsync(restaurantId);
+        var result = await _dashboardService.GetTodaysSalesAsync(tenantId);
         return Ok(result);
     }
 
     // -----------------------------------------------------------------------
-    // GET /api/dashboard/{restaurantId}/sales
+    // GET /api/dashboard/{tenantId}/sales
     // -----------------------------------------------------------------------
 
     /// <summary>
     /// Returns an aggregated sales report for the restaurant over a custom date range.
     /// Revenue is calculated from Completed orders only.
     /// </summary>
-    /// <param name="restaurantId">The restaurant identifier.</param>
+    /// <param name="tenantId">The restaurant identifier.</param>
     /// <param name="fromDate">The inclusive start date (YYYY-MM-DD).</param>
     /// <param name="toDate">The inclusive end date (YYYY-MM-DD).</param>
-    [HttpGet("{restaurantId:guid}/sales")]
+    [HttpGet("{tenantId:guid}/sales")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<SalesSummaryDto>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status403Forbidden, Type = typeof(BaseResponse))]
     public async Task<IActionResult> GetSalesReport(
-        [FromRoute] Guid restaurantId,
+        [FromRoute] Guid tenantId,
         [FromQuery] DateTime fromDate = default,
         [FromQuery] DateTime toDate = default)
     {
-        if (!await IsAuthorizedForRestaurant(restaurantId))
+        if (!await IsAuthorizedForRestaurant(tenantId))
         {
             return Forbid();
         }
@@ -189,7 +189,7 @@ public class DashboardController : ControllerBase
         if (fromDate == default) fromDate = DateTime.UtcNow.AddDays(-30);
         if (toDate == default) toDate = DateTime.UtcNow;
 
-        var result = await _dashboardService.GetSalesReportAsync(restaurantId, fromDate, toDate);
+        var result = await _dashboardService.GetSalesReportAsync(tenantId, fromDate, toDate);
         if (!result.Success)
         {
             return BadRequest(result);
@@ -199,14 +199,14 @@ public class DashboardController : ControllerBase
     }
 
     // -----------------------------------------------------------------------
-    // PUT /api/dashboard/{restaurantId}/availability
+    // PUT /api/dashboard/{tenantId}/availability
     // -----------------------------------------------------------------------
 
     /// <summary>
     /// Updates the open/closed availability state of the restaurant.
     /// When IsOpen is false, new customer checkout orders will be rejected with the ClosedMessage.
     /// </summary>
-    /// <param name="restaurantId">The restaurant identifier.</param>
+    /// <param name="tenantId">The restaurant identifier.</param>
     /// <param name="request">The availability update request body.</param>
     /// <example>
     /// Request body:
@@ -215,22 +215,22 @@ public class DashboardController : ControllerBase
     ///   "closedMessage": "Closed for maintenance until 6PM"
     /// }
     /// </example>
-    [HttpPut("{restaurantId:guid}/availability")]
+    [HttpPut("{tenantId:guid}/availability")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<DashboardSummaryDto>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status403Forbidden, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
     public async Task<IActionResult> UpdateAvailability(
-        [FromRoute] Guid restaurantId,
+        [FromRoute] Guid tenantId,
         [FromBody] UpdateAvailabilityRequest request)
     {
-        if (!await IsAuthorizedForRestaurant(restaurantId))
+        if (!await IsAuthorizedForRestaurant(tenantId))
         {
             return Forbid();
         }
 
         var result = await _dashboardService.UpdateAvailabilityAsync(
-            restaurantId, request.IsOpen, request.ClosedMessage);
+            tenantId, request.IsOpen, request.ClosedMessage);
 
         if (!result.Success)
         {
@@ -241,7 +241,7 @@ public class DashboardController : ControllerBase
     }
 
     // -----------------------------------------------------------------------
-    // PUT /api/dashboard/{restaurantId}/orders/{orderId}/status
+    // PUT /api/dashboard/{tenantId}/orders/{orderId}/status
     // -----------------------------------------------------------------------
 
     /// <summary>
@@ -249,26 +249,26 @@ public class DashboardController : ControllerBase
     /// Valid transitions: New→Accepted, Accepted→Preparing, Preparing→ReadyForPickup,
     /// ReadyForPickup→Completed; Cancellation allowed from New and Accepted.
     /// </summary>
-    /// <param name="restaurantId">The restaurant identifier.</param>
+    /// <param name="tenantId">The restaurant identifier.</param>
     /// <param name="orderId">The order identifier.</param>
     /// <param name="request">The status update request.</param>
-    [HttpPut("{restaurantId:guid}/orders/{orderId:guid}/status")]
+    [HttpPut("{tenantId:guid}/orders/{orderId:guid}/status")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<OrderDto>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status403Forbidden, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
     public async Task<IActionResult> UpdateOrderStatus(
-        [FromRoute] Guid restaurantId,
+        [FromRoute] Guid tenantId,
         [FromRoute] Guid orderId,
         [FromBody] UpdateOrderStatusRequest request)
     {
-        if (!await IsAuthorizedForRestaurant(restaurantId))
+        if (!await IsAuthorizedForRestaurant(tenantId))
         {
             return Forbid();
         }
 
         // Verify order belongs to this restaurant
-        var orderCheck = await _dashboardService.GetOrderDetailAsync(restaurantId, orderId);
+        var orderCheck = await _dashboardService.GetOrderDetailAsync(tenantId, orderId);
         if (!orderCheck.Success)
         {
             return orderCheck.Message == "Access denied."
@@ -293,7 +293,7 @@ public class DashboardController : ControllerBase
     /// <summary>
     /// Verifies the calling user is either an Admin or the owner of the specified restaurant.
     /// </summary>
-    private async Task<bool> IsAuthorizedForRestaurant(Guid restaurantId)
+    private async Task<bool> IsAuthorizedForRestaurant(Guid tenantId)
     {
         // Admin role bypasses ownership checks
         if (User.IsInRole("Admin"))
@@ -311,11 +311,11 @@ public class DashboardController : ControllerBase
         }
 
         var user = await _unitOfWork.Users.GetByIdAsync(userId);
-        if (user == null || user.RestaurantId != restaurantId)
+        if (user == null || user.TenantId != tenantId)
         {
             _logger.LogWarning(
-                "Unauthorized Dashboard Access Attempt: UserId={UserId} attempted to access RestaurantId={RestaurantId}",
-                userId, restaurantId);
+                "Unauthorized Dashboard Access Attempt: UserId={UserId} attempted to access TenantId={TenantId}",
+                userId, tenantId);
             return false;
         }
 

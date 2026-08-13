@@ -8,7 +8,7 @@ public class CheckoutRequest
     /// <summary>
     /// Gets or sets the customer identifier. Required.
     /// </summary>
-    public Guid CustomerId { get; set; }
+    public Guid RestaurantCustomerId { get; set; }
 
     /// <summary>
     /// Gets or sets the payment method chosen (e.g., Card, Cash, Online). Required.

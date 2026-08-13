@@ -29,12 +29,12 @@ public class CartService : ICartService
 
     public async Task<ApiResponse<CartDto>> AddToCartAsync(AddToCartRequest request)
     {
-        // 1. Validate Customer
-        var customer = await _unitOfWork.Customers.GetByIdAsync(request.CustomerId);
+        // 1. Validate RestaurantCustomer
+        var customer = await _unitOfWork.Customers.GetByIdAsync(request.RestaurantCustomerId);
         if (customer == null || customer.IsDeleted)
         {
             return ApiResponse<CartDto>.FailureResponse(
-                new List<string> { $"Customer with ID {request.CustomerId} does not exist." });
+                new List<string> { $"RestaurantCustomer with ID {request.RestaurantCustomerId} does not exist." });
         }
 
         // 2. Validate MenuItem
@@ -50,7 +50,7 @@ public class CartService : ICartService
         }
 
         // Validate menu item belongs to restaurant
-        if (menuItem.RestaurantId != customer.RestaurantId)
+        if (menuItem.TenantId != customer.TenantId)
         {
             return ApiResponse<CartDto>.FailureResponse(
                 new List<string> { "This menu item does not belong to the customer's restaurant." });
@@ -98,19 +98,19 @@ public class CartService : ICartService
         }
 
         // 5. Get or Create Cart
-        var cart = await _unitOfWork.Carts.GetByCustomerIdWithDetailsAsync(request.CustomerId);
+        var cart = await _unitOfWork.Carts.GetByCustomerIdWithDetailsAsync(request.RestaurantCustomerId);
         if (cart == null)
         {
             cart = new Cart
             {
-                CustomerId = request.CustomerId,
-                RestaurantId = customer.RestaurantId,
+                RestaurantCustomerId = request.RestaurantCustomerId,
+                TenantId = customer.TenantId,
                 CreatedBy = "CustomerSystem"
             };
             await _unitOfWork.Carts.AddAsync(cart);
             await _unitOfWork.SaveChangesAsync(); // Generate cart ID
-            _logger.LogInformation("Cart Created for Customer {CustomerId}, Restaurant {RestaurantId}", 
-                customer.Id, customer.RestaurantId);
+            _logger.LogInformation("Cart Created for RestaurantCustomer {RestaurantCustomerId}, Tenant {TenantId}", 
+                customer.Id, customer.TenantId);
         }
 
         // 6. Check if exact item exists to merge quantity
@@ -162,19 +162,19 @@ public class CartService : ICartService
 
         await _unitOfWork.SaveChangesAsync();
 
-        return await GetByCustomerIdAsync(request.CustomerId);
+        return await GetByCustomerIdAsync(request.RestaurantCustomerId);
     }
 
-    public async Task<ApiResponse<CartDto>> GetByCustomerIdAsync(Guid customerId)
+    public async Task<ApiResponse<CartDto>> GetByCustomerIdAsync(Guid restaurantCustomerId)
     {
-        var cart = await _unitOfWork.Carts.GetByCustomerIdWithDetailsAsync(customerId);
+        var cart = await _unitOfWork.Carts.GetByCustomerIdWithDetailsAsync(restaurantCustomerId);
         if (cart == null)
         {
             return ApiResponse<CartDto>.FailureResponse(
                 new List<string> { "No active cart found for this customer." });
         }
 
-        var restaurant = await _unitOfWork.Restaurants.GetByIdAsync(cart.RestaurantId);
+        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(cart.TenantId);
         var taxPercentage = restaurant?.TaxPercentage ?? 0m;
 
         var dto = _mapper.Map<CartDto>(cart);
@@ -271,7 +271,7 @@ public class CartService : ICartService
         _logger.LogInformation("Cart Item Updated: ID {CartItemId}, Quantity: {Qty} in Cart {CartId}", 
             cartItemId, request.Quantity, cartItem.CartId);
 
-        return await GetByCustomerIdAsync(cart.CustomerId);
+        return await GetByCustomerIdAsync(cart.RestaurantCustomerId);
     }
 
     public async Task<ApiResponse<bool>> RemoveCartItemAsync(Guid cartItemId)
@@ -294,9 +294,9 @@ public class CartService : ICartService
         return ApiResponse<bool>.SuccessResponse(true, "Cart item removed successfully.");
     }
 
-    public async Task<ApiResponse<bool>> ClearCartAsync(Guid customerId)
+    public async Task<ApiResponse<bool>> ClearCartAsync(Guid restaurantCustomerId)
     {
-        var cart = await _unitOfWork.Carts.GetByCustomerIdWithDetailsAsync(customerId);
+        var cart = await _unitOfWork.Carts.GetByCustomerIdWithDetailsAsync(restaurantCustomerId);
         if (cart == null)
         {
             return ApiResponse<bool>.FailureResponse(
@@ -317,7 +317,7 @@ public class CartService : ICartService
         }
 
         await _unitOfWork.SaveChangesAsync();
-        _logger.LogInformation("Cart Cleared for Customer ID {CustomerId}", customerId);
+        _logger.LogInformation("Cart Cleared for RestaurantCustomer ID {RestaurantCustomerId}", restaurantCustomerId);
 
         return ApiResponse<bool>.SuccessResponse(true, "Cart cleared successfully.");
     }

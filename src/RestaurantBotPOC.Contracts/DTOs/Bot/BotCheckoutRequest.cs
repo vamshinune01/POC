@@ -8,7 +8,7 @@ public class BotCheckoutRequest
     /// <summary>
     /// Gets or sets the customer identifier.
     /// </summary>
-    public Guid CustomerId { get; set; }
+    public Guid RestaurantCustomerId { get; set; }
 
     /// <summary>
     /// Gets or sets the chosen payment method (e.g. Card, Cash, Online).

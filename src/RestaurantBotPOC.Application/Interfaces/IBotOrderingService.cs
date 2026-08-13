@@ -16,12 +16,12 @@ public interface IBotOrderingService
     /// <summary>
     /// Returns the complete restaurant menu optimized and formatted for AI platforms.
     /// </summary>
-    Task<ApiResponse<BotMenuResponse>> GetBotMenuAsync(Guid restaurantId);
+    Task<ApiResponse<BotMenuResponse>> GetBotMenuAsync(Guid tenantId);
 
     /// <summary>
     /// Searches menu items by keyword query for AI entity resolution.
     /// </summary>
-    Task<ApiResponse<IReadOnlyList<MenuSearchResponse>>> SearchMenuAsync(Guid restaurantId, string query);
+    Task<ApiResponse<IReadOnlyList<MenuSearchResponse>>> SearchMenuAsync(Guid tenantId, string query);
 
     /// <summary>
     /// Resolves natural language spice level and add-on names to their database identifiers and adds to cart.
@@ -31,7 +31,7 @@ public interface IBotOrderingService
     /// <summary>
     /// Returns the simplified cart details for the specified customer.
     /// </summary>
-    Task<ApiResponse<BotCartResponse>> GetCartAsync(Guid customerId);
+    Task<ApiResponse<BotCartResponse>> GetCartAsync(Guid restaurantCustomerId);
 
     /// <summary>
     /// Removes a specified item from the customer's cart.
@@ -51,7 +51,7 @@ public interface IBotOrderingService
     /// <summary>
     /// Retrieves full detailed info about a restaurant for bot consumption (Dialogue 9 FAQ).
     /// </summary>
-    Task<ApiResponse<BotRestaurantResponse>> GetRestaurantDetailsAsync(Guid restaurantId);
+    Task<ApiResponse<BotTenantResponse>> GetRestaurantDetailsAsync(Guid tenantId);
 
     /// <summary>
     /// Updates quantity of an item in the cart.
@@ -61,5 +61,5 @@ public interface IBotOrderingService
     /// <summary>
     /// Clears the customer's shopping cart.
     /// </summary>
-    Task<ApiResponse<bool>> ClearCartAsync(Guid customerId);
+    Task<ApiResponse<bool>> ClearCartAsync(Guid restaurantCustomerId);
 }

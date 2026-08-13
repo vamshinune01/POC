@@ -12,22 +12,22 @@ public class CartConfiguration : IEntityTypeConfiguration<Cart>
 
         builder.HasKey(c => c.Id);
 
-        // One-to-one: Customer <-> Cart (A customer has at most one cart)
-        builder.HasOne(c => c.Customer)
+        // One-to-one: RestaurantCustomer <-> Cart (A customer has at most one cart)
+        builder.HasOne(c => c.RestaurantCustomer)
             .WithOne(cust => cust.Cart)
-            .HasForeignKey<Cart>(c => c.CustomerId)
+            .HasForeignKey<Cart>(c => c.RestaurantCustomerId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // One-to-many lookup: Restaurant -> Carts
-        builder.HasOne(c => c.Restaurant)
+        // One-to-many lookup: Tenant -> Carts
+        builder.HasOne(c => c.Tenant)
             .WithMany()
-            .HasForeignKey(c => c.RestaurantId)
+            .HasForeignKey(c => c.TenantId)
             .OnDelete(DeleteBehavior.Restrict);
 
         // Soft delete query filter
         builder.HasQueryFilter(c => !c.IsDeleted);
 
-        // Unique index: CustomerId to enforce one cart per customer
-        builder.HasIndex(c => c.CustomerId).IsUnique();
+        // Unique index: RestaurantCustomerId to enforce one cart per customer
+        builder.HasIndex(c => c.RestaurantCustomerId).IsUnique().HasFilter("\"IsDeleted\" = false");
     }
 }

@@ -2,8 +2,8 @@ using System.Linq;
 using AutoMapper;
 using RestaurantBotPOC.Contracts.DTOs.Auth;
 using RestaurantBotPOC.Contracts.DTOs.Menu;
-using RestaurantBotPOC.Contracts.DTOs.Restaurant;
-using RestaurantBotPOC.Contracts.DTOs.Customer;
+using RestaurantBotPOC.Contracts.DTOs.Tenant;
+using RestaurantBotPOC.Contracts.DTOs.RestaurantCustomer;
 using RestaurantBotPOC.Contracts.DTOs.Cart;
 using RestaurantBotPOC.Contracts.DTOs.Order;
 using RestaurantBotPOC.Domain.Entities;
@@ -22,10 +22,10 @@ public class MappingProfile : Profile
         CreateMap<User, UserDto>()
             .ForMember(dest => dest.Role, opt => opt.MapFrom(src => src.Role));
 
-        CreateMap<Restaurant, RestaurantDto>().ReverseMap();
-        CreateMap<Restaurant, RestaurantResponse>();
-        CreateMap<CreateRestaurantRequest, Restaurant>();
-        CreateMap<UpdateRestaurantRequest, Restaurant>()
+        CreateMap<Tenant, TenantDto>().ReverseMap();
+        CreateMap<Tenant, TenantResponse>();
+        CreateMap<CreateTenantRequest, Tenant>();
+        CreateMap<UpdateTenantRequest, Tenant>()
             .ForMember(dest => dest.Id, opt => opt.Ignore());
 
         // MenuCategory mappings
@@ -55,9 +55,9 @@ public class MappingProfile : Profile
         // SpiceLevel mappings
         CreateMap<SpiceLevel, SpiceLevelDto>().ReverseMap();
 
-        // Customer mappings
-        CreateMap<Customer, CustomerDto>().ReverseMap();
-        CreateMap<CreateCustomerRequest, Customer>();
+        // RestaurantCustomer mappings
+        CreateMap<RestaurantCustomer, CustomerDto>().ReverseMap();
+        CreateMap<CreateCustomerRequest, RestaurantCustomer>();
 
         // Cart mappings
         CreateMap<Cart, CartDto>()

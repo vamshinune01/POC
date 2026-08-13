@@ -3,7 +3,7 @@ namespace RestaurantBotPOC.Contracts.DTOs.Bot;
 /// <summary>
 /// Detailed info about the restaurant optimized for bot FAQ/profile queries.
 /// </summary>
-public class BotRestaurantResponse
+public class BotTenantResponse
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;

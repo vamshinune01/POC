@@ -8,14 +8,14 @@ namespace RestaurantBotPOC.Domain.Entities;
 public class MenuCategory : AuditableEntity
 {
     /// <summary>
-    /// Gets or sets the associated restaurant identifier.
+    /// Gets or sets the associated tenant identifier.
     /// </summary>
-    public Guid RestaurantId { get; set; }
+    public Guid TenantId { get; set; }
 
     /// <summary>
-    /// Gets or sets the navigation property for the restaurant this category belongs to.
+    /// Gets or sets the navigation property for the tenant this category belongs to.
     /// </summary>
-    public Restaurant Restaurant { get; set; } = null!;
+    public Tenant Tenant { get; set; } = null!;
 
     /// <summary>
     /// Gets or sets the name of the menu category.

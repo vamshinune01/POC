@@ -56,12 +56,12 @@ public class CartController : ControllerBase
     /// <summary>
     /// Retrieves the cart summary for a specific customer.
     /// </summary>
-    [HttpGet("{customerId}")]
+    [HttpGet("{restaurantCustomerId}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<CartDto>))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
-    public async Task<IActionResult> GetCart([FromRoute] Guid customerId)
+    public async Task<IActionResult> GetCart([FromRoute] Guid restaurantCustomerId)
     {
-        var response = await _cartService.GetByCustomerIdAsync(customerId);
+        var response = await _cartService.GetByCustomerIdAsync(restaurantCustomerId);
         if (!response.Success)
         {
             return NotFound(response);
@@ -113,12 +113,12 @@ public class CartController : ControllerBase
     /// <summary>
     /// Clears the entire cart for a customer.
     /// </summary>
-    [HttpDelete("{customerId}")]
+    [HttpDelete("{restaurantCustomerId}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<bool>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(BaseResponse))]
-    public async Task<IActionResult> ClearCart([FromRoute] Guid customerId)
+    public async Task<IActionResult> ClearCart([FromRoute] Guid restaurantCustomerId)
     {
-        var response = await _cartService.ClearCartAsync(customerId);
+        var response = await _cartService.ClearCartAsync(restaurantCustomerId);
         if (!response.Success)
         {
             return BadRequest(response);

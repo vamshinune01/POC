@@ -4,7 +4,7 @@ using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Bot;
 using RestaurantBotPOC.Contracts.DTOs.Cart;
-using RestaurantBotPOC.Contracts.DTOs.Customer;
+using RestaurantBotPOC.Contracts.DTOs.RestaurantCustomer;
 using RestaurantBotPOC.Contracts.DTOs.Order;
 using RestaurantBotPOC.Domain.Entities;
 using RestaurantBotPOC.Domain.Enums;
@@ -44,12 +44,12 @@ public class BotOrderingService : IBotOrderingService
     /// <inheritdoc />
     public async Task<ApiResponse<BotSessionResponse>> StartSessionAsync(BotSessionRequest request)
     {
-        Guid restaurantId;
+        Guid tenantId;
 
         // Security Validation (Rule 1): Resolve restaurant ID securely
         if (!string.IsNullOrWhiteSpace(request.DialedPhoneNumber))
         {
-            var mappings = await _unitOfWork.RestaurantPhoneMappings.FindAsync(m =>
+            var mappings = await _unitOfWork.TenantPhoneMappings.FindAsync(m =>
                 m.PhoneNumber == request.DialedPhoneNumber &&
                 m.IsActive &&
                 !m.IsDeleted);
@@ -61,44 +61,44 @@ public class BotOrderingService : IBotOrderingService
                     new List<string> { $"No active restaurant mapping found for phone number '{request.DialedPhoneNumber}'." },
                     "Mismatched phone mapping.");
             }
-            restaurantId = mapping.RestaurantId;
+            tenantId = mapping.TenantId;
         }
-        else if (request.RestaurantId.HasValue)
+        else if (request.TenantId.HasValue)
         {
-            restaurantId = request.RestaurantId.Value;
-            var restaurant = await _unitOfWork.Restaurants.GetByIdAsync(restaurantId);
+            tenantId = request.TenantId.Value;
+            var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
             if (restaurant == null || restaurant.IsDeleted || !restaurant.IsActive)
             {
                 return ApiResponse<BotSessionResponse>.FailureResponse(
-                    new List<string> { "Restaurant is inactive or does not exist." },
-                    "Restaurant not found.");
+                    new List<string> { "Tenant is inactive or does not exist." },
+                    "Tenant not found.");
             }
         }
         else
         {
             return ApiResponse<BotSessionResponse>.FailureResponse(
-                new List<string> { "Either RestaurantId or DialedPhoneNumber must be provided." },
+                new List<string> { "Either TenantId or DialedPhoneNumber must be provided." },
                 "Missing restaurant identifier.");
         }
 
         // 1. Check if customer exists by restaurant + phone number
         var customers = await _unitOfWork.Customers.FindAsync(c =>
-            c.RestaurantId == restaurantId &&
+            c.TenantId == tenantId &&
             c.PhoneNumber == request.PhoneNumber &&
             !c.IsDeleted);
 
         var customer = customers.FirstOrDefault();
-        Guid customerId;
+        Guid restaurantCustomerId;
 
         if (customer == null)
         {
             // Create customer using clean defaults
-            var cleanEmail = $"bot_{request.PhoneNumber}_{restaurantId}@restaurantbot.com";
+            var cleanEmail = $"bot_{request.PhoneNumber}_{tenantId}@restaurantbot.com";
             var createRequest = new CreateCustomerRequest
             {
-                RestaurantId = restaurantId,
+                TenantId = tenantId,
                 FirstName = "Bot",
-                LastName = "Customer",
+                LastName = "RestaurantCustomer",
                 PhoneNumber = request.PhoneNumber,
                 Email = cleanEmail
             };
@@ -109,11 +109,11 @@ public class BotOrderingService : IBotOrderingService
                 return ApiResponse<BotSessionResponse>.FailureResponse(createRes.Errors, "Failed to create customer for bot session.");
             }
 
-            customerId = createRes.Data!.Id;
+            restaurantCustomerId = createRes.Data!.Id;
         }
         else
         {
-            customerId = customer.Id;
+            restaurantCustomerId = customer.Id;
         }
 
         // 2. Parse Channel enum
@@ -127,8 +127,8 @@ public class BotOrderingService : IBotOrderingService
         var sessionId = Guid.NewGuid();
         var session = new BotSession
         {
-            RestaurantId = restaurantId,
-            CustomerId = customerId,
+            TenantId = tenantId,
+            RestaurantCustomerId = restaurantCustomerId,
             SessionId = sessionId.ToString(),
             Channel = channelEnum,
             LastActivityDate = DateTime.UtcNow,
@@ -139,32 +139,32 @@ public class BotOrderingService : IBotOrderingService
         await _unitOfWork.BotSessions.AddAsync(session);
         await _unitOfWork.SaveChangesAsync();
 
-        _logger.LogInformation("Bot Session Started: SessionId={SessionId}, RestaurantId={RestaurantId}, CustomerId={CustomerId}",
-            session.SessionId, session.RestaurantId, session.CustomerId);
+        _logger.LogInformation("Bot Session Started: SessionId={SessionId}, TenantId={TenantId}, RestaurantCustomerId={RestaurantCustomerId}",
+            session.SessionId, session.TenantId, session.RestaurantCustomerId);
 
         var response = new BotSessionResponse
         {
-            CustomerId = customerId,
+            RestaurantCustomerId = restaurantCustomerId,
             SessionId = sessionId,
-            RestaurantId = restaurantId
+            TenantId = tenantId
         };
 
         return ApiResponse<BotSessionResponse>.SuccessResponse(response, "Bot session started successfully.");
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<BotMenuResponse>> GetBotMenuAsync(Guid restaurantId)
+    public async Task<ApiResponse<BotMenuResponse>> GetBotMenuAsync(Guid tenantId)
     {
-        var restaurant = await _unitOfWork.Restaurants.GetByIdAsync(restaurantId);
+        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
         if (restaurant == null || restaurant.IsDeleted)
         {
             return ApiResponse<BotMenuResponse>.FailureResponse(
-                new List<string> { "Restaurant not found." });
+                new List<string> { "Tenant not found." });
         }
 
         var (items, _) = await _unitOfWork.MenuItems.GetPagedAsync(
             1, 1000,
-            m => m.RestaurantId == restaurantId && !m.IsDeleted && m.IsAvailable,
+            m => m.TenantId == tenantId && !m.IsDeleted && m.IsAvailable,
             q => q.OrderBy(m => m.DisplayOrder),
             "MenuItemSpiceLevels.SpiceLevel,MenuItemAddOns.AddOn,Category"
         );
@@ -192,7 +192,7 @@ public class BotOrderingService : IBotOrderingService
                 }).ToList()
             }).ToList();
 
-        _logger.LogInformation("Bot Menu Requested: RestaurantId={RestaurantId}", restaurantId);
+        _logger.LogInformation("Bot Menu Requested: TenantId={TenantId}", tenantId);
 
         var response = new BotMenuResponse
         {
@@ -204,12 +204,12 @@ public class BotOrderingService : IBotOrderingService
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<MenuSearchResponse>>> SearchMenuAsync(Guid restaurantId, string query)
+    public async Task<ApiResponse<IReadOnlyList<MenuSearchResponse>>> SearchMenuAsync(Guid tenantId, string query)
     {
         var normalizedQuery = query.ToLower();
         var (items, _) = await _unitOfWork.MenuItems.GetPagedAsync(
             1, 50,
-            m => m.RestaurantId == restaurantId && !m.IsDeleted && m.IsAvailable && m.Name.ToLower().Contains(normalizedQuery),
+            m => m.TenantId == tenantId && !m.IsDeleted && m.IsAvailable && m.Name.ToLower().Contains(normalizedQuery),
             null,
             "Category"
         );
@@ -279,7 +279,7 @@ public class BotOrderingService : IBotOrderingService
         // 4. Delegate to CartService
         var cartRequest = new AddToCartRequest
         {
-            CustomerId = request.CustomerId,
+            RestaurantCustomerId = request.RestaurantCustomerId,
             MenuItemId = request.MenuItemId,
             Quantity = request.Quantity,
             SpiceLevelId = spiceLevelId,
@@ -293,16 +293,16 @@ public class BotOrderingService : IBotOrderingService
             return ApiResponse<BotCartResponse>.FailureResponse(cartResult.Errors, cartResult.Message);
         }
 
-        _logger.LogInformation("Bot Item Added: MenuItemId={MenuItemId}, CustomerId={CustomerId}, Qty={Qty}",
-            request.MenuItemId, request.CustomerId, request.Quantity);
+        _logger.LogInformation("Bot Item Added: MenuItemId={MenuItemId}, RestaurantCustomerId={RestaurantCustomerId}, Qty={Qty}",
+            request.MenuItemId, request.RestaurantCustomerId, request.Quantity);
 
         return MapToBotCartResponse(cartResult.Data!);
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<BotCartResponse>> GetCartAsync(Guid customerId)
+    public async Task<ApiResponse<BotCartResponse>> GetCartAsync(Guid restaurantCustomerId)
     {
-        var cartResult = await _cartService.GetByCustomerIdAsync(customerId);
+        var cartResult = await _cartService.GetByCustomerIdAsync(restaurantCustomerId);
         if (!cartResult.Success)
         {
             // Return empty cart response instead of 404 for friendlier bot interaction
@@ -325,11 +325,11 @@ public class BotOrderingService : IBotOrderingService
     /// <inheritdoc />
     public async Task<ApiResponse<BotOrderResponse>> PlaceOrderAsync(BotCheckoutRequest request)
     {
-        _logger.LogInformation("Bot Checkout Started: CustomerId={CustomerId}", request.CustomerId);
+        _logger.LogInformation("Bot Checkout Started: RestaurantCustomerId={RestaurantCustomerId}", request.RestaurantCustomerId);
 
         var checkoutReq = new CheckoutRequest
         {
-            CustomerId = request.CustomerId,
+            RestaurantCustomerId = request.RestaurantCustomerId,
             PaymentMethod = request.PaymentMethod,
             PickupTime = null,
             CustomerNotes = "Placed via AI Bot"
@@ -391,16 +391,16 @@ public class BotOrderingService : IBotOrderingService
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<BotRestaurantResponse>> GetRestaurantDetailsAsync(Guid restaurantId)
+    public async Task<ApiResponse<BotTenantResponse>> GetRestaurantDetailsAsync(Guid tenantId)
     {
-        var restaurant = await _unitOfWork.Restaurants.GetByIdAsync(restaurantId);
+        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
         if (restaurant == null || restaurant.IsDeleted)
         {
-            return ApiResponse<BotRestaurantResponse>.FailureResponse(
-                new List<string> { "Restaurant not found." });
+            return ApiResponse<BotTenantResponse>.FailureResponse(
+                new List<string> { "Tenant not found." });
         }
 
-        var response = new BotRestaurantResponse
+        var response = new BotTenantResponse
         {
             Id = restaurant.Id,
             Name = restaurant.Name,
@@ -414,7 +414,7 @@ public class BotOrderingService : IBotOrderingService
             ClosedMessage = restaurant.ClosedMessage
         };
 
-        return ApiResponse<BotRestaurantResponse>.SuccessResponse(response);
+        return ApiResponse<BotTenantResponse>.SuccessResponse(response);
     }
 
     /// <inheritdoc />
@@ -455,9 +455,9 @@ public class BotOrderingService : IBotOrderingService
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> ClearCartAsync(Guid customerId)
+    public async Task<ApiResponse<bool>> ClearCartAsync(Guid restaurantCustomerId)
     {
-        return await _cartService.ClearCartAsync(customerId);
+        return await _cartService.ClearCartAsync(restaurantCustomerId);
     }
 
     // -----------------------------------------------------------------------

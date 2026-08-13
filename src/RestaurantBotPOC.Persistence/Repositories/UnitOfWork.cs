@@ -14,7 +14,7 @@ public class UnitOfWork : IUnitOfWork
     private IDbContextTransaction? _transaction;
     private IUserRepository? _users;
     private IGenericRepository<Role>? _roles;
-    private IRestaurantRepository? _restaurants;
+    private ITenantRepository? _tenants;
     private IMenuCategoryRepository? _menuCategories;
     private IMenuItemRepository? _menuItems;
     private IAddOnRepository? _addOns;
@@ -26,7 +26,7 @@ public class UnitOfWork : IUnitOfWork
     private IOrderItemRepository? _orderItems;
     private IPaymentRepository? _payments;
     private IBotSessionRepository? _botSessions;
-    private IGenericRepository<RestaurantPhoneMapping>? _restaurantPhoneMappings;
+    private IGenericRepository<TenantPhoneMapping>? _restaurantPhoneMappings;
 
     public UnitOfWork(RestaurantBotPOCDbContext context)
     {
@@ -37,7 +37,7 @@ public class UnitOfWork : IUnitOfWork
 
     public IGenericRepository<Role> Roles => _roles ??= new GenericRepository<Role>(_context);
 
-    public IRestaurantRepository Restaurants => _restaurants ??= new RestaurantRepository(_context);
+    public ITenantRepository Tenants => _tenants ??= new TenantRepository(_context);
 
     public IMenuCategoryRepository MenuCategories => _menuCategories ??= new MenuCategoryRepository(_context);
 
@@ -61,7 +61,7 @@ public class UnitOfWork : IUnitOfWork
 
     public IBotSessionRepository BotSessions => _botSessions ??= new BotSessionRepository(_context);
 
-    public IGenericRepository<RestaurantPhoneMapping> RestaurantPhoneMappings => _restaurantPhoneMappings ??= new GenericRepository<RestaurantPhoneMapping>(_context);
+    public IGenericRepository<TenantPhoneMapping> TenantPhoneMappings => _restaurantPhoneMappings ??= new GenericRepository<TenantPhoneMapping>(_context);
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

@@ -63,13 +63,13 @@ public class BotOrderingController : ControllerBase
     /// <summary>
     /// Retrieves a simplified menu structure optimized for AI platform entity parsing.
     /// </summary>
-    [HttpGet("menu/{restaurantId:guid}")]
+    [HttpGet("menu/{tenantId:guid}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<BotMenuResponse>))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
-    public async Task<IActionResult> GetMenu([FromRoute] Guid restaurantId)
+    public async Task<IActionResult> GetMenu([FromRoute] Guid tenantId)
     {
-        var result = await _botService.GetBotMenuAsync(restaurantId);
+        var result = await _botService.GetBotMenuAsync(tenantId);
         if (!result.Success)
         {
             return NotFound(result);
@@ -81,17 +81,17 @@ public class BotOrderingController : ControllerBase
     /// <summary>
     /// Searches menu items by term for AI entity resolution.
     /// </summary>
-    [HttpGet("menu/{restaurantId:guid}/search")]
+    [HttpGet("menu/{tenantId:guid}/search")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IReadOnlyList<MenuSearchResponse>>))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(BaseResponse))]
-    public async Task<IActionResult> SearchMenu([FromRoute] Guid restaurantId, [FromQuery] string query)
+    public async Task<IActionResult> SearchMenu([FromRoute] Guid tenantId, [FromQuery] string query)
     {
         if (string.IsNullOrWhiteSpace(query))
         {
             return Ok(ApiResponse<IReadOnlyList<MenuSearchResponse>>.SuccessResponse(new List<MenuSearchResponse>()));
         }
 
-        var result = await _botService.SearchMenuAsync(restaurantId, query);
+        var result = await _botService.SearchMenuAsync(tenantId, query);
         return Ok(result);
     }
 
@@ -122,12 +122,12 @@ public class BotOrderingController : ControllerBase
     /// <summary>
     /// Retrieves a simplified shopping cart summary for conversational bots.
     /// </summary>
-    [HttpGet("cart/{customerId:guid}")]
+    [HttpGet("cart/{restaurantCustomerId:guid}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<BotCartResponse>))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(BaseResponse))]
-    public async Task<IActionResult> GetCart([FromRoute] Guid customerId)
+    public async Task<IActionResult> GetCart([FromRoute] Guid restaurantCustomerId)
     {
-        var result = await _botService.GetCartAsync(customerId);
+        var result = await _botService.GetCartAsync(restaurantCustomerId);
         return Ok(result);
     }
 
@@ -200,13 +200,13 @@ public class BotOrderingController : ControllerBase
     /// <summary>
     /// Retrieves full detailed info about a restaurant for bot consumption (Dialogue 9 FAQ).
     /// </summary>
-    [HttpGet("restaurant/{restaurantId:guid}")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<BotRestaurantResponse>))]
+    [HttpGet("tenant/{tenantId:guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<BotTenantResponse>))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
-    public async Task<IActionResult> GetRestaurantDetails([FromRoute] Guid restaurantId)
+    public async Task<IActionResult> GetRestaurantDetails([FromRoute] Guid tenantId)
     {
-        var result = await _botService.GetRestaurantDetailsAsync(restaurantId);
+        var result = await _botService.GetRestaurantDetailsAsync(tenantId);
         if (!result.Success)
         {
             return NotFound(result);
@@ -242,13 +242,13 @@ public class BotOrderingController : ControllerBase
     /// <summary>
     /// Clears the customer's shopping cart.
     /// </summary>
-    [HttpDelete("cart/{customerId:guid}/clear")]
+    [HttpDelete("cart/{restaurantCustomerId:guid}/clear")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<bool>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(BaseResponse))]
-    public async Task<IActionResult> ClearCart([FromRoute] Guid customerId)
+    public async Task<IActionResult> ClearCart([FromRoute] Guid restaurantCustomerId)
     {
-        var result = await _botService.ClearCartAsync(customerId);
+        var result = await _botService.ClearCartAsync(restaurantCustomerId);
         if (!result.Success)
         {
             return BadRequest(result);

@@ -3,7 +3,7 @@ import urllib.error
 import json
 import time
 
-def run_tests(base_url, restaurant_id, menu_item_id, spice_level_id, addon_id):
+def run_tests(base_url, tenant_id, menu_item_id, spice_level_id, addon_id):
     passed = 0
     failed = 0
     results = []
@@ -31,13 +31,13 @@ def run_tests(base_url, restaurant_id, menu_item_id, spice_level_id, addon_id):
     # Prerequisites: create customer & add item to cart
     success, _, body = request(
         f"{base_url}/api/customer", "POST",
-        {"restaurantId": restaurant_id, "firstName": "John", "lastName": "Doe", "phoneNumber": "5551112222", "email": unique_email}
+        {"tenantId": tenant_id, "firstName": "John", "lastName": "Doe", "phoneNumber": "5551112222", "email": unique_email}
     )
     if success:
         customer_id = body["data"]["id"]
         request(
             f"{base_url}/api/cart/items", "POST",
-            {"customerId": customer_id, "menuItemId": menu_item_id, "quantity": 1, "spiceLevelId": spice_level_id, "addOnIds": [addon_id]}
+            {"restaurantCustomerId": customer_id, "menuItemId": menu_item_id, "quantity": 1, "spiceLevelId": spice_level_id, "addOnIds": [addon_id]}
         )
 
     # 1. Checkout (POST)
@@ -45,7 +45,7 @@ def run_tests(base_url, restaurant_id, menu_item_id, spice_level_id, addon_id):
         success, code, body = request(
             f"{base_url}/api/orders/checkout", "POST",
             {
-                "customerId": customer_id,
+                "restaurantCustomerId": customer_id,
                 "paymentMethod": "Card",
                 "customerNotes": "No onions"
             }
@@ -93,14 +93,14 @@ def run_tests(base_url, restaurant_id, menu_item_id, spice_level_id, addon_id):
         email2 = f"order.test.fail_{int(time.time())}@example.com"
         _, _, body2 = request(
             f"{base_url}/api/customer", "POST",
-            {"restaurantId": restaurant_id, "firstName": "Fail", "lastName": "Test", "phoneNumber": "5551112222", "email": email2}
+            {"tenantId": tenant_id, "firstName": "Fail", "lastName": "Test", "phoneNumber": "5551112222", "email": email2}
         )
         cust2_id = body2["data"]["id"]
-        request(f"{base_url}/api/cart/items", "POST", {"customerId": cust2_id, "menuItemId": menu_item_id, "quantity": 1})
+        request(f"{base_url}/api/cart/items", "POST", {"restaurantCustomerId": cust2_id, "menuItemId": menu_item_id, "quantity": 1})
         
         success, code, body = request(
             f"{base_url}/api/orders/checkout", "POST",
-            {"customerId": cust2_id, "paymentMethod": "Bitcoin"}
+            {"restaurantCustomerId": cust2_id, "paymentMethod": "Bitcoin"}
         )
         if not success and code == 400:
             passed += 1
@@ -118,12 +118,12 @@ def run_tests(base_url, restaurant_id, menu_item_id, spice_level_id, addon_id):
         email3 = f"order.test.empty_{int(time.time())}@example.com"
         _, _, body3 = request(
             f"{base_url}/api/customer", "POST",
-            {"restaurantId": restaurant_id, "firstName": "Empty", "lastName": "Test", "phoneNumber": "5551112222", "email": email3}
+            {"tenantId": tenant_id, "firstName": "Empty", "lastName": "Test", "phoneNumber": "5551112222", "email": email3}
         )
         cust3_id = body3["data"]["id"]
         success, code, body = request(
             f"{base_url}/api/orders/checkout", "POST",
-            {"customerId": cust3_id, "paymentMethod": "Card"}
+            {"restaurantCustomerId": cust3_id, "paymentMethod": "Card"}
         )
         if not success and code == 400:
             passed += 1

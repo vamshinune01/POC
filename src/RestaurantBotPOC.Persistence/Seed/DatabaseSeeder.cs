@@ -62,13 +62,13 @@ public static class DatabaseSeeder
                 await context.SaveChangesAsync();
             }
 
-            // Seed Restaurant
+            // Seed Tenant
             var demoRestaurantId = Guid.Parse("C3333333-3333-3333-3333-333333333333");
-            var hasRestaurants = await context.Restaurants.IgnoreQueryFilters().AnyAsync();
+            var hasRestaurants = await context.Tenants.IgnoreQueryFilters().AnyAsync();
             if (!hasRestaurants)
             {
                 logger.LogInformation("Seeding default restaurant...");
-                var restaurant = new Restaurant
+                var restaurant = new Tenant
                 {
                     Id = demoRestaurantId,
                     Name = "Demo Indian Kitchen",
@@ -88,7 +88,7 @@ public static class DatabaseSeeder
                     CreatedBy = "System Seeder"
                 };
 
-                await context.Restaurants.AddAsync(restaurant);
+                await context.Tenants.AddAsync(restaurant);
                 await context.SaveChangesAsync();
             }
 
@@ -104,7 +104,7 @@ public static class DatabaseSeeder
                 {
                     Id = Guid.NewGuid(),
                     Username = "admin",
-                    Email = "admin@restaurantbot.com",
+                    Email = "admin@tenantbot.com",
                     PasswordHash = adminPasswordHash,
                     Salt = adminSalt,
                     RoleId = adminRoleId,
@@ -112,17 +112,17 @@ public static class DatabaseSeeder
                     CreatedBy = "System Seeder"
                 };
 
-                // 2. Restaurant Owner User
+                // 2. Tenant Owner User
                 var ownerPasswordHash = passwordHasher.HashPassword("OwnerP@ss123", out var ownerSalt);
                 var ownerUser = new User
                 {
                     Id = Guid.NewGuid(),
                     Username = "owner",
-                    Email = "owner@restaurantbot.com",
+                    Email = "owner@tenantbot.com",
                     PasswordHash = ownerPasswordHash,
                     Salt = ownerSalt,
                     RoleId = ownerRoleId,
-                    RestaurantId = demoRestaurantId, // Associated to Seeded Restaurant
+                    TenantId = demoRestaurantId, // Associated to Seeded Tenant
                     CreatedDate = DateTime.UtcNow,
                     CreatedBy = "System Seeder"
                 };
@@ -132,12 +132,12 @@ public static class DatabaseSeeder
             }
             else
             {
-                // Self-healing: link existing Owner to the Seeded Restaurant if not already linked
+                // Self-healing: link existing Owner to the Seeded Tenant if not already linked
                 var owner = await context.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.RoleId == ownerRoleId);
-                if (owner != null && owner.RestaurantId == null)
+                if (owner != null && owner.TenantId == null)
                 {
                     logger.LogInformation("Self-healing: Linking existing owner user to the seeded restaurant...");
-                    owner.RestaurantId = demoRestaurantId;
+                    owner.TenantId = demoRestaurantId;
                     await context.SaveChangesAsync();
                 }
             }
@@ -167,14 +167,14 @@ public static class DatabaseSeeder
 
             // Seed Menu Category
             var biryaniCategoryId = Guid.Parse("D1111111-1111-1111-1111-111111111111");
-            var hasCategories = await context.MenuCategories.IgnoreQueryFilters().AnyAsync(c => c.RestaurantId == demoRestaurantId);
+            var hasCategories = await context.MenuCategories.IgnoreQueryFilters().AnyAsync(c => c.TenantId == demoRestaurantId);
             if (!hasCategories)
             {
                 logger.LogInformation("Seeding default menu category...");
                 var category = new MenuCategory
                 {
                     Id = biryaniCategoryId,
-                    RestaurantId = demoRestaurantId,
+                    TenantId = demoRestaurantId,
                     Name = "Biryani",
                     Description = "Aromatic rice dishes cooked with spices and meat or vegetables.",
                     DisplayOrder = 0,
@@ -190,7 +190,7 @@ public static class DatabaseSeeder
             var eggAddOnId = Guid.Parse("E1111111-1111-1111-1111-111111111111");
             var chickenAddOnId = Guid.Parse("E2222222-2222-2222-2222-222222222222");
             var raitaAddOnId = Guid.Parse("E3333333-3333-3333-3333-333333333333");
-            var hasAddOns = await context.AddOns.IgnoreQueryFilters().AnyAsync(a => a.RestaurantId == demoRestaurantId);
+            var hasAddOns = await context.AddOns.IgnoreQueryFilters().AnyAsync(a => a.TenantId == demoRestaurantId);
             if (!hasAddOns)
             {
                 logger.LogInformation("Seeding default add-ons...");
@@ -199,7 +199,7 @@ public static class DatabaseSeeder
                     new()
                     {
                         Id = eggAddOnId,
-                        RestaurantId = demoRestaurantId,
+                        TenantId = demoRestaurantId,
                         Name = "Extra Egg",
                         Description = "Add an extra boiled egg to your dish.",
                         Price = 1.50m,
@@ -211,7 +211,7 @@ public static class DatabaseSeeder
                     new()
                     {
                         Id = chickenAddOnId,
-                        RestaurantId = demoRestaurantId,
+                        TenantId = demoRestaurantId,
                         Name = "Extra Chicken",
                         Description = "Add extra spiced chicken meat.",
                         Price = 3.50m,
@@ -223,7 +223,7 @@ public static class DatabaseSeeder
                     new()
                     {
                         Id = raitaAddOnId,
-                        RestaurantId = demoRestaurantId,
+                        TenantId = demoRestaurantId,
                         Name = "Raita",
                         Description = "Cool yogurt cucumber sauce.",
                         Price = 1.00m,
@@ -239,14 +239,14 @@ public static class DatabaseSeeder
 
             // Seed Menu Item (Chicken Dum Biryani)
             var biryaniItemId = Guid.Parse("F1111111-1111-1111-1111-111111111111");
-            var hasMenuItems = await context.MenuItems.IgnoreQueryFilters().AnyAsync(m => m.RestaurantId == demoRestaurantId);
+            var hasMenuItems = await context.MenuItems.IgnoreQueryFilters().AnyAsync(m => m.TenantId == demoRestaurantId);
             if (!hasMenuItems)
             {
                 logger.LogInformation("Seeding default menu item...");
                 var item = new MenuItem
                 {
                     Id = biryaniItemId,
-                    RestaurantId = demoRestaurantId,
+                    TenantId = demoRestaurantId,
                     CategoryId = biryaniCategoryId,
                     Name = "Chicken Dum Biryani",
                     Description = "Fragrant long-grain basmati rice layered with spiced chicken, cooked on dum.",
@@ -276,16 +276,16 @@ public static class DatabaseSeeder
                 await context.SaveChangesAsync();
             }
 
-            // Seed Customer and Cart
-            var customerId = Guid.Parse("77777777-7777-7777-7777-777777777777");
-            var hasCustomer = await context.Customers.IgnoreQueryFilters().AnyAsync(c => c.Id == customerId);
+            // Seed RestaurantCustomer and Cart
+            var restaurantCustomerId = Guid.Parse("77777777-7777-7777-7777-777777777777");
+            var hasCustomer = await context.Customers.IgnoreQueryFilters().AnyAsync(c => c.Id == restaurantCustomerId);
             if (!hasCustomer)
             {
                 logger.LogInformation("Seeding sample customer and cart...");
-                var customer = new Customer
+                var customer = new RestaurantCustomer
                 {
-                    Id = customerId,
-                    RestaurantId = demoRestaurantId,
+                    Id = restaurantCustomerId,
+                    TenantId = demoRestaurantId,
                     FirstName = "John",
                     LastName = "Smith",
                     PhoneNumber = "5555551111",
@@ -298,8 +298,8 @@ public static class DatabaseSeeder
                 var cart = new Cart
                 {
                     Id = Guid.Parse("88888888-8888-8888-8888-888888888888"),
-                    CustomerId = customerId,
-                    RestaurantId = demoRestaurantId,
+                    RestaurantCustomerId = restaurantCustomerId,
+                    TenantId = demoRestaurantId,
                     CreatedDate = DateTime.UtcNow,
                     CreatedBy = "System Seeder"
                 };
@@ -341,8 +341,8 @@ public static class DatabaseSeeder
                 {
                     Id = orderId,
                     OrderNumber = "ORD-20260711-0001",
-                    RestaurantId = demoRestaurantId,
-                    CustomerId = customerId,
+                    TenantId = demoRestaurantId,
+                    RestaurantCustomerId = restaurantCustomerId,
                     Subtotal = 14.99m,
                     TaxAmount = 1.36m,
                     TotalAmount = 17.85m,
@@ -397,21 +397,21 @@ public static class DatabaseSeeder
                 await context.SaveChangesAsync();
             }
 
-            // Seed Restaurant Phone Mappings
-            var hasPhoneMappings = await context.RestaurantPhoneMappings.AnyAsync();
+            // Seed Tenant Phone Mappings
+            var hasPhoneMappings = await context.TenantPhoneMappings.AnyAsync();
             if (!hasPhoneMappings)
             {
                 logger.LogInformation("Seeding default restaurant phone mappings...");
-                var mapping = new RestaurantPhoneMapping
+                var mapping = new TenantPhoneMapping
                 {
                     Id = Guid.NewGuid(),
-                    RestaurantId = demoRestaurantId,
+                    TenantId = demoRestaurantId,
                     PhoneNumber = "+14045551111",
                     IsActive = true,
                     CreatedDate = DateTime.UtcNow,
                     CreatedBy = "System Seeder"
                 };
-                await context.RestaurantPhoneMappings.AddAsync(mapping);
+                await context.TenantPhoneMappings.AddAsync(mapping);
                 await context.SaveChangesAsync();
             }
         }

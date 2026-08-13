@@ -21,12 +21,12 @@ public interface IOrderService
     /// <summary>
     /// Retrieves all orders placed by a customer.
     /// </summary>
-    Task<ApiResponse<IReadOnlyList<OrderDto>>> GetCustomerOrdersAsync(Guid customerId);
+    Task<ApiResponse<IReadOnlyList<OrderDto>>> GetCustomerOrdersAsync(Guid restaurantCustomerId);
 
     /// <summary>
     /// Retrieves all pending orders (New status) in a specific restaurant.
     /// </summary>
-    Task<ApiResponse<IReadOnlyList<OrderDto>>> GetPendingOrdersAsync(Guid restaurantId);
+    Task<ApiResponse<IReadOnlyList<OrderDto>>> GetPendingOrdersAsync(Guid tenantId);
 
     /// <summary>
     /// Updates the status of an order, validating state machine transition rules.

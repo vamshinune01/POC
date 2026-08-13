@@ -13,12 +13,12 @@ public class CartDto
     /// <summary>
     /// Gets or sets the associated customer identifier.
     /// </summary>
-    public Guid CustomerId { get; set; }
+    public Guid RestaurantCustomerId { get; set; }
 
     /// <summary>
     /// Gets or sets the associated restaurant identifier.
     /// </summary>
-    public Guid RestaurantId { get; set; }
+    public Guid TenantId { get; set; }
 
     /// <summary>
     /// Gets or sets the list of items in the cart.

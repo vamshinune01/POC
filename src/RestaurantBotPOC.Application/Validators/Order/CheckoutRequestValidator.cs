@@ -11,8 +11,8 @@ public class CheckoutRequestValidator : AbstractValidator<CheckoutRequest>
 {
     public CheckoutRequestValidator()
     {
-        RuleFor(x => x.CustomerId)
-            .NotEmpty().WithMessage("CustomerId is required.");
+        RuleFor(x => x.RestaurantCustomerId)
+            .NotEmpty().WithMessage("RestaurantCustomerId is required.");
 
         RuleFor(x => x.PaymentMethod)
             .NotEmpty().WithMessage("PaymentMethod is required.")

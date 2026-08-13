@@ -2,7 +2,7 @@ using AutoMapper;
 using Microsoft.Extensions.Logging;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.Customer;
+using RestaurantBotPOC.Contracts.DTOs.RestaurantCustomer;
 using RestaurantBotPOC.Domain.Entities;
 using RestaurantBotPOC.Domain.Interfaces;
 
@@ -30,15 +30,15 @@ public class CustomerService : ICustomerService
     public async Task<ApiResponse<CustomerDto>> CreateAsync(CreateCustomerRequest request)
     {
         // 1. Validate restaurant exists
-        var restaurant = await _unitOfWork.Restaurants.GetByIdAsync(request.RestaurantId);
+        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(request.TenantId);
         if (restaurant == null)
         {
             return ApiResponse<CustomerDto>.FailureResponse(
-                new List<string> { $"Restaurant with ID {request.RestaurantId} does not exist." });
+                new List<string> { $"Tenant with ID {request.TenantId} does not exist." });
         }
 
         // 2. Validate email uniqueness within this restaurant
-        var emailExists = await _unitOfWork.Customers.ExistsByEmailAsync(request.Email, request.RestaurantId);
+        var emailExists = await _unitOfWork.Customers.ExistsByEmailAsync(request.Email, request.TenantId);
         if (emailExists)
         {
             return ApiResponse<CustomerDto>.FailureResponse(
@@ -46,17 +46,17 @@ public class CustomerService : ICustomerService
         }
 
         // 3. Map and save entity
-        var customer = _mapper.Map<Customer>(request);
+        var customer = _mapper.Map<RestaurantCustomer>(request);
         customer.CreatedBy = "System"; // In a real app, this would come from current user context
 
         await _unitOfWork.Customers.AddAsync(customer);
         await _unitOfWork.SaveChangesAsync();
 
-        _logger.LogInformation("Customer Created: ID {Id}, Email: {Email}, RestaurantId: {RestaurantId}", 
-            customer.Id, customer.Email, customer.RestaurantId);
+        _logger.LogInformation("RestaurantCustomer Created: ID {Id}, Email: {Email}, TenantId: {TenantId}", 
+            customer.Id, customer.Email, customer.TenantId);
 
         var dto = _mapper.Map<CustomerDto>(customer);
-        return ApiResponse<CustomerDto>.SuccessResponse(dto, "Customer profile created successfully.");
+        return ApiResponse<CustomerDto>.SuccessResponse(dto, "RestaurantCustomer profile created successfully.");
     }
 
     public async Task<ApiResponse<CustomerDto>> GetByIdAsync(Guid id)
@@ -65,7 +65,7 @@ public class CustomerService : ICustomerService
         if (customer == null || customer.IsDeleted)
         {
             return ApiResponse<CustomerDto>.FailureResponse(
-                new List<string> { "Customer profile not found." });
+                new List<string> { "RestaurantCustomer profile not found." });
         }
 
         var dto = _mapper.Map<CustomerDto>(customer);

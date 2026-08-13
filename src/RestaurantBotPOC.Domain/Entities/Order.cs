@@ -19,24 +19,24 @@ public class Order : AuditableEntity
     public string OrderNumber { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the associated restaurant identifier.
+    /// Gets or sets the associated tenant identifier.
     /// </summary>
-    public Guid RestaurantId { get; set; }
+    public Guid TenantId { get; set; }
 
     /// <summary>
-    /// Gets or sets the navigation property for the restaurant.
+    /// Gets or sets the navigation property for the tenant.
     /// </summary>
-    public Restaurant Restaurant { get; set; } = null!;
+    public Tenant Tenant { get; set; } = null!;
 
     /// <summary>
-    /// Gets or sets the associated customer identifier.
+    /// Gets or sets the associated restaurant customer identifier.
     /// </summary>
-    public Guid CustomerId { get; set; }
+    public Guid RestaurantCustomerId { get; set; }
 
     /// <summary>
     /// Gets or sets the navigation property for the customer.
     /// </summary>
-    public Customer Customer { get; set; } = null!;
+    public RestaurantCustomer RestaurantCustomer { get; set; } = null!;
 
     /// <summary>
     /// Gets or sets the order subtotal (item base pricing).

@@ -33,41 +33,41 @@ public class OrderService : IOrderService
 
     public async Task<ApiResponse<OrderResponse>> CheckoutAsync(CheckoutRequest request)
     {
-        _logger.LogInformation("Checkout Started for Customer {CustomerId}", request.CustomerId);
+        _logger.LogInformation("Checkout Started for RestaurantCustomer {RestaurantCustomerId}", request.RestaurantCustomerId);
 
-        // 1. Fetch Customer
-        var customer = await _unitOfWork.Customers.GetByIdAsync(request.CustomerId);
+        // 1. Fetch RestaurantCustomer
+        var customer = await _unitOfWork.Customers.GetByIdAsync(request.RestaurantCustomerId);
         if (customer == null || customer.IsDeleted)
         {
             return ApiResponse<OrderResponse>.FailureResponse(
-                new List<string> { "Customer profile not found." });
+                new List<string> { "RestaurantCustomer profile not found." });
         }
 
         // 2. Fetch Active Cart with items and restaurant settings
-        var cart = await _unitOfWork.Carts.GetByCustomerIdWithDetailsAsync(request.CustomerId);
+        var cart = await _unitOfWork.Carts.GetByCustomerIdWithDetailsAsync(request.RestaurantCustomerId);
         if (cart == null || cart.IsDeleted || !cart.CartItems.Any(ci => !ci.IsDeleted))
         {
             return ApiResponse<OrderResponse>.FailureResponse(
-                new List<string> { "Customer's shopping cart is empty or does not exist." });
+                new List<string> { "RestaurantCustomer's shopping cart is empty or does not exist." });
         }
 
-        // Fetch Restaurant details for Tax calculation
-        var restaurant = await _unitOfWork.Restaurants.GetByIdAsync(cart.RestaurantId);
+        // Fetch Tenant details for Tax calculation
+        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(cart.TenantId);
         if (restaurant == null || restaurant.IsDeleted)
         {
             return ApiResponse<OrderResponse>.FailureResponse(
                 new List<string> { "Associated restaurant is missing or inactive." });
         }
 
-        // 3. Guard: Restaurant must be open to accept new orders
+        // 3. Guard: Tenant must be open to accept new orders
         if (!restaurant.IsOpen)
         {
             var closedMsg = string.IsNullOrWhiteSpace(restaurant.ClosedMessage)
                 ? "The restaurant is currently closed and not accepting new orders."
-                : $"Restaurant is currently closed: {restaurant.ClosedMessage}";
+                : $"Tenant is currently closed: {restaurant.ClosedMessage}";
             _logger.LogWarning(
-                "Checkout blocked — Restaurant {RestaurantId} is closed. Customer {CustomerId}",
-                cart.RestaurantId, request.CustomerId);
+                "Checkout blocked — Tenant {TenantId} is closed. RestaurantCustomer {RestaurantCustomerId}",
+                cart.TenantId, request.RestaurantCustomerId);
             return ApiResponse<OrderResponse>.FailureResponse(new List<string> { closedMsg });
         }
 
@@ -174,8 +174,8 @@ public class OrderService : IOrderService
         var order = new Order
         {
             OrderNumber = orderNumber,
-            RestaurantId = cart.RestaurantId,
-            CustomerId = request.CustomerId,
+            TenantId = cart.TenantId,
+            RestaurantCustomerId = request.RestaurantCustomerId,
             Subtotal = subtotal,
             TaxAmount = taxAmount,
             TotalAmount = totalAmount,
@@ -242,16 +242,16 @@ public class OrderService : IOrderService
         return ApiResponse<OrderDto>.SuccessResponse(dto);
     }
 
-    public async Task<ApiResponse<IReadOnlyList<OrderDto>>> GetCustomerOrdersAsync(Guid customerId)
+    public async Task<ApiResponse<IReadOnlyList<OrderDto>>> GetCustomerOrdersAsync(Guid restaurantCustomerId)
     {
-        var orders = await _unitOfWork.Orders.GetCustomerOrdersAsync(customerId);
+        var orders = await _unitOfWork.Orders.GetCustomerOrdersAsync(restaurantCustomerId);
         var dtos = _mapper.Map<IReadOnlyList<OrderDto>>(orders);
         return ApiResponse<IReadOnlyList<OrderDto>>.SuccessResponse(dtos);
     }
 
-    public async Task<ApiResponse<IReadOnlyList<OrderDto>>> GetPendingOrdersAsync(Guid restaurantId)
+    public async Task<ApiResponse<IReadOnlyList<OrderDto>>> GetPendingOrdersAsync(Guid tenantId)
     {
-        var orders = await _unitOfWork.Orders.GetPendingOrdersAsync(restaurantId);
+        var orders = await _unitOfWork.Orders.GetPendingOrdersAsync(tenantId);
         var dtos = _mapper.Map<IReadOnlyList<OrderDto>>(orders);
         return ApiResponse<IReadOnlyList<OrderDto>>.SuccessResponse(dtos);
     }

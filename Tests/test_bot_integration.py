@@ -3,7 +3,7 @@ import urllib.error
 import json
 import time
 
-def run_tests(base_url, api_key, restaurant_id, menu_item_id):
+def run_tests(base_url, api_key, tenant_id, menu_item_id):
     passed = 0
     failed = 0
     results = []
@@ -34,7 +34,7 @@ def run_tests(base_url, api_key, restaurant_id, menu_item_id):
     # Test 1: API key missing
     success, code, body = request(
         f"{base_url}/api/bot/session/start", "POST",
-        {"restaurantId": restaurant_id, "phoneNumber": unique_phone, "channel": "Chat"},
+        {"tenantId": tenant_id, "phoneNumber": unique_phone, "channel": "Chat"},
         key=None
     )
     if not success and code == 401:
@@ -47,7 +47,7 @@ def run_tests(base_url, api_key, restaurant_id, menu_item_id):
     # Test 2: Invalid API key
     success, code, body = request(
         f"{base_url}/api/bot/session/start", "POST",
-        {"restaurantId": restaurant_id, "phoneNumber": unique_phone, "channel": "Chat"},
+        {"tenantId": tenant_id, "phoneNumber": unique_phone, "channel": "Chat"},
         key="invalid-key"
     )
     if not success and code == 401:
@@ -60,11 +60,11 @@ def run_tests(base_url, api_key, restaurant_id, menu_item_id):
     # Test 3: Start Session
     success, code, body = request(
         f"{base_url}/api/bot/session/start", "POST",
-        {"restaurantId": restaurant_id, "phoneNumber": unique_phone, "channel": "Chat"},
+        {"tenantId": tenant_id, "phoneNumber": unique_phone, "channel": "Chat"},
         key=api_key
     )
     if success and code == 200:
-        customer_id = body["data"]["customerId"]
+        customer_id = body["data"]["restaurantCustomerId"]
         session_id = body["data"]["sessionId"]
         passed += 1
         results.append(("Test 3: Start Session", True, None))
@@ -76,10 +76,10 @@ def run_tests(base_url, api_key, restaurant_id, menu_item_id):
     if customer_id and session_id:
         success, code, body = request(
             f"{base_url}/api/bot/session/start", "POST",
-            {"restaurantId": restaurant_id, "phoneNumber": unique_phone, "channel": "Voice"},
+            {"tenantId": tenant_id, "phoneNumber": unique_phone, "channel": "Voice"},
             key=api_key
         )
-        if success and code == 200 and body["data"]["customerId"] == customer_id and body["data"]["sessionId"] != session_id:
+        if success and code == 200 and body["data"]["restaurantCustomerId"] == customer_id and body["data"]["sessionId"] != session_id:
             passed += 1
             results.append(("Test 4: Existing customer reuse", True, None))
         else:
@@ -90,7 +90,7 @@ def run_tests(base_url, api_key, restaurant_id, menu_item_id):
         results.append(("Test 4: Existing customer reuse", False, "Skipped"))
 
     # Test 5: Menu fetch
-    success, code, body = request(f"{base_url}/api/bot/menu/{restaurant_id}", "GET", key=api_key)
+    success, code, body = request(f"{base_url}/api/bot/menu/{tenant_id}", "GET", key=api_key)
     if success and code == 200 and len(body["data"]["categories"]) > 0:
         passed += 1
         results.append(("Test 5: Menu fetch", True, None))
@@ -99,7 +99,7 @@ def run_tests(base_url, api_key, restaurant_id, menu_item_id):
         results.append(("Test 5: Menu fetch", False, f"Code: {code}"))
 
     # Test 6: Menu search
-    success, code, body = request(f"{base_url}/api/bot/menu/{restaurant_id}/search?query=chicken", "GET", key=api_key)
+    success, code, body = request(f"{base_url}/api/bot/menu/{tenant_id}/search?query=chicken", "GET", key=api_key)
     if success and code == 200 and len(body["data"]) > 0:
         passed += 1
         results.append(("Test 6: Menu search", True, None))
@@ -112,7 +112,7 @@ def run_tests(base_url, api_key, restaurant_id, menu_item_id):
         success, code, body = request(
             f"{base_url}/api/bot/cart/add-item", "POST",
             {
-                "customerId": customer_id,
+                "restaurantCustomerId": customer_id,
                 "menuItemId": menu_item_id,
                 "quantity": 1,
                 "spiceLevelName": "Medium",
@@ -148,7 +148,7 @@ def run_tests(base_url, api_key, restaurant_id, menu_item_id):
         success, code, body = request(
             f"{base_url}/api/bot/order/place", "POST",
             {
-                "customerId": customer_id,
+                "restaurantCustomerId": customer_id,
                 "paymentMethod": "Card"
             },
             key=api_key

@@ -5,7 +5,7 @@ namespace RestaurantBotPOC.Contracts.DTOs.Bot;
 /// </summary>
 public class BotAddToCartRequest
 {
-    public Guid CustomerId { get; set; }
+    public Guid RestaurantCustomerId { get; set; }
     public Guid MenuItemId { get; set; }
     public int Quantity { get; set; } = 1;
     public string? SpiceLevelName { get; set; }

@@ -3,19 +3,19 @@ using RestaurantBotPOC.Domain.Common;
 namespace RestaurantBotPOC.Domain.Entities;
 
 /// <summary>
-/// Represents a customer registered under a specific restaurant.
+/// Represents a customer profile registered under a specific tenant.
 /// </summary>
-public class Customer : AuditableEntity
+public class RestaurantCustomer : AuditableEntity
 {
     /// <summary>
-    /// Gets or sets the associated restaurant identifier.
+    /// Gets or sets the associated tenant identifier.
     /// </summary>
-    public Guid RestaurantId { get; set; }
+    public Guid TenantId { get; set; }
 
     /// <summary>
-    /// Gets or sets the navigation property for the restaurant.
+    /// Gets or sets the navigation property for the tenant.
     /// </summary>
-    public Restaurant Restaurant { get; set; } = null!;
+    public Tenant Tenant { get; set; } = null!;
 
     /// <summary>
     /// Gets or sets the customer's first name.

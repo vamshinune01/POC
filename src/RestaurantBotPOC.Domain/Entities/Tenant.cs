@@ -3,32 +3,37 @@ using RestaurantBotPOC.Domain.Common;
 namespace RestaurantBotPOC.Domain.Entities;
 
 /// <summary>
-/// Represents a restaurant profile in the ordering system.
+/// Represents a tenant (restaurant profile) in the multi-tenant ordering system.
 /// </summary>
-public class Restaurant : AuditableEntity
+public class Tenant : AuditableEntity
 {
     /// <summary>
-    /// Gets or sets the name of the restaurant.
+    /// Gets or sets the name of the tenant.
     /// </summary>
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the description of the restaurant.
+    /// Gets or sets the unique slug of the tenant.
+    /// </summary>
+    public string Slug { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the description of the tenant.
     /// </summary>
     public string? Description { get; set; }
 
     /// <summary>
-    /// Gets or sets the main phone number of the restaurant.
+    /// Gets or sets the main phone number of the tenant.
     /// </summary>
     public string PhoneNumber { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the main email address of the restaurant.
+    /// Gets or sets the main email address of the tenant.
     /// </summary>
     public string Email { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the restaurant's website URL.
+    /// Gets or sets the tenant's website URL.
     /// </summary>
     public string? Website { get; set; }
 
@@ -43,7 +48,7 @@ public class Restaurant : AuditableEntity
     public string? AddressLine2 { get; set; }
 
     /// <summary>
-    /// Gets or sets the city where the restaurant is located.
+    /// Gets or sets the city where the tenant is located.
     /// </summary>
     public string? City { get; set; }
 
@@ -63,12 +68,12 @@ public class Restaurant : AuditableEntity
     public string? Country { get; set; }
 
     /// <summary>
-    /// Gets or sets the URL to the restaurant's logo.
+    /// Gets or sets the URL to the tenant's logo.
     /// </summary>
     public string? LogoUrl { get; set; }
 
     /// <summary>
-    /// Gets or sets the URL to the restaurant's banner image.
+    /// Gets or sets the URL to the tenant's banner image.
     /// </summary>
     public string? BannerUrl { get; set; }
 
@@ -103,32 +108,37 @@ public class Restaurant : AuditableEntity
     public string? TimeZone { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the restaurant profile is active.
+    /// Gets or sets the status of the tenant (Pending, Active, Suspended, Deactivated).
+    /// </summary>
+    public string Status { get; set; } = "Active";
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the tenant profile is active.
     /// </summary>
     public bool IsActive { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the restaurant is currently open and accepting orders.
+    /// Gets or sets a value indicating whether the tenant is currently open and accepting orders.
     /// </summary>
     public bool IsOpen { get; set; } = true;
 
     /// <summary>
-    /// Gets or sets a message shown to customers when the restaurant is closed (e.g. "Closed for maintenance").
+    /// Gets or sets a message shown to customers when the tenant is closed.
     /// </summary>
     public string? ClosedMessage { get; set; }
 
     /// <summary>
-    /// Gets or sets the collection of users belonging to this restaurant.
+    /// Gets or sets the collection of users belonging to this tenant.
     /// </summary>
     public ICollection<User> Users { get; set; } = new List<User>();
 
     /// <summary>
-    /// Gets or sets the collection of customers registered for this restaurant.
+    /// Gets or sets the collection of customers registered for this tenant.
     /// </summary>
-    public ICollection<Customer> Customers { get; set; } = new List<Customer>();
+    public ICollection<RestaurantCustomer> Customers { get; set; } = new List<RestaurantCustomer>();
 
     /// <summary>
-    /// Gets or sets the collection of orders placed at this restaurant.
+    /// Gets or sets the collection of orders placed at this tenant.
     /// </summary>
     public ICollection<Order> Orders { get; set; } = new List<Order>();
 }

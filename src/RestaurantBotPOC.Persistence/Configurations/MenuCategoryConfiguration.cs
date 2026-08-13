@@ -22,10 +22,10 @@ public class MenuCategoryConfiguration : IEntityTypeConfiguration<MenuCategory>
         builder.Property(c => c.Description)
             .HasMaxLength(500);
 
-        // Relationship to Restaurant
-        builder.HasOne(c => c.Restaurant)
+        // Relationship to Tenant
+        builder.HasOne(c => c.Tenant)
             .WithMany()
-            .HasForeignKey(c => c.RestaurantId)
+            .HasForeignKey(c => c.TenantId)
             .OnDelete(DeleteBehavior.Cascade);
 
         // Apply soft delete query filter
