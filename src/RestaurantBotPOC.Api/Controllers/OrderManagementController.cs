@@ -6,6 +6,8 @@ using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Order;
 
+using RestaurantBotPOC.Api.Filters;
+
 namespace RestaurantBotPOC.Api.Controllers;
 
 /// <summary>
@@ -13,17 +15,20 @@ namespace RestaurantBotPOC.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/orders")]
-[Authorize(Roles = "Admin,RestaurantOwner")]
+[AuthorizeTenant(Roles = "RestaurantOwner")]
 public class OrderManagementController : ControllerBase
 {
     private readonly IOrderService _orderService;
+    private readonly ICustomerIssueService _issueService;
     private readonly IValidator<UpdateOrderStatusRequest> _statusValidator;
 
     public OrderManagementController(
         IOrderService orderService,
+        ICustomerIssueService issueService,
         IValidator<UpdateOrderStatusRequest> statusValidator)
     {
         _orderService = orderService;
+        _issueService = issueService;
         _statusValidator = statusValidator;
     }
 
@@ -71,6 +76,35 @@ public class OrderManagementController : ControllerBase
         }
 
         var result = await _orderService.UpdateOrderStatusAsync(id, request.Status);
+        if (!result.Success)
+        {
+            return BadRequest(result);
+        }
+
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Retrieves all reported customer issues for the specified restaurant.
+    /// </summary>
+    [HttpGet("issues")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IReadOnlyList<CustomerIssueDto>>))]
+    public async Task<IActionResult> GetIssues([FromQuery] Guid tenantId)
+    {
+        var result = await _issueService.GetIssuesForTenantAsync(tenantId);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Marks a reported customer issue as resolved.
+    /// </summary>
+    [HttpPut("issues/{issueId:guid}/resolve")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(BaseResponse))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(BaseResponse))]
+    [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
+    public async Task<IActionResult> ResolveIssue([FromRoute] Guid issueId, [FromQuery] Guid tenantId)
+    {
+        var result = await _issueService.ResolveIssueAsync(issueId, tenantId);
         if (!result.Success)
         {
             return BadRequest(result);

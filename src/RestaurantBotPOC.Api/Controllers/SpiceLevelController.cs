@@ -5,6 +5,8 @@ using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Menu;
 
+using RestaurantBotPOC.Api.Filters;
+
 namespace RestaurantBotPOC.Api.Controllers;
 
 /// <summary>
@@ -12,7 +14,7 @@ namespace RestaurantBotPOC.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/spicelevels")]
-[Authorize(Roles = "Admin,RestaurantOwner")]
+[Authorize]
 public class SpiceLevelController : ControllerBase
 {
     private readonly ISpiceLevelService _spiceLevelService;

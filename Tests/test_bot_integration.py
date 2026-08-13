@@ -145,6 +145,10 @@ def run_tests(base_url, api_key, tenant_id, menu_item_id):
 
     # Test 9: Place order
     if customer_id:
+        # Verify customer phone via OTP
+        request(f"{base_url}/api/customer/otp/send", "POST", {"phoneNumber": unique_phone, "tenantId": tenant_id}, key=api_key)
+        request(f"{base_url}/api/customer/otp/verify", "POST", {"phoneNumber": unique_phone, "tenantId": tenant_id, "otpCode": "123456"}, key=api_key)
+
         success, code, body = request(
             f"{base_url}/api/bot/order/place", "POST",
             {

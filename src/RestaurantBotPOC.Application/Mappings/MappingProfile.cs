@@ -20,7 +20,8 @@ public class MappingProfile : Profile
         CreateMap<Role, RoleDto>();
         
         CreateMap<User, UserDto>()
-            .ForMember(dest => dest.Role, opt => opt.MapFrom(src => src.Role));
+            .ForMember(dest => dest.Role, opt => opt.MapFrom(src => new RoleDto { Name = src.GlobalRole }))
+            .ForMember(dest => dest.TenantId, opt => opt.Ignore());
 
         CreateMap<Tenant, TenantDto>().ReverseMap();
         CreateMap<Tenant, TenantResponse>();

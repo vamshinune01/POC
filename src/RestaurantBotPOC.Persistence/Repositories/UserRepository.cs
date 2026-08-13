@@ -17,14 +17,14 @@ public class UserRepository : GenericRepository<User>, IUserRepository
     public async Task<User?> GetByEmailWithRoleAsync(string email)
     {
         return await DbSet
-            .Include(u => u.Role)
+            .Include(u => u.TenantMemberships)
             .FirstOrDefaultAsync(u => u.Email.ToLower() == email.ToLower());
     }
 
     public async Task<User?> GetByUsernameWithRoleAsync(string username)
     {
         return await DbSet
-            .Include(u => u.Role)
+            .Include(u => u.TenantMemberships)
             .FirstOrDefaultAsync(u => u.Username.ToLower() == username.ToLower());
     }
 

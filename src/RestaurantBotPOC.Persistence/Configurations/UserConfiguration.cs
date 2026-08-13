@@ -39,16 +39,15 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .IsUnique();
 
         // Relationship to Role
-        builder.HasOne(u => u.Role)
-            .WithMany(r => r.Users)
-            .HasForeignKey(u => u.RoleId)
-            .OnDelete(DeleteBehavior.Restrict);
+        builder.Property(u => u.GlobalRole)
+            .IsRequired()
+            .HasMaxLength(50)
+            .HasDefaultValue("None");
 
-        // Relationship to Tenant
-        builder.HasOne(u => u.Tenant)
-            .WithMany(t => t.Users)
-            .HasForeignKey(u => u.TenantId)
-            .OnDelete(DeleteBehavior.SetNull);
+        builder.HasMany(u => u.TenantMemberships)
+            .WithOne(m => m.User)
+            .HasForeignKey(m => m.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         // Apply soft delete query filter
         builder.HasQueryFilter(u => !u.IsDeleted);

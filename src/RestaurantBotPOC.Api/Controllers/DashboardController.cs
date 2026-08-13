@@ -9,6 +9,8 @@ using RestaurantBotPOC.Contracts.DTOs.Dashboard;
 using RestaurantBotPOC.Contracts.DTOs.Order;
 using RestaurantBotPOC.Domain.Interfaces;
 
+using RestaurantBotPOC.Api.Filters;
+
 namespace RestaurantBotPOC.Api.Controllers;
 
 /// <summary>
@@ -20,7 +22,7 @@ namespace RestaurantBotPOC.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/dashboard")]
-[Authorize(Roles = "Admin,RestaurantOwner")]
+[AuthorizeTenant(Roles = "RestaurantOwner")]
 [Produces("application/json")]
 public class DashboardController : ControllerBase
 {
@@ -310,8 +312,13 @@ public class DashboardController : ControllerBase
             return false;
         }
 
-        var user = await _unitOfWork.Users.GetByIdAsync(userId);
-        if (user == null || user.TenantId != tenantId)
+        var memberships = await _unitOfWork.TenantMemberships.FindAsync(m =>
+            m.UserId == userId &&
+            m.TenantId == tenantId &&
+            m.Status == "Active" &&
+            !m.IsDeleted);
+
+        if (!memberships.Any())
         {
             _logger.LogWarning(
                 "Unauthorized Dashboard Access Attempt: UserId={UserId} attempted to access TenantId={TenantId}",

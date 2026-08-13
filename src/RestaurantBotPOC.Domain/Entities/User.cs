@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using RestaurantBotPOC.Domain.Common;
 
 namespace RestaurantBotPOC.Domain.Entities;
@@ -28,22 +30,12 @@ public class User : AuditableEntity
     public string Salt { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the associated role identifier.
+    /// Gets or sets the global platform role (PlatformAdmin, PlatformSupport, None).
     /// </summary>
-    public Guid RoleId { get; set; }
+    public string GlobalRole { get; set; } = "None";
 
     /// <summary>
-    /// Gets or sets the navigation property for the role assigned to the user.
+    /// Gets or sets the collection of tenant memberships for this user.
     /// </summary>
-    public Role Role { get; set; } = null!;
-
-    /// <summary>
-    /// Gets or sets the associated tenant identifier.
-    /// </summary>
-    public Guid? TenantId { get; set; }
-
-    /// <summary>
-    /// Gets or sets the navigation property for the tenant the user belongs to.
-    /// </summary>
-    public Tenant? Tenant { get; set; }
+    public ICollection<TenantMembership> TenantMemberships { get; set; } = new List<TenantMembership>();
 }

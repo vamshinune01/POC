@@ -50,10 +50,22 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
     public async Task<(IReadOnlyList<Order> Orders, int TotalCount)> GetByRestaurantWithFilterAsync(
         Guid tenantId, OrderStatus? statusFilter, int pageNumber, int pageSize)
     {
+        var cancellationWindow = await Context.Tenants
+            .Where(t => t.Id == tenantId)
+            .Select(t => t.CancellationWindowMinutes)
+            .FirstOrDefaultAsync();
+
+        if (cancellationWindow <= 0) cancellationWindow = 2;
+
+        var gracePeriodThreshold = DateTime.UtcNow.AddMinutes(-cancellationWindow);
+
         var query = DbSet
             .Include(o => o.RestaurantCustomer)
             .Include(o => o.OrderItems)
-            .Where(o => o.TenantId == tenantId && !o.IsDeleted);
+            .Where(o => o.TenantId == tenantId && !o.IsDeleted)
+            .Where(o => !(o.OrderStatus == OrderStatus.New && 
+                          o.PickupTime == null && 
+                          o.CreatedDate > gracePeriodThreshold));
 
         if (statusFilter.HasValue)
         {
@@ -74,11 +86,23 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
     public async Task<IReadOnlyList<Order>> GetSalesReportAsync(
         Guid tenantId, DateTime fromDate, DateTime toDate)
     {
+        var cancellationWindow = await Context.Tenants
+            .Where(t => t.Id == tenantId)
+            .Select(t => t.CancellationWindowMinutes)
+            .FirstOrDefaultAsync();
+
+        if (cancellationWindow <= 0) cancellationWindow = 2;
+
+        var gracePeriodThreshold = DateTime.UtcNow.AddMinutes(-cancellationWindow);
+
         return await DbSet
             .Where(o => o.TenantId == tenantId
                      && !o.IsDeleted
                      && o.CreatedDate >= fromDate
                      && o.CreatedDate < toDate)
+            .Where(o => !(o.OrderStatus == OrderStatus.New && 
+                          o.PickupTime == null && 
+                          o.CreatedDate > gracePeriodThreshold))
             .OrderBy(o => o.CreatedDate)
             .ToListAsync();
     }

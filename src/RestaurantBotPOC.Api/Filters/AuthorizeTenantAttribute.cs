@@ -1,0 +1,161 @@
+using System;
+using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using RestaurantBotPOC.Domain.Interfaces;
+using RestaurantBotPOC.Persistence.Context;
+
+namespace RestaurantBotPOC.Api.Filters;
+
+/// <summary>
+/// Enforces multi-tenant authorization boundaries by validating the user's tenant memberships and contextual roles.
+/// </summary>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+public class AuthorizeTenantAttribute : Attribute, IAsyncActionFilter
+{
+    /// <summary>
+    /// Gets or sets the comma-separated list of allowed merchant roles (e.g., RestaurantOwner, Manager, Staff).
+    /// </summary>
+    public string Roles { get; set; } = string.Empty;
+
+    public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+    {
+        var httpContext = context.HttpContext;
+        var user = httpContext.User;
+
+        // 1. Authenticated check
+        if (user == null || user.Identity == null || !user.Identity.IsAuthenticated)
+        {
+            context.Result = new UnauthorizedObjectResult(new { success = false, message = "Authentication is required." });
+            return;
+        }
+
+        // 2. Global PlatformAdmin/Admin bypass
+        if (user.IsInRole("Admin") || user.IsInRole("PlatformAdmin"))
+        {
+            await next();
+            return;
+        }
+
+        // 3. Resolve TenantId from context, route, or action arguments
+        Guid? tenantId = null;
+
+        var tenantContext = httpContext.RequestServices.GetRequiredService<ITenantContext>();
+        if (tenantContext.TenantId.HasValue)
+        {
+            tenantId = tenantContext.TenantId;
+        }
+
+        if (!tenantId.HasValue)
+        {
+            if (context.RouteData.Values.TryGetValue("tenantId", out var routeVal) && 
+                Guid.TryParse(routeVal?.ToString(), out var parsedRouteId))
+            {
+                tenantId = parsedRouteId;
+            }
+            else if (context.RouteData.Values.TryGetValue("id", out var idVal) && 
+                     Guid.TryParse(idVal?.ToString(), out var id))
+            {
+                var controller = context.RouteData.Values["controller"]?.ToString();
+                if (controller == "Tenant")
+                {
+                    tenantId = id;
+                }
+                else if (controller == "OrderManagement" || controller == "Order")
+                {
+                    var dbContext = httpContext.RequestServices.GetRequiredService<RestaurantBotPOCDbContext>();
+                    var order = await dbContext.Orders
+                        .IgnoreQueryFilters()
+                        .FirstOrDefaultAsync(o => o.Id == id && !o.IsDeleted);
+                    if (order != null)
+                    {
+                        tenantId = order.TenantId;
+                    }
+                }
+            }
+            else if (context.RouteData.Values.TryGetValue("issueId", out var issueIdVal) && 
+                     Guid.TryParse(issueIdVal?.ToString(), out var issueId))
+            {
+                var dbContext = httpContext.RequestServices.GetRequiredService<RestaurantBotPOCDbContext>();
+                var issue = await dbContext.CustomerIssues
+                    .IgnoreQueryFilters()
+                    .FirstOrDefaultAsync(i => i.Id == issueId && !i.IsDeleted);
+                if (issue != null)
+                {
+                    tenantId = issue.TenantId;
+                }
+            }
+        }
+
+        if (!tenantId.HasValue)
+        {
+            foreach (var arg in context.ActionArguments.Values)
+            {
+                if (arg == null) continue;
+                var tenantIdProp = arg.GetType().GetProperty("TenantId");
+                if (tenantIdProp != null)
+                {
+                    var val = tenantIdProp.GetValue(arg);
+                    if (val is Guid g)
+                    {
+                        tenantId = g;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (!tenantId.HasValue)
+        {
+            context.Result = new BadRequestObjectResult(new { success = false, message = "Tenant context is missing or invalid." });
+            return;
+        }
+
+        // 4. Validate user is assigned to this tenant via claims
+        var tenantClaims = user.FindAll("tenant_id").Select(c => c.Value).ToList();
+        if (!tenantClaims.Contains(tenantId.Value.ToString()))
+        {
+            context.Result = new ObjectResult(new { success = false, message = "Access denied. You do not belong to this restaurant location." }) { StatusCode = 403 };
+            return;
+        }
+
+        // 5. Validate dynamic membership status and roles inside the database
+        var unitOfWork = httpContext.RequestServices.GetRequiredService<IUnitOfWork>();
+        var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!Guid.TryParse(userIdClaim, out var userId))
+        {
+            context.Result = new UnauthorizedObjectResult(new { success = false, message = "Invalid user credentials." });
+            return;
+        }
+
+        var memberships = await unitOfWork.TenantMemberships.FindAsync(m => 
+            m.UserId == userId && 
+            m.TenantId == tenantId.Value && 
+            m.Status == "Active" && 
+            !m.IsDeleted);
+
+        var membership = memberships.FirstOrDefault();
+        if (membership == null)
+        {
+            context.Result = new ObjectResult(new { success = false, message = "Access denied. Active membership not found for this restaurant." }) { StatusCode = 403 };
+            return;
+        }
+
+        // 6. Check context role match if roles specified
+        if (!string.IsNullOrWhiteSpace(Roles))
+        {
+            var allowedRoles = Roles.Split(',').Select(r => r.Trim());
+            if (!allowedRoles.Contains(membership.Role, StringComparer.OrdinalIgnoreCase))
+            {
+                context.Result = new ObjectResult(new { success = false, message = $"Access denied. Context role '{membership.Role}' does not satisfy permissions." }) { StatusCode = 403 };
+                return;
+            }
+        }
+
+        await next();
+    }
+}

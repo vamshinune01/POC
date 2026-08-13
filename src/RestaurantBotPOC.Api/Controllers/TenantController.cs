@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using RestaurantBotPOC.Api.Filters;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Tenant;
@@ -61,6 +62,7 @@ public class TenantController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status403Forbidden, Type = typeof(BaseResponse))]
+    [AuthorizeTenant(Roles = "RestaurantOwner")]
     public async Task<IActionResult> GetById(Guid id)
     {
         var response = await _tenantService.GetByIdAsync(id);
@@ -80,6 +82,7 @@ public class TenantController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status403Forbidden, Type = typeof(BaseResponse))]
+    [AuthorizeTenant(Roles = "RestaurantOwner")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateTenantRequest request)
     {
         if (id != request.Id)
@@ -111,6 +114,7 @@ public class TenantController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status403Forbidden, Type = typeof(BaseResponse))]
+    [AuthorizeTenant(Roles = "RestaurantOwner")]
     public async Task<IActionResult> Delete(Guid id)
     {
         var response = await _tenantService.DeleteAsync(id);

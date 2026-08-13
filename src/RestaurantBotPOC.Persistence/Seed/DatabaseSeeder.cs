@@ -107,7 +107,7 @@ public static class DatabaseSeeder
                     Email = "admin@tenantbot.com",
                     PasswordHash = adminPasswordHash,
                     Salt = adminSalt,
-                    RoleId = adminRoleId,
+                    GlobalRole = "PlatformAdmin",
                     CreatedDate = DateTime.UtcNow,
                     CreatedBy = "System Seeder"
                 };
@@ -121,24 +121,55 @@ public static class DatabaseSeeder
                     Email = "owner@tenantbot.com",
                     PasswordHash = ownerPasswordHash,
                     Salt = ownerSalt,
-                    RoleId = ownerRoleId,
-                    TenantId = demoRestaurantId, // Associated to Seeded Tenant
+                    GlobalRole = "None",
                     CreatedDate = DateTime.UtcNow,
                     CreatedBy = "System Seeder"
                 };
 
                 await context.Users.AddRangeAsync(adminUser, ownerUser);
                 await context.SaveChangesAsync();
+
+                var ownerMembership = new TenantMembership
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = ownerUser.Id,
+                    TenantId = demoRestaurantId,
+                    Role = "RestaurantOwner",
+                    Status = "Active",
+                    CreatedAt = DateTime.UtcNow,
+                    JoinedAt = DateTime.UtcNow,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedBy = "System Seeder"
+                };
+                await context.TenantMemberships.AddAsync(ownerMembership);
+                await context.SaveChangesAsync();
             }
             else
             {
                 // Self-healing: link existing Owner to the Seeded Tenant if not already linked
-                var owner = await context.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.RoleId == ownerRoleId);
-                if (owner != null && owner.TenantId == null)
+                var owner = await context.Users.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.Email == "owner@tenantbot.com");
+                if (owner != null)
                 {
-                    logger.LogInformation("Self-healing: Linking existing owner user to the seeded restaurant...");
-                    owner.TenantId = demoRestaurantId;
-                    await context.SaveChangesAsync();
+                    var hasMembership = await context.TenantMemberships.IgnoreQueryFilters()
+                        .AnyAsync(m => m.UserId == owner.Id && m.TenantId == demoRestaurantId);
+                    if (!hasMembership)
+                    {
+                        logger.LogInformation("Self-healing: Linking existing owner user to the seeded restaurant via membership...");
+                        var membership = new TenantMembership
+                        {
+                            Id = Guid.NewGuid(),
+                            UserId = owner.Id,
+                            TenantId = demoRestaurantId,
+                            Role = "RestaurantOwner",
+                            Status = "Active",
+                            CreatedAt = DateTime.UtcNow,
+                            JoinedAt = DateTime.UtcNow,
+                            CreatedDate = DateTime.UtcNow,
+                            CreatedBy = "System Seeder"
+                        };
+                        await context.TenantMemberships.AddAsync(membership);
+                        await context.SaveChangesAsync();
+                    }
                 }
             }
 

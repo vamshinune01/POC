@@ -18,6 +18,11 @@ public interface IUnitOfWork : IDisposable
     IGenericRepository<Role> Roles { get; }
 
     /// <summary>
+    /// Gets the repository instance for TenantMemberships.
+    /// </summary>
+    IGenericRepository<TenantMembership> TenantMemberships { get; }
+
+    /// <summary>
     /// Gets the repository instance for Tenants (merged Tenants).
     /// </summary>
     ITenantRepository Tenants { get; }
@@ -81,6 +86,16 @@ public interface IUnitOfWork : IDisposable
     /// Gets the repository instance for TenantPhoneMappings.
     /// </summary>
     IGenericRepository<TenantPhoneMapping> TenantPhoneMappings { get; }
+
+    /// <summary>
+    /// Gets the repository instance for CustomerOtps.
+    /// </summary>
+    IGenericRepository<CustomerOtp> CustomerOtps { get; }
+
+    /// <summary>
+    /// Gets the repository instance for CustomerIssues.
+    /// </summary>
+    IGenericRepository<CustomerIssue> CustomerIssues { get; }
 
     /// <summary>
     /// Commits all changes made in this unit of work to the database.

@@ -61,6 +61,10 @@ public class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.Property(t => t.BusinessHoursJson)
             .HasMaxLength(2000);
 
+        builder.Property(t => t.CancellationWindowMinutes)
+            .IsRequired()
+            .HasDefaultValue(2);
+
         builder.Property(t => t.TaxPercentage)
             .HasColumnType("decimal(18,2)");
 
@@ -88,10 +92,10 @@ public class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.HasIndex(t => t.Slug).IsUnique();
 
         // One-to-many relationship with Users
-        builder.HasMany(t => t.Users)
-            .WithOne(u => u.Tenant)
-            .HasForeignKey(u => u.TenantId)
-            .OnDelete(DeleteBehavior.SetNull);
+        builder.HasMany(t => t.TenantMemberships)
+            .WithOne(m => m.Tenant)
+            .HasForeignKey(m => m.TenantId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         // Apply soft delete query filter
         builder.HasQueryFilter(t => !t.IsDeleted);

@@ -12,8 +12,5 @@ public class Role : AuditableEntity
     /// </summary>
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets the collection of users assigned to this role.
-    /// </summary>
-    public ICollection<User> Users { get; set; } = new List<User>();
+
 }

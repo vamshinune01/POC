@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using RestaurantBotPOC.Application.Interfaces;
+using RestaurantBotPOC.Domain.Interfaces;
 using RestaurantBotPOC.Infrastructure.Security;
+using RestaurantBotPOC.Infrastructure.Services;
 
 namespace RestaurantBotPOC.Infrastructure.Extensions;
 
@@ -16,6 +18,8 @@ public static class ServiceCollectionExtensions
     {
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+        services.AddScoped<ITenantContext, TenantContext>();
+        services.AddScoped<ITenantBoundary, TenantBoundary>();
 
         return services;
     }

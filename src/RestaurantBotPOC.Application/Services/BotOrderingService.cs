@@ -23,6 +23,7 @@ public class BotOrderingService : IBotOrderingService
     private readonly ICartService _cartService;
     private readonly IOrderService _orderService;
     private readonly IMapper _mapper;
+    private readonly ITenantContext _tenantContext;
     private readonly ILogger<BotOrderingService> _logger;
 
     public BotOrderingService(
@@ -31,6 +32,7 @@ public class BotOrderingService : IBotOrderingService
         ICartService cartService,
         IOrderService orderService,
         IMapper mapper,
+        ITenantContext tenantContext,
         ILogger<BotOrderingService> logger)
     {
         _unitOfWork = unitOfWork;
@@ -38,6 +40,7 @@ public class BotOrderingService : IBotOrderingService
         _cartService = cartService;
         _orderService = orderService;
         _mapper = mapper;
+        _tenantContext = tenantContext;
         _logger = logger;
     }
 
@@ -357,10 +360,40 @@ public class BotOrderingService : IBotOrderingService
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<BotOrderResponse>> GetOrderStatusAsync(string orderNumber)
+    public async Task<ApiResponse<BotOrderResponse>> GetOrderStatusAsync(string orderNumber, string? phoneNumber = null)
     {
-        var orders = await _unitOfWork.Orders.FindAsync(o => o.OrderNumber == orderNumber && !o.IsDeleted);
-        var order = orders.FirstOrDefault();
+        System.Linq.Expressions.Expression<System.Func<RestaurantBotPOC.Domain.Entities.Order, bool>> predicate = o => 
+            o.OrderNumber == orderNumber && 
+            !o.IsDeleted;
+
+        var tenantId = _tenantContext.TenantId;
+        if (tenantId.HasValue)
+        {
+            predicate = o => 
+                o.OrderNumber == orderNumber && 
+                !o.IsDeleted && 
+                o.TenantId == tenantId.Value;
+        }
+
+        if (!string.IsNullOrWhiteSpace(phoneNumber))
+        {
+            var targetTenant = tenantId;
+            predicate = o => 
+                o.OrderNumber == orderNumber && 
+                !o.IsDeleted && 
+                (!targetTenant.HasValue || o.TenantId == targetTenant.Value) &&
+                o.RestaurantCustomer != null && 
+                o.RestaurantCustomer.PhoneNumber == phoneNumber;
+        }
+
+        var (items, _) = await _unitOfWork.Orders.GetPagedAsync(
+            pageNumber: 1,
+            pageSize: 1,
+            predicate: predicate,
+            orderBy: null,
+            includeProperties: "RestaurantCustomer");
+
+        var order = items.FirstOrDefault();
 
         if (order == null)
         {

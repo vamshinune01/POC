@@ -6,6 +6,8 @@ using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Menu;
 
+using RestaurantBotPOC.Api.Filters;
+
 namespace RestaurantBotPOC.Api.Controllers;
 
 /// <summary>
@@ -13,7 +15,7 @@ namespace RestaurantBotPOC.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/menuitems")]
-[Authorize(Roles = "Admin,RestaurantOwner")]
+[AuthorizeTenant(Roles = "RestaurantOwner")]
 public class MenuItemController : ControllerBase
 {
     private readonly IMenuItemService _menuItemService;

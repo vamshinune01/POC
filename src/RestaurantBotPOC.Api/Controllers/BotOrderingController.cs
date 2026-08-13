@@ -180,7 +180,7 @@ public class BotOrderingController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<BotOrderResponse>))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
-    public async Task<IActionResult> GetOrderStatus([FromRoute] string orderNumber)
+    public async Task<IActionResult> GetOrderStatus([FromRoute] string orderNumber, [FromQuery] string? phoneNumber = null)
     {
         if (string.IsNullOrWhiteSpace(orderNumber))
         {
@@ -188,7 +188,7 @@ public class BotOrderingController : ControllerBase
                 new List<string> { "Order number is required." }));
         }
 
-        var result = await _botService.GetOrderStatusAsync(orderNumber);
+        var result = await _botService.GetOrderStatusAsync(orderNumber, phoneNumber);
         if (!result.Success)
         {
             return NotFound(result);

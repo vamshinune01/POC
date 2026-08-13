@@ -1,3 +1,4 @@
+using System.Linq;
 using AutoMapper;
 using Microsoft.Extensions.Logging;
 using RestaurantBotPOC.Application.Interfaces;
@@ -17,17 +18,20 @@ public class OrderService : IOrderService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPaymentService _paymentService;
     private readonly IMapper _mapper;
+    private readonly INotificationService _notificationService;
     private readonly ILogger<OrderService> _logger;
 
     public OrderService(
         IUnitOfWork unitOfWork,
         IPaymentService paymentService,
         IMapper mapper,
+        INotificationService notificationService,
         ILogger<OrderService> logger)
     {
         _unitOfWork = unitOfWork;
         _paymentService = paymentService;
         _mapper = mapper;
+        _notificationService = notificationService;
         _logger = logger;
     }
 
@@ -57,6 +61,22 @@ public class OrderService : IOrderService
         {
             return ApiResponse<OrderResponse>.FailureResponse(
                 new List<string> { "Associated restaurant is missing or inactive." });
+        }
+
+        // OTP Gate verification check
+        var verifiedOtps = await _unitOfWork.CustomerOtps.FindAsync(o => 
+            o.PhoneNumber == customer.PhoneNumber && 
+            o.TenantId == cart.TenantId && 
+            o.IsVerified && 
+            o.ExpiresAt >= System.DateTime.UtcNow && 
+            !o.IsDeleted);
+
+        if (!verifiedOtps.Any())
+        {
+            _logger.LogWarning("Checkout blocked — Phone number {Phone} is not verified via OTP for Tenant {TenantId}.", 
+                customer.PhoneNumber, cart.TenantId);
+            return ApiResponse<OrderResponse>.FailureResponse(
+                new List<string> { "Mobile number must be verified via OTP before checking out." });
         }
 
         // 3. Guard: Tenant must be open to accept new orders
@@ -188,33 +208,48 @@ public class OrderService : IOrderService
             OrderItems = orderItems
         };
 
-        await _unitOfWork.Orders.AddAsync(order);
-
-        // 6. Process Mock Payment
-        var payment = await _paymentService.ProcessMockPaymentAsync(order.Id, paymentMethodEnum, totalAmount);
-        order.Payment = payment;
-        order.PaymentStatus = PaymentStatus.Completed;
-
-        // 7. Clear Shopping Cart (Soft delete)
-        foreach (var item in cart.CartItems)
+        // 8. Persist all changes atomically inside a transaction
+        await _unitOfWork.BeginTransactionAsync();
+        Payment payment;
+        try
         {
-            item.IsDeleted = true;
-            item.ModifiedDate = DateTime.UtcNow;
-            item.ModifiedBy = "CustomerSystem";
-            _unitOfWork.CartItems.Update(item);
-        }
-        cart.IsDeleted = true;
-        cart.ModifiedDate = DateTime.UtcNow;
-        cart.ModifiedBy = "CustomerSystem";
-        _unitOfWork.Carts.Update(cart);
+            await _unitOfWork.Orders.AddAsync(order);
 
-        // 8. Persist all changes atomically
-        await _unitOfWork.SaveChangesAsync();
+            // 6. Process Mock Payment
+            payment = await _paymentService.ProcessMockPaymentAsync(order.Id, paymentMethodEnum, totalAmount);
+            order.Payment = payment;
+            order.PaymentStatus = PaymentStatus.Completed;
+
+            // 7. Clear Shopping Cart (Soft delete)
+            foreach (var item in cart.CartItems)
+            {
+                item.IsDeleted = true;
+                item.ModifiedDate = DateTime.UtcNow;
+                item.ModifiedBy = "CustomerSystem";
+                _unitOfWork.CartItems.Update(item);
+            }
+            cart.IsDeleted = true;
+            cart.ModifiedDate = DateTime.UtcNow;
+            cart.ModifiedBy = "CustomerSystem";
+            _unitOfWork.Carts.Update(cart);
+
+            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.CommitTransactionAsync();
+        }
+        catch (System.Exception ex)
+        {
+            _logger.LogError(ex, "Checkout transaction failed. Rolling back changes.");
+            await _unitOfWork.RollbackTransactionAsync();
+            throw;
+        }
 
         _logger.LogInformation("Order Created: OrderId={OrderId}, OrderNumber={OrderNumber}, TotalAmount={TotalAmount}", 
             order.Id, order.OrderNumber, order.TotalAmount);
         _logger.LogInformation("Payment Created: TransactionId={TransactionId} for Order {OrderNumber}", 
             payment.TransactionId, order.OrderNumber);
+
+        // Dispatch order notification (non-blocking)
+        _ = _notificationService.NotifyOrderCreatedAsync(order.Id, order.OrderNumber, order.TotalAmount);
 
         var response = new OrderResponse
         {

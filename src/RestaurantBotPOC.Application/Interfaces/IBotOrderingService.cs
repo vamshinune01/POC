@@ -46,7 +46,7 @@ public interface IBotOrderingService
     /// <summary>
     /// Retrieves current progress status for an order by its reference number.
     /// </summary>
-    Task<ApiResponse<BotOrderResponse>> GetOrderStatusAsync(string orderNumber);
+    Task<ApiResponse<BotOrderResponse>> GetOrderStatusAsync(string orderNumber, string? phoneNumber = null);
 
     /// <summary>
     /// Retrieves full detailed info about a restaurant for bot consumption (Dialogue 9 FAQ).

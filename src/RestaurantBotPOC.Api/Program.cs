@@ -124,6 +124,9 @@ try
     app.UseMiddleware<ExceptionMiddleware>();
     app.UseMiddleware<BotApiKeyMiddleware>();
 
+    app.UseRouting();
+    app.UseMiddleware<TenantResolutionMiddleware>();
+
     // Enable Swagger in all environments for POC discovery
     app.UseSwagger();
     app.UseSwaggerUI(c =>

@@ -25,6 +25,21 @@ public class CheckoutRequestValidator : AbstractValidator<CheckoutRequest>
 
         RuleFor(x => x.CustomerNotes)
             .MaximumLength(1000).WithMessage("CustomerNotes cannot exceed 1000 characters.");
+
+        RuleFor(x => x.CardNumber)
+            .NotEmpty().WithMessage("CardNumber is required for Card payments.")
+            .Matches(@"^\d{13,19}$").WithMessage("CardNumber must be 13 to 19 digits.")
+            .When(x => x.PaymentMethod.Equals("Card", StringComparison.OrdinalIgnoreCase));
+
+        RuleFor(x => x.ExpiryDate)
+            .NotEmpty().WithMessage("ExpiryDate is required for Card payments.")
+            .Matches(@"^(0[1-9]|1[0-2])\/?([0-9]{2})$").WithMessage("ExpiryDate must be in MM/YY format.")
+            .When(x => x.PaymentMethod.Equals("Card", StringComparison.OrdinalIgnoreCase));
+
+        RuleFor(x => x.Cvv)
+            .NotEmpty().WithMessage("Cvv is required for Card payments.")
+            .Matches(@"^\d{3,4}$").WithMessage("Cvv must be 3 or 4 digits.")
+            .When(x => x.PaymentMethod.Equals("Card", StringComparison.OrdinalIgnoreCase));
     }
 
     private bool IsValidPaymentMethod(string method)

@@ -12,6 +12,9 @@ import test_orders
 import test_dashboard
 import test_bot_integration
 import test_bot_multitenancy
+import test_otp_flow
+import test_tenant_isolation
+import test_customer_issues
 
 base_url = "http://localhost:5041"
 bot_api_key = "restaurantbot-demo-key"
@@ -50,6 +53,19 @@ def get_owner_token():
         print(f"Failed to authenticate owner: {e}")
         sys.exit(1)
 
+def get_admin_token():
+    url = f"{base_url}/api/auth/login"
+    payload = {"email": "admin@tenantbot.com", "password": "AdminP@ss123"}
+    req_data = json.dumps(payload).encode('utf-8')
+    req = urllib.request.Request(url, data=req_data, headers={'Content-Type': 'application/json'}, method='POST')
+    try:
+        with urllib.request.urlopen(req) as r:
+            body = json.loads(r.read().decode('utf-8'))
+            return body["data"]["token"]
+    except Exception as e:
+        print(f"Failed to authenticate admin: {e}")
+        sys.exit(1)
+
 def main():
     print("Initializing RestaurantBotPOC API Test Suite...")
     
@@ -58,6 +74,7 @@ def main():
     
     # Authenticate to get token for restricted endpoints
     token = get_owner_token()
+    admin_token = get_admin_token()
     
     total_passed = 0
     total_failed = 0
@@ -68,7 +85,7 @@ def main():
     total_failed += auth_f
     
     # 2. Tenant Tests
-    rest_p, rest_f, rest_res = test_tenant.run_tests(base_url, token)
+    rest_p, rest_f, rest_res = test_tenant.run_tests(base_url, admin_token)
     total_passed += rest_p
     total_failed += rest_f
     
@@ -101,6 +118,21 @@ def main():
     multi_p, multi_f, multi_res = test_bot_multitenancy.run_tests(base_url, bot_api_key, tenant_id, menu_item_id)
     total_passed += multi_p
     total_failed += multi_f
+
+    # 9. OTP Flow Tests
+    otp_p, otp_f, otp_res = test_otp_flow.run_tests(base_url, tenant_id, menu_item_id, spice_level_id, addon_id)
+    total_passed += otp_p
+    total_failed += otp_f
+
+    # 10. Tenant Isolation Tests
+    iso_p, iso_f, iso_res = test_tenant_isolation.run_tests(base_url, token, admin_token, tenant_id)
+    total_passed += iso_p
+    total_failed += iso_f
+
+    # 11. Customer Issues Tests
+    issue_p, issue_f, issue_res = test_customer_issues.run_tests(base_url, token, admin_token, tenant_id, menu_item_id, spice_level_id, addon_id)
+    total_passed += issue_p
+    total_failed += issue_f
     
     print("\n=================================")
     print("RestaurantBotPOC API Test Suite")
@@ -115,6 +147,9 @@ def main():
     print(f"Dashboard               {'PASS' if dash_f == 0 else 'FAIL'} {dash_p}/{dash_p + dash_f}")
     print(f"Bot Integration         {'PASS' if bot_f == 0 else 'FAIL'} {bot_p}/{bot_p + bot_f}")
     print(f"Bot Multitenancy        {'PASS' if multi_f == 0 else 'FAIL'} {multi_p}/{multi_p + multi_f}")
+    print(f"OTP Flow                {'PASS' if otp_f == 0 else 'FAIL'} {otp_p}/{otp_p + otp_f}")
+    print(f"Tenant Isolation        {'PASS' if iso_f == 0 else 'FAIL'} {iso_p}/{iso_p + iso_f}")
+    print(f"Customer Issues         {'PASS' if issue_f == 0 else 'FAIL'} {issue_p}/{issue_p + issue_f}")
     
     print("\n---------------------------------")
     print(f"TOTAL: {total_passed} TESTS PASSED")
@@ -124,7 +159,7 @@ def main():
     # Print details of any failures
     if total_failed > 0:
         print("\n!!! FAILURE DETAILS !!!")
-        for suite, res in [("Auth", auth_res), ("Tenant", rest_res), ("Menu", menu_res), ("Cart", cart_res), ("Orders", order_res), ("Dashboard", dash_res), ("Bot", bot_res), ("Multitenancy", multi_res)]:
+        for suite, res in [("Auth", auth_res), ("Tenant", rest_res), ("Menu", menu_res), ("Cart", cart_res), ("Orders", order_res), ("Dashboard", dash_res), ("Bot", bot_res), ("Multitenancy", multi_res), ("OTP Flow", otp_res), ("Isolation", iso_res), ("Issues", issue_res)]:
             for name, success, err in res:
                 if not success:
                     print(f"[{suite}] {name} failed: {err}")

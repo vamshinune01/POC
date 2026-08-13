@@ -41,9 +41,28 @@ public class JwtTokenGenerator : IJwtTokenGenerator
             new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new Claim(JwtRegisteredClaimNames.UniqueName, user.Username),
             new Claim(JwtRegisteredClaimNames.Email, user.Email),
-            new Claim(ClaimTypes.Role, user.Role.Name),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
+
+        if (!string.IsNullOrEmpty(user.GlobalRole) && user.GlobalRole != "None")
+        {
+            if (user.GlobalRole == "PlatformAdmin")
+            {
+                claims.Add(new Claim(ClaimTypes.Role, "Admin"));
+            }
+            else
+            {
+                claims.Add(new Claim(ClaimTypes.Role, user.GlobalRole));
+            }
+        }
+
+        if (user.TenantMemberships != null)
+        {
+            foreach (var membership in user.TenantMemberships.Where(m => m.Status == "Active" && !m.IsDeleted))
+            {
+                claims.Add(new Claim("tenant_id", membership.TenantId.ToString()));
+            }
+        }
 
         var token = new JwtSecurityToken(
             issuer: issuer,

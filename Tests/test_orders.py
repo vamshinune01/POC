@@ -42,12 +42,19 @@ def run_tests(base_url, tenant_id, menu_item_id, spice_level_id, addon_id):
 
     # 1. Checkout (POST)
     if customer_id:
+        # Verify customer phone via OTP
+        request(f"{base_url}/api/customer/otp/send", "POST", {"phoneNumber": "5551112222", "tenantId": tenant_id})
+        request(f"{base_url}/api/customer/otp/verify", "POST", {"phoneNumber": "5551112222", "tenantId": tenant_id, "otpCode": "123456"})
+
         success, code, body = request(
             f"{base_url}/api/orders/checkout", "POST",
             {
                 "restaurantCustomerId": customer_id,
                 "paymentMethod": "Card",
-                "customerNotes": "No onions"
+                "customerNotes": "No onions",
+                "cardNumber": "1234567812345678",
+                "expiryDate": "12/28",
+                "cvv": "123"
             }
         )
         if success and code == 201:

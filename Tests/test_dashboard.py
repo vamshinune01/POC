@@ -39,8 +39,22 @@ def run_tests(base_url, token, tenant_id, menu_item_id):
             req_cart = urllib.request.Request(f"{base_url}/api/cart/items", data=json.dumps(cart_data).encode('utf-8'), method="POST", headers={'Content-Type': 'application/json'})
             with urllib.request.urlopen(req_cart):
                 pass
+            # Verify customer phone via OTP
+            req_otp_send = urllib.request.Request(f"{base_url}/api/customer/otp/send", data=json.dumps({"phoneNumber": "5551234567", "tenantId": tenant_id}).encode('utf-8'), method="POST", headers={'Content-Type': 'application/json'})
+            with urllib.request.urlopen(req_otp_send):
+                pass
+            req_otp_verify = urllib.request.Request(f"{base_url}/api/customer/otp/verify", data=json.dumps({"phoneNumber": "5551234567", "tenantId": tenant_id, "otpCode": "123456"}).encode('utf-8'), method="POST", headers={'Content-Type': 'application/json'})
+            with urllib.request.urlopen(req_otp_verify):
+                pass
+
             # Checkout
-            checkout_data = {"restaurantCustomerId": cust_id, "paymentMethod": "Card"}
+            checkout_data = {
+                "restaurantCustomerId": cust_id,
+                "paymentMethod": "Card",
+                "cardNumber": "1234567812345678",
+                "expiryDate": "12/28",
+                "cvv": "123"
+            }
             req_check = urllib.request.Request(f"{base_url}/api/orders/checkout", data=json.dumps(checkout_data).encode('utf-8'), method="POST", headers={'Content-Type': 'application/json'})
             with urllib.request.urlopen(req_check) as check_r:
                 check_res = json.loads(check_r.read().decode('utf-8'))

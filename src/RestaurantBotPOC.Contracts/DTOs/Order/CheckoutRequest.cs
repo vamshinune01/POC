@@ -24,4 +24,19 @@ public class CheckoutRequest
     /// Gets or sets custom notes for the kitchen. Optional.
     /// </summary>
     public string? CustomerNotes { get; set; }
+
+    /// <summary>
+    /// Gets or sets the card number for Card payment method. Optional.
+    /// </summary>
+    public string? CardNumber { get; set; }
+
+    /// <summary>
+    /// Gets or sets the card expiration date (MM/YY format). Optional.
+    /// </summary>
+    public string? ExpiryDate { get; set; }
+
+    /// <summary>
+    /// Gets or sets the card security code (CVV). Optional.
+    /// </summary>
+    public string? Cvv { get; set; }
 }

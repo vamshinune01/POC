@@ -93,6 +93,11 @@ public class Tenant : AuditableEntity
     public string? BusinessHoursJson { get; set; }
 
     /// <summary>
+    /// Gets or sets the cancellation grace period window in minutes.
+    /// </summary>
+    public int CancellationWindowMinutes { get; set; } = 2;
+
+    /// <summary>
     /// Gets or sets the sales tax percentage.
     /// </summary>
     public decimal TaxPercentage { get; set; }
@@ -130,7 +135,7 @@ public class Tenant : AuditableEntity
     /// <summary>
     /// Gets or sets the collection of users belonging to this tenant.
     /// </summary>
-    public ICollection<User> Users { get; set; } = new List<User>();
+    public ICollection<TenantMembership> TenantMemberships { get; set; } = new List<TenantMembership>();
 
     /// <summary>
     /// Gets or sets the collection of customers registered for this tenant.
