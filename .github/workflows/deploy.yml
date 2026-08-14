@@ -58,4 +58,4 @@ jobs:
             --platform managed \
             --allow-unauthenticated \
             --port 8080 \
-            --set-env-vars "ConnectionStrings__DefaultConnection=${{ secrets.DB_CONNECTION_STRING }}"
+            --set-secrets "ConnectionStrings__DefaultConnection=db-connection-string:latest,JwtSettings__Secret=jwt-signing-secret:latest,BotIntegration__ApiKey=bot-api-key:latest"
