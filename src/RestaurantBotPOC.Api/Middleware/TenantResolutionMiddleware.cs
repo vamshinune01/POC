@@ -45,7 +45,7 @@ public class TenantResolutionMiddleware
             tenantId = parsedQueryId;
         }
 
-        // 3. Resolve from route values
+        // 3. Resolve from route values (no database queries)
         if (tenantId == null)
         {
             var routeData = context.GetRouteData();
@@ -57,86 +57,26 @@ public class TenantResolutionMiddleware
                 {
                     tenantId = parsedRouteId;
                 }
-                // B. Indirect route parameter: {restaurantCustomerId}
-                else if (routeData.Values.TryGetValue("restaurantCustomerId", out var customerIdVal) && 
-                         Guid.TryParse(customerIdVal?.ToString(), out var customerId))
-                {
-                    var dbContext = context.RequestServices.GetRequiredService<RestaurantBotPOCDbContext>();
-                    var customer = await dbContext.Customers
-                        .IgnoreQueryFilters()
-                        .FirstOrDefaultAsync(c => c.Id == customerId && !c.IsDeleted);
-                    if (customer != null)
-                    {
-                        tenantId = customer.TenantId;
-                    }
-                }
-                // C. Indirect route parameter: {cartItemId}
-                else if (routeData.Values.TryGetValue("cartItemId", out var cartItemIdVal) && 
-                         Guid.TryParse(cartItemIdVal?.ToString(), out var cartItemId))
-                {
-                    var dbContext = context.RequestServices.GetRequiredService<RestaurantBotPOCDbContext>();
-                    var cartItem = await dbContext.CartItems
-                        .IgnoreQueryFilters()
-                        .Include(ci => ci.Cart)
-                        .FirstOrDefaultAsync(ci => ci.Id == cartItemId && !ci.IsDeleted);
-                    if (cartItem?.Cart != null)
-                    {
-                        tenantId = cartItem.Cart.TenantId;
-                    }
-                }
-                // D. Indirect route parameter: {orderId}
-                else if (routeData.Values.TryGetValue("orderId", out var orderIdVal) && 
-                         Guid.TryParse(orderIdVal?.ToString(), out var orderId))
-                {
-                    var dbContext = context.RequestServices.GetRequiredService<RestaurantBotPOCDbContext>();
-                    var order = await dbContext.Orders
-                        .IgnoreQueryFilters()
-                        .FirstOrDefaultAsync(o => o.Id == orderId && !o.IsDeleted);
-                    if (order != null)
-                    {
-                        tenantId = order.TenantId;
-                    }
-                }
-                // E. Indirect route parameter: {orderNumber}
-                else if (routeData.Values.TryGetValue("orderNumber", out var orderNumberVal) && 
-                         orderNumberVal != null)
-                {
-                    var dbContext = context.RequestServices.GetRequiredService<RestaurantBotPOCDbContext>();
-                    var order = await dbContext.Orders
-                        .IgnoreQueryFilters()
-                        .FirstOrDefaultAsync(o => o.OrderNumber == orderNumberVal.ToString() && !o.IsDeleted);
-                    if (order != null)
-                    {
-                        tenantId = order.TenantId;
-                    }
-                }
-                // F. Generic ID parameter: {id} mapped dynamically by controller type
+                // B. Generic ID parameter: {id} only if route target is the Tenant controller
                 else if (routeData.Values.TryGetValue("id", out var idVal) && 
                          Guid.TryParse(idVal?.ToString(), out var id))
                 {
                     var controller = routeData.Values["controller"]?.ToString();
-                    var dbContext = context.RequestServices.GetRequiredService<RestaurantBotPOCDbContext>();
-
-                    if (controller == "MenuItem")
-                    {
-                        var item = await dbContext.MenuItems.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
-                        if (item != null) tenantId = item.TenantId;
-                    }
-                    else if (controller == "MenuCategory")
-                    {
-                        var cat = await dbContext.MenuCategories.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
-                        if (cat != null) tenantId = cat.TenantId;
-                    }
-                    else if (controller == "AddOn")
-                    {
-                        var addOn = await dbContext.AddOns.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
-                        if (addOn != null) tenantId = addOn.TenantId;
-                    }
-                    else if (controller == "Tenant")
+                    if (controller == "Tenant")
                     {
                         tenantId = id;
                     }
                 }
+            }
+        }
+
+        // 4. Resolve from JWT Claims (default if user belongs to exactly one tenant location)
+        if (tenantId == null && context.User?.Identity?.IsAuthenticated == true)
+        {
+            var tenantClaims = context.User.FindAll("tenant_id").Select(c => c.Value).Distinct().ToList();
+            if (tenantClaims.Count == 1 && Guid.TryParse(tenantClaims[0], out var userTenantId))
+            {
+                tenantId = userTenantId;
             }
         }
 

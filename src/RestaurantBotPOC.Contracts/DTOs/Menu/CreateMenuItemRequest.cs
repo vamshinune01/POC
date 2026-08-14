@@ -1,9 +1,12 @@
+using System;
+using RestaurantBotPOC.Contracts.Common;
+
 namespace RestaurantBotPOC.Contracts.DTOs.Menu;
 
 /// <summary>
 /// Payload parameters required to create a new menu item.
 /// </summary>
-public class CreateMenuItemRequest
+public class CreateMenuItemRequest : IHaveTenantId
 {
     public Guid TenantId { get; set; }
     public Guid CategoryId { get; set; }

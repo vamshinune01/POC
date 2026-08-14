@@ -1,11 +1,12 @@
 using System;
+using RestaurantBotPOC.Contracts.Common;
 
 namespace RestaurantBotPOC.Contracts.DTOs.Customer;
 
 /// <summary>
 /// Payload to verify a guest customer's OTP code.
 /// </summary>
-public class VerifyOtpRequest
+public class VerifyOtpRequest : IHaveTenantId
 {
     /// <summary>
     /// Gets or sets the target guest customer's phone number.

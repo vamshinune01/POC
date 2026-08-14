@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using RestaurantBotPOC.Domain.Interfaces;
 using RestaurantBotPOC.Persistence.Context;
@@ -67,44 +68,122 @@ public class AuthorizeTenantAttribute : Attribute, IAsyncActionFilter
                 }
                 else if (controller == "OrderManagement" || controller == "Order")
                 {
-                    var dbContext = httpContext.RequestServices.GetRequiredService<RestaurantBotPOCDbContext>();
-                    var order = await dbContext.Orders
-                        .IgnoreQueryFilters()
-                        .FirstOrDefaultAsync(o => o.Id == id && !o.IsDeleted);
-                    if (order != null)
+                    var cache = httpContext.RequestServices.GetService<IMemoryCache>();
+                    string cacheKey = $"order-tenant:{id}";
+                    if (cache != null && cache.TryGetValue<Guid>(cacheKey, out var cachedId))
                     {
-                        tenantId = order.TenantId;
+                        tenantId = cachedId;
+                    }
+                    else
+                    {
+                        var dbContext = httpContext.RequestServices.GetRequiredService<RestaurantBotPOCDbContext>();
+                        var order = await dbContext.Orders
+                            .IgnoreQueryFilters()
+                            .FirstOrDefaultAsync(o => o.Id == id && !o.IsDeleted);
+                        if (order != null)
+                        {
+                            tenantId = order.TenantId;
+                            cache?.Set(cacheKey, tenantId.Value, TimeSpan.FromMinutes(5));
+                        }
+                    }
+                }
+                else if (controller == "MenuItem")
+                {
+                    var cache = httpContext.RequestServices.GetService<IMemoryCache>();
+                    string cacheKey = $"menuitem-tenant:{id}";
+                    if (cache != null && cache.TryGetValue<Guid>(cacheKey, out var cachedId))
+                    {
+                        tenantId = cachedId;
+                    }
+                    else
+                    {
+                        var dbContext = httpContext.RequestServices.GetRequiredService<RestaurantBotPOCDbContext>();
+                        var item = await dbContext.MenuItems
+                            .IgnoreQueryFilters()
+                            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+                        if (item != null)
+                        {
+                            tenantId = item.TenantId;
+                            cache?.Set(cacheKey, tenantId.Value, TimeSpan.FromMinutes(5));
+                        }
+                    }
+                }
+                else if (controller == "MenuCategory")
+                {
+                    var cache = httpContext.RequestServices.GetService<IMemoryCache>();
+                    string cacheKey = $"menucat-tenant:{id}";
+                    if (cache != null && cache.TryGetValue<Guid>(cacheKey, out var cachedId))
+                    {
+                        tenantId = cachedId;
+                    }
+                    else
+                    {
+                        var dbContext = httpContext.RequestServices.GetRequiredService<RestaurantBotPOCDbContext>();
+                        var cat = await dbContext.MenuCategories
+                            .IgnoreQueryFilters()
+                            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+                        if (cat != null)
+                        {
+                            tenantId = cat.TenantId;
+                            cache?.Set(cacheKey, tenantId.Value, TimeSpan.FromMinutes(5));
+                        }
+                    }
+                }
+                else if (controller == "AddOn")
+                {
+                    var cache = httpContext.RequestServices.GetService<IMemoryCache>();
+                    string cacheKey = $"addon-tenant:{id}";
+                    if (cache != null && cache.TryGetValue<Guid>(cacheKey, out var cachedId))
+                    {
+                        tenantId = cachedId;
+                    }
+                    else
+                    {
+                        var dbContext = httpContext.RequestServices.GetRequiredService<RestaurantBotPOCDbContext>();
+                        var addOn = await dbContext.AddOns
+                            .IgnoreQueryFilters()
+                            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+                        if (addOn != null)
+                        {
+                            tenantId = addOn.TenantId;
+                            cache?.Set(cacheKey, tenantId.Value, TimeSpan.FromMinutes(5));
+                        }
                     }
                 }
             }
             else if (context.RouteData.Values.TryGetValue("issueId", out var issueIdVal) && 
                      Guid.TryParse(issueIdVal?.ToString(), out var issueId))
             {
-                var dbContext = httpContext.RequestServices.GetRequiredService<RestaurantBotPOCDbContext>();
-                var issue = await dbContext.CustomerIssues
-                    .IgnoreQueryFilters()
-                    .FirstOrDefaultAsync(i => i.Id == issueId && !i.IsDeleted);
-                if (issue != null)
+                var cache = httpContext.RequestServices.GetService<IMemoryCache>();
+                string cacheKey = $"issue-tenant:{issueId}";
+                if (cache != null && cache.TryGetValue<Guid>(cacheKey, out var cachedId))
                 {
-                    tenantId = issue.TenantId;
+                    tenantId = cachedId;
+                }
+                else
+                {
+                    var dbContext = httpContext.RequestServices.GetRequiredService<RestaurantBotPOCDbContext>();
+                    var issue = await dbContext.CustomerIssues
+                        .IgnoreQueryFilters()
+                        .FirstOrDefaultAsync(i => i.Id == issueId && !i.IsDeleted);
+                    if (issue != null)
+                    {
+                        tenantId = issue.TenantId;
+                        cache?.Set(cacheKey, tenantId.Value, TimeSpan.FromMinutes(5));
+                    }
                 }
             }
         }
 
+        // Try resolving from action arguments using type-safe IHaveTenantId interface
         if (!tenantId.HasValue)
         {
             foreach (var arg in context.ActionArguments.Values)
             {
-                if (arg == null) continue;
-                var tenantIdProp = arg.GetType().GetProperty("TenantId");
-                if (tenantIdProp != null)
+                if (arg is RestaurantBotPOC.Contracts.Common.IHaveTenantId hasTenantId)
                 {
-                    var val = tenantIdProp.GetValue(arg);
-                    if (val is Guid g)
-                    {
-                        tenantId = g;
-                        break;
-                    }
+                    tenantId = hasTenantId.TenantId;
+                    break;
                 }
             }
         }

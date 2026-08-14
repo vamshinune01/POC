@@ -1,9 +1,12 @@
+using System;
+using RestaurantBotPOC.Contracts.Common;
+
 namespace RestaurantBotPOC.Contracts.DTOs.Menu;
 
 /// <summary>
 /// Payload parameters required to update an existing add-on option.
 /// </summary>
-public class UpdateAddOnRequest
+public class UpdateAddOnRequest : IHaveTenantId
 {
     public Guid Id { get; set; }
     public Guid TenantId { get; set; }

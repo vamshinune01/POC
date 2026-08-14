@@ -57,16 +57,22 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
             .OnDelete(DeleteBehavior.Restrict);
 
         // One-to-Many: Order -> OrderItems (Cascade delete)
+        // .IsRequired(false) acknowledges that Order has a global soft-delete query filter,
+        // preventing EF Core from emitting a relationship-filter conflict warning.
         builder.HasMany(o => o.OrderItems)
             .WithOne(oi => oi.Order)
             .HasForeignKey(oi => oi.OrderId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired(false);
 
         // One-to-One: Order -> Payment (Cascade delete)
+        // .IsRequired(false) acknowledges that Order has a global soft-delete query filter,
+        // preventing EF Core from emitting a relationship-filter conflict warning.
         builder.HasOne(o => o.Payment)
             .WithOne(p => p.Order)
             .HasForeignKey<Payment>(p => p.OrderId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired(false);
 
         // Global query filter for soft delete
         builder.HasQueryFilter(o => !o.IsDeleted);

@@ -1,9 +1,12 @@
+using System;
+using RestaurantBotPOC.Contracts.Common;
+
 namespace RestaurantBotPOC.Contracts.DTOs.Menu;
 
 /// <summary>
 /// Payload parameters required to create a new menu category.
 /// </summary>
-public class CreateMenuCategoryRequest
+public class CreateMenuCategoryRequest : IHaveTenantId
 {
     public Guid TenantId { get; set; }
     public string Name { get; set; } = string.Empty;

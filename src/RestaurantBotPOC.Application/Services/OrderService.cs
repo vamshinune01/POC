@@ -233,6 +233,15 @@ public class OrderService : IOrderService
             cart.ModifiedBy = "CustomerSystem";
             _unitOfWork.Carts.Update(cart);
 
+            // 7.5 Consume OTP (Soft delete)
+            foreach (var otp in verifiedOtps)
+            {
+                otp.IsDeleted = true;
+                otp.ModifiedDate = DateTime.UtcNow;
+                otp.ModifiedBy = "CheckoutConsumption";
+                _unitOfWork.CustomerOtps.Update(otp);
+            }
+
             await _unitOfWork.SaveChangesAsync();
             await _unitOfWork.CommitTransactionAsync();
         }

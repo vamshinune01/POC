@@ -27,10 +27,13 @@ public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
             .HasMaxLength(500);
 
         // One-to-Many: MenuItem -> OrderItems (Restrict delete)
+        // .IsRequired(false) acknowledges that MenuItem has a global tenant query filter,
+        // preventing EF Core from emitting a relationship-filter conflict warning.
         builder.HasOne(oi => oi.MenuItem)
             .WithMany()
             .HasForeignKey(oi => oi.MenuItemId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Restrict)
+            .IsRequired(false);
 
         // One-to-Many: OrderItem -> OrderItemAddOns (Cascade delete)
         builder.HasMany(oi => oi.OrderItemAddOns)

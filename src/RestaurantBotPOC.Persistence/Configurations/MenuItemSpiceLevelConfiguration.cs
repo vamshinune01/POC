@@ -16,10 +16,13 @@ public class MenuItemSpiceLevelConfiguration : IEntityTypeConfiguration<MenuItem
         builder.HasKey(ms => ms.Id);
 
         // Many-to-many relationship mappings
+        // .IsRequired(false) acknowledges that MenuItem has a global tenant query filter,
+        // preventing EF Core from emitting a relationship-filter conflict warning.
         builder.HasOne(ms => ms.MenuItem)
             .WithMany(m => m.MenuItemSpiceLevels)
             .HasForeignKey(ms => ms.MenuItemId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired(false);
 
         builder.HasOne(ms => ms.SpiceLevel)
             .WithMany(s => s.MenuItemSpiceLevels)

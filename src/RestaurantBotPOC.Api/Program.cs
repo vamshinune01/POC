@@ -25,6 +25,7 @@ try
     Log.Information("Starting RestaurantBotPOC API...");
 
     // 2. Add Clean Architecture Layers
+    builder.Services.AddMemoryCache();
     builder.Services.AddApplicationServices();
     builder.Services.AddInfrastructureServices();
     builder.Services.AddPersistenceServices(builder.Configuration);
