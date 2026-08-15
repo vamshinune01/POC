@@ -22,9 +22,30 @@ public static class ServiceCollectionExtensions
         // Register FluentValidation
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
-        // Register Application Services
+        services.AddPlatformModuleServices();
+        services.AddRestaurantModuleServices();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registers services owned by the Platform module (cross-industry: auth, tenant management,
+    /// bot credentials).
+    /// </summary>
+    public static IServiceCollection AddPlatformModuleServices(this IServiceCollection services)
+    {
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITenantService, TenantService>();
+        services.AddScoped<IBotCredentialService, BotCredentialService>();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registers services owned by the Restaurant industry module.
+    /// </summary>
+    public static IServiceCollection AddRestaurantModuleServices(this IServiceCollection services)
+    {
         services.AddScoped<IMenuCategoryService, MenuCategoryService>();
         services.AddScoped<IMenuItemService, MenuItemService>();
         services.AddScoped<IAddOnService, AddOnService>();
@@ -38,7 +59,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IOtpService, OtpService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<ICustomerIssueService, CustomerIssueService>();
-        services.AddScoped<IBotCredentialService, BotCredentialService>();
 
         return services;
     }

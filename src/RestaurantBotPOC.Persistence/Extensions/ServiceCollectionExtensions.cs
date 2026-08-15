@@ -27,13 +27,40 @@ public static class ServiceCollectionExtensions
                 connectionString,
                 b => b.MigrationsAssembly(typeof(RestaurantBotPOCDbContext).Assembly.FullName)));
 
-        // Register Repositories and Unit of Work. UnitOfWork implements both interfaces; both
-        // resolve to the same scoped instance so change-tracking/SaveChanges stay unified.
+        // Register Unit of Work. UnitOfWork implements both interfaces; both resolve to the same
+        // scoped instance so change-tracking/SaveChanges stay unified.
         services.AddScoped<UnitOfWork>();
         services.AddScoped<IPlatformUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
         services.AddScoped<IRestaurantUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
+
+        // Open-generic fallback repository - shared infra, not owned by either module. Most of
+        // what it backs (TenantBotCredential, RestaurantTenantSettings, TenantPhoneMapping, ...)
+        // is actually constructed directly inside UnitOfWork's lazy-init properties and never
+        // resolved through the container at all.
+        services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
+        services.AddPlatformRepositories();
+        services.AddRestaurantRepositories();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registers repositories owned by the Platform module.
+    /// </summary>
+    public static IServiceCollection AddPlatformRepositories(this IServiceCollection services)
+    {
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ITenantRepository, TenantRepository>();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registers repositories owned by the Restaurant industry module.
+    /// </summary>
+    public static IServiceCollection AddRestaurantRepositories(this IServiceCollection services)
+    {
         services.AddScoped<IMenuCategoryRepository, MenuCategoryRepository>();
         services.AddScoped<IMenuItemRepository, MenuItemRepository>();
         services.AddScoped<IAddOnRepository, AddOnRepository>();
@@ -44,7 +71,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<IOrderItemRepository, OrderItemRepository>();
         services.AddScoped<IPaymentRepository, PaymentRepository>();
-        services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 
         return services;
     }
