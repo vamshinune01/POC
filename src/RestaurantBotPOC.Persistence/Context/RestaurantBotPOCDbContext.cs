@@ -49,6 +49,7 @@ public class RestaurantBotPOCDbContext : DbContext
     public DbSet<CustomerIssue> CustomerIssues => Set<CustomerIssue>();
     public DbSet<TenantBotCredential> TenantBotCredentials => Set<TenantBotCredential>();
     public DbSet<RestaurantTenantSettings> RestaurantTenantSettings => Set<RestaurantTenantSettings>();
+    public DbSet<UsageEvent> UsageEvents => Set<UsageEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

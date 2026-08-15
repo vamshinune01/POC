@@ -1170,6 +1170,41 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("TenantMemberships", "platform");
                 });
 
+            modelBuilder.Entity("RestaurantBotPOC.Platform.Core.Entities.UsageEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("MetricType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "MetricType", "Timestamp");
+
+                    b.ToTable("UsageEvents", "platform");
+                });
+
             modelBuilder.Entity("RestaurantBotPOC.Platform.Core.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")

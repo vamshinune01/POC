@@ -36,6 +36,11 @@ public interface IPlatformUnitOfWork
     IGenericRepository<TenantBotCredential> TenantBotCredentials { get; }
 
     /// <summary>
+    /// Gets the repository instance for UsageEvents.
+    /// </summary>
+    IGenericRepository<UsageEvent> UsageEvents { get; }
+
+    /// <summary>
     /// Commits all changes made in this unit of work to the database.
     /// </summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
