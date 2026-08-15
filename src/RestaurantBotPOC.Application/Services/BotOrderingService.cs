@@ -245,6 +245,13 @@ public class BotOrderingService : IBotOrderingService
                 new List<string> { "The requested restaurant does not match the authenticated bot credential." });
         }
 
+        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
+        if (restaurant == null || restaurant.IsDeleted || restaurant.Status != "Active")
+        {
+            return ApiResponse<IReadOnlyList<MenuSearchResponse>>.FailureResponse(
+                new List<string> { "Tenant not found." });
+        }
+
         var normalizedQuery = query.ToLower();
         var (items, _) = await _unitOfWork.MenuItems.GetPagedAsync(
             1, 50,

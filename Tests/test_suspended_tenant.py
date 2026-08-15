@@ -115,4 +115,13 @@ def run_tests(base_url, admin_token, bot_api_key):
         failed += 1
         results.append(("Suspended tenant rejects menu access - Negative", False, f"Expected 400/404, got {code}: {body}"))
 
+    # 6. Suspended tenant's menu search must also be unreachable
+    success, code, body = request(f"{base_url}/api/bot/menu/{tenant_id}/search?query=a", "GET", key=bot_api_key)
+    if not success and code in (400, 404):
+        passed += 1
+        results.append(("Suspended tenant rejects menu search - Negative", True, None))
+    else:
+        failed += 1
+        results.append(("Suspended tenant rejects menu search - Negative", False, f"Expected 400/404, got {code}: {body}"))
+
     return passed, failed, results

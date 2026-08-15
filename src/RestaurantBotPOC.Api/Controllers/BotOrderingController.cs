@@ -84,6 +84,7 @@ public class BotOrderingController : ControllerBase
     [HttpGet("menu/{tenantId:guid}/search")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IReadOnlyList<MenuSearchResponse>>))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(BaseResponse))]
+    [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
     public async Task<IActionResult> SearchMenu([FromRoute] Guid tenantId, [FromQuery] string query)
     {
         if (string.IsNullOrWhiteSpace(query))
@@ -92,6 +93,11 @@ public class BotOrderingController : ControllerBase
         }
 
         var result = await _botService.SearchMenuAsync(tenantId, query);
+        if (!result.Success)
+        {
+            return NotFound(result);
+        }
+
         return Ok(result);
     }
 
