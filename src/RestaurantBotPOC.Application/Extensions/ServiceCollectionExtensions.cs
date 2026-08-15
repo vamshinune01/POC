@@ -41,6 +41,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUsageMeter, UsageMeter>();
         services.AddScoped<IBillingService, BillingService>();
         services.AddScoped<IWorkflowEngine, WorkflowEngine>();
+        services.AddScoped<IToolRegistry, ToolRegistry>();
 
         return services;
     }
