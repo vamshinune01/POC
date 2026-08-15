@@ -19,7 +19,8 @@ namespace RestaurantBotPOC.Application.Services;
 /// </summary>
 public class BotOrderingService : IBotOrderingService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IRestaurantUnitOfWork _unitOfWork;
+    private readonly ITenantRepository _tenantRepository;
     private readonly ICustomerService _customerService;
     private readonly ICartService _cartService;
     private readonly IOrderService _orderService;
@@ -28,7 +29,8 @@ public class BotOrderingService : IBotOrderingService
     private readonly ILogger<BotOrderingService> _logger;
 
     public BotOrderingService(
-        IUnitOfWork unitOfWork,
+        IRestaurantUnitOfWork unitOfWork,
+        ITenantRepository tenantRepository,
         ICustomerService customerService,
         ICartService cartService,
         IOrderService orderService,
@@ -37,6 +39,7 @@ public class BotOrderingService : IBotOrderingService
         ILogger<BotOrderingService> logger)
     {
         _unitOfWork = unitOfWork;
+        _tenantRepository = tenantRepository;
         _customerService = customerService;
         _cartService = cartService;
         _orderService = orderService;
@@ -69,7 +72,7 @@ public class BotOrderingService : IBotOrderingService
             }
             tenantId = mapping.TenantId;
 
-            var mappedRestaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
+            var mappedRestaurant = await _tenantRepository.GetByIdAsync(tenantId);
             if (mappedRestaurant == null || mappedRestaurant.IsDeleted || !mappedRestaurant.IsActive || mappedRestaurant.Status != "Active")
             {
                 return ApiResponse<BotSessionResponse>.FailureResponse(
@@ -80,7 +83,7 @@ public class BotOrderingService : IBotOrderingService
         else if (request.TenantId.HasValue)
         {
             tenantId = request.TenantId.Value;
-            var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
+            var restaurant = await _tenantRepository.GetByIdAsync(tenantId);
             if (restaurant == null || restaurant.IsDeleted || !restaurant.IsActive || restaurant.Status != "Active")
             {
                 return ApiResponse<BotSessionResponse>.FailureResponse(
@@ -189,7 +192,7 @@ public class BotOrderingService : IBotOrderingService
                 new List<string> { "The requested restaurant does not match the authenticated bot credential." });
         }
 
-        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
+        var restaurant = await _tenantRepository.GetByIdAsync(tenantId);
         if (restaurant == null || restaurant.IsDeleted || restaurant.Status != "Active")
         {
             return ApiResponse<BotMenuResponse>.FailureResponse(
@@ -246,7 +249,7 @@ public class BotOrderingService : IBotOrderingService
                 new List<string> { "The requested restaurant does not match the authenticated bot credential." });
         }
 
-        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
+        var restaurant = await _tenantRepository.GetByIdAsync(tenantId);
         if (restaurant == null || restaurant.IsDeleted || restaurant.Status != "Active")
         {
             return ApiResponse<IReadOnlyList<MenuSearchResponse>>.FailureResponse(
@@ -510,7 +513,7 @@ public class BotOrderingService : IBotOrderingService
                 new List<string> { "The requested restaurant does not match the authenticated bot credential." });
         }
 
-        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
+        var restaurant = await _tenantRepository.GetByIdAsync(tenantId);
         if (restaurant == null || restaurant.IsDeleted || restaurant.Status != "Active")
         {
             return ApiResponse<BotTenantResponse>.FailureResponse(

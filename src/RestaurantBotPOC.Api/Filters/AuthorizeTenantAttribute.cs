@@ -202,7 +202,7 @@ public class AuthorizeTenantAttribute : Attribute, IAsyncActionFilter
         // below) depends on it now that the tenant query filter fails closed.
         tenantContext.SetTenantId(tenantId.Value);
 
-        var unitOfWork = httpContext.RequestServices.GetRequiredService<IUnitOfWork>();
+        var unitOfWork = httpContext.RequestServices.GetRequiredService<IPlatformUnitOfWork>();
 
         // 4. Validate the tenant itself is active - a valid JWT must not grant continued access
         // to a suspended/deactivated tenant.

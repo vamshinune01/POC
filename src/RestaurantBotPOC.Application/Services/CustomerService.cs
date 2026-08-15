@@ -14,18 +14,21 @@ namespace RestaurantBotPOC.Application.Services;
 /// </summary>
 public class CustomerService : ICustomerService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IRestaurantUnitOfWork _unitOfWork;
+    private readonly ITenantRepository _tenantRepository;
     private readonly IMapper _mapper;
     private readonly ILogger<CustomerService> _logger;
     private readonly ITenantContext _tenantContext;
 
     public CustomerService(
-        IUnitOfWork unitOfWork,
+        IRestaurantUnitOfWork unitOfWork,
+        ITenantRepository tenantRepository,
         IMapper mapper,
         ILogger<CustomerService> _logger,
         ITenantContext tenantContext)
     {
         this._unitOfWork = unitOfWork;
+        this._tenantRepository = tenantRepository;
         this._mapper = mapper;
         this._logger = _logger;
         this._tenantContext = tenantContext;
@@ -34,7 +37,7 @@ public class CustomerService : ICustomerService
     public async Task<ApiResponse<CustomerDto>> CreateAsync(CreateCustomerRequest request)
     {
         // 1. Validate restaurant exists
-        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(request.TenantId);
+        var restaurant = await _tenantRepository.GetByIdAsync(request.TenantId);
         if (restaurant == null)
         {
             return ApiResponse<CustomerDto>.FailureResponse(

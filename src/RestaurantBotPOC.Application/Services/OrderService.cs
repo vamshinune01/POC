@@ -16,7 +16,8 @@ namespace RestaurantBotPOC.Application.Services;
 /// </summary>
 public class OrderService : IOrderService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IRestaurantUnitOfWork _unitOfWork;
+    private readonly ITenantRepository _tenantRepository;
     private readonly IPaymentService _paymentService;
     private readonly IMapper _mapper;
     private readonly INotificationService _notificationService;
@@ -24,7 +25,8 @@ public class OrderService : IOrderService
     private readonly ITenantContext _tenantContext;
 
     public OrderService(
-        IUnitOfWork unitOfWork,
+        IRestaurantUnitOfWork unitOfWork,
+        ITenantRepository tenantRepository,
         IPaymentService paymentService,
         IMapper mapper,
         INotificationService notificationService,
@@ -32,6 +34,7 @@ public class OrderService : IOrderService
         ITenantContext tenantContext)
     {
         _unitOfWork = unitOfWork;
+        _tenantRepository = tenantRepository;
         _paymentService = paymentService;
         _mapper = mapper;
         _notificationService = notificationService;
@@ -91,7 +94,7 @@ public class OrderService : IOrderService
         }
 
         // Fetch Tenant details for Tax calculation
-        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(cart.TenantId);
+        var restaurant = await _tenantRepository.GetByIdAsync(cart.TenantId);
         if (restaurant == null || restaurant.IsDeleted)
         {
             return ApiResponse<OrderResponse>.FailureResponse(

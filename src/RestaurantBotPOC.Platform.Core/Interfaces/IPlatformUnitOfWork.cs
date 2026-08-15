@@ -1,0 +1,42 @@
+using RestaurantBotPOC.Platform.Core.Entities;
+
+namespace RestaurantBotPOC.Platform.Core.Interfaces;
+
+/// <summary>
+/// Coordinates access to Platform-owned repositories (identity, tenancy, bot credentials).
+/// Industry modules that only need to read a Tenant row should inject
+/// <see cref="ITenantRepository"/> directly rather than this whole surface - see
+/// <see cref="IRestaurantUnitOfWork"/>'s sibling repositories for the module-owned equivalent.
+/// </summary>
+public interface IPlatformUnitOfWork
+{
+    /// <summary>
+    /// Gets the repository instance for Users.
+    /// </summary>
+    IUserRepository Users { get; }
+
+    /// <summary>
+    /// Gets the repository instance for Roles.
+    /// </summary>
+    IGenericRepository<Role> Roles { get; }
+
+    /// <summary>
+    /// Gets the repository instance for TenantMemberships.
+    /// </summary>
+    IGenericRepository<TenantMembership> TenantMemberships { get; }
+
+    /// <summary>
+    /// Gets the repository instance for Tenants.
+    /// </summary>
+    ITenantRepository Tenants { get; }
+
+    /// <summary>
+    /// Gets the repository instance for TenantBotCredentials.
+    /// </summary>
+    IGenericRepository<TenantBotCredential> TenantBotCredentials { get; }
+
+    /// <summary>
+    /// Commits all changes made in this unit of work to the database.
+    /// </summary>
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}

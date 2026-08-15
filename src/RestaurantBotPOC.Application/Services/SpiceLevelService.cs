@@ -11,10 +11,10 @@ namespace RestaurantBotPOC.Application.Services;
 /// </summary>
 public class SpiceLevelService : ISpiceLevelService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IRestaurantUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
-    public SpiceLevelService(IUnitOfWork unitOfWork, IMapper mapper)
+    public SpiceLevelService(IRestaurantUnitOfWork unitOfWork, IMapper mapper)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;

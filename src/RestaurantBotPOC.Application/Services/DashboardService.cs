@@ -6,6 +6,7 @@ using RestaurantBotPOC.Contracts.DTOs.Dashboard;
 using RestaurantBotPOC.Contracts.DTOs.Order;
 using RestaurantBotPOC.Domain.Enums;
 using RestaurantBotPOC.Domain.Interfaces;
+using RestaurantBotPOC.Platform.Core.Interfaces;
 
 namespace RestaurantBotPOC.Application.Services;
 
@@ -15,16 +16,19 @@ namespace RestaurantBotPOC.Application.Services;
 /// </summary>
 public class DashboardService : IDashboardService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IRestaurantUnitOfWork _unitOfWork;
+    private readonly ITenantRepository _tenantRepository;
     private readonly IMapper _mapper;
     private readonly ILogger<DashboardService> _logger;
 
     public DashboardService(
-        IUnitOfWork unitOfWork,
+        IRestaurantUnitOfWork unitOfWork,
+        ITenantRepository tenantRepository,
         IMapper mapper,
         ILogger<DashboardService> logger)
     {
         _unitOfWork = unitOfWork;
+        _tenantRepository = tenantRepository;
         _mapper = mapper;
         _logger = logger;
     }
@@ -32,7 +36,7 @@ public class DashboardService : IDashboardService
     /// <inheritdoc />
     public async Task<ApiResponse<DashboardSummaryDto>> GetSummaryAsync(Guid tenantId)
     {
-        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
+        var restaurant = await _tenantRepository.GetByIdAsync(tenantId);
         if (restaurant == null || restaurant.IsDeleted)
         {
             return ApiResponse<DashboardSummaryDto>.FailureResponse(
@@ -79,7 +83,7 @@ public class DashboardService : IDashboardService
         Guid tenantId, string? status, int pageNumber, int pageSize)
     {
         // Validate restaurant exists
-        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
+        var restaurant = await _tenantRepository.GetByIdAsync(tenantId);
         if (restaurant == null || restaurant.IsDeleted)
         {
             return new PagedResponse<OrderQueueDto>
@@ -184,7 +188,7 @@ public class DashboardService : IDashboardService
     public async Task<ApiResponse<DashboardSummaryDto>> UpdateAvailabilityAsync(
         Guid tenantId, bool isOpen, string? closedMessage)
     {
-        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
+        var restaurant = await _tenantRepository.GetByIdAsync(tenantId);
         if (restaurant == null || restaurant.IsDeleted)
         {
             return ApiResponse<DashboardSummaryDto>.FailureResponse(
@@ -196,7 +200,7 @@ public class DashboardService : IDashboardService
         restaurant.ModifiedDate = DateTime.UtcNow;
         restaurant.ModifiedBy = "DashboardSystem";
 
-        _unitOfWork.Tenants.Update(restaurant);
+        _tenantRepository.Update(restaurant);
         await _unitOfWork.SaveChangesAsync();
 
         _logger.LogInformation(
@@ -214,7 +218,7 @@ public class DashboardService : IDashboardService
     private async Task<ApiResponse<SalesSummaryDto>> BuildSalesSummaryAsync(
         Guid tenantId, DateTime from, DateTime to)
     {
-        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
+        var restaurant = await _tenantRepository.GetByIdAsync(tenantId);
         if (restaurant == null || restaurant.IsDeleted)
         {
             return ApiResponse<SalesSummaryDto>.FailureResponse(

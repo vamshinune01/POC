@@ -13,12 +13,12 @@ namespace RestaurantBotPOC.Application.Services;
 /// </summary>
 public class AddOnService : IAddOnService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IRestaurantUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly ILogger<AddOnService> _logger;
 
     public AddOnService(
-        IUnitOfWork unitOfWork,
+        IRestaurantUnitOfWork unitOfWork,
         IMapper mapper,
         ILogger<AddOnService> logger)
     {

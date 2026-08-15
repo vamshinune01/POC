@@ -1,34 +1,16 @@
 using RestaurantBotPOC.Domain.Entities;
-using RestaurantBotPOC.Platform.Core.Entities;
 using RestaurantBotPOC.Platform.Core.Interfaces;
 
 namespace RestaurantBotPOC.Domain.Interfaces;
 
 /// <summary>
-/// Orchestrates unit of work transactions and repository access.
+/// Orchestrates unit of work transactions and repository access for Restaurant-owned entities.
+/// Services that also need Tenant/User/membership data inject the relevant Platform.Core
+/// repository (typically <see cref="ITenantRepository"/>) alongside this, rather than this
+/// interface growing Platform-owned members.
 /// </summary>
-public interface IUnitOfWork : IDisposable
+public interface IRestaurantUnitOfWork : IDisposable
 {
-    /// <summary>
-    /// Gets the repository instance for Users.
-    /// </summary>
-    IUserRepository Users { get; }
-
-    /// <summary>
-    /// Gets the repository instance for Roles.
-    /// </summary>
-    IGenericRepository<Role> Roles { get; }
-
-    /// <summary>
-    /// Gets the repository instance for TenantMemberships.
-    /// </summary>
-    IGenericRepository<TenantMembership> TenantMemberships { get; }
-
-    /// <summary>
-    /// Gets the repository instance for Tenants (merged Tenants).
-    /// </summary>
-    ITenantRepository Tenants { get; }
-
     /// <summary>
     /// Gets the repository instance for MenuCategories.
     /// </summary>
@@ -98,11 +80,6 @@ public interface IUnitOfWork : IDisposable
     /// Gets the repository instance for CustomerIssues.
     /// </summary>
     IGenericRepository<CustomerIssue> CustomerIssues { get; }
-
-    /// <summary>
-    /// Gets the repository instance for TenantBotCredentials.
-    /// </summary>
-    IGenericRepository<TenantBotCredential> TenantBotCredentials { get; }
 
     /// <summary>
     /// Commits all changes made in this unit of work to the database.

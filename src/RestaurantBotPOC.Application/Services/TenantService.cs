@@ -3,9 +3,8 @@ using Microsoft.Extensions.Logging;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Tenant;
-using RestaurantBotPOC.Domain.Entities;
 using RestaurantBotPOC.Platform.Core.Entities;
-using RestaurantBotPOC.Domain.Interfaces;
+using RestaurantBotPOC.Platform.Core.Interfaces;
 
 namespace RestaurantBotPOC.Application.Services;
 
@@ -14,12 +13,12 @@ namespace RestaurantBotPOC.Application.Services;
 /// </summary>
 public class TenantService : ITenantService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IPlatformUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly ILogger<TenantService> _logger;
 
     public TenantService(
-        IUnitOfWork unitOfWork,
+        IPlatformUnitOfWork unitOfWork,
         IMapper mapper,
         ILogger<TenantService> logger)
     {

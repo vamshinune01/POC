@@ -17,13 +17,13 @@ namespace RestaurantBotPOC.Application.Services;
 /// </summary>
 public class CustomerIssueService : ICustomerIssueService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IRestaurantUnitOfWork _unitOfWork;
     private readonly INotificationService _notificationService;
     private readonly ILogger<CustomerIssueService> _logger;
     private readonly ITenantContext _tenantContext;
 
     public CustomerIssueService(
-        IUnitOfWork unitOfWork,
+        IRestaurantUnitOfWork unitOfWork,
         INotificationService notificationService,
         ILogger<CustomerIssueService> logger,
         ITenantContext tenantContext)

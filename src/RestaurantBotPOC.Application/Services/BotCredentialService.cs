@@ -15,10 +15,10 @@ namespace RestaurantBotPOC.Application.Services;
 /// </summary>
 public class BotCredentialService : IBotCredentialService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IPlatformUnitOfWork _unitOfWork;
     private readonly ILogger<BotCredentialService> _logger;
 
-    public BotCredentialService(IUnitOfWork unitOfWork, ILogger<BotCredentialService> logger)
+    public BotCredentialService(IPlatformUnitOfWork unitOfWork, ILogger<BotCredentialService> logger)
     {
         _unitOfWork = unitOfWork;
         _logger = logger;

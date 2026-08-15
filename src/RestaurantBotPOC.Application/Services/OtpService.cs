@@ -16,13 +16,15 @@ namespace RestaurantBotPOC.Application.Services;
 /// </summary>
 public class OtpService : IOtpService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IRestaurantUnitOfWork _unitOfWork;
+    private readonly ITenantRepository _tenantRepository;
     private readonly ILogger<OtpService> _logger;
     private readonly ITenantContext _tenantContext;
 
-    public OtpService(IUnitOfWork unitOfWork, ILogger<OtpService> logger, ITenantContext tenantContext)
+    public OtpService(IRestaurantUnitOfWork unitOfWork, ITenantRepository tenantRepository, ILogger<OtpService> logger, ITenantContext tenantContext)
     {
         _unitOfWork = unitOfWork;
+        _tenantRepository = tenantRepository;
         _logger = logger;
         _tenantContext = tenantContext;
     }
@@ -58,7 +60,7 @@ public class OtpService : IOtpService
         }
 
         // Validate tenant exists
-        var tenant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
+        var tenant = await _tenantRepository.GetByIdAsync(tenantId);
         if (tenant == null || tenant.IsDeleted || !tenant.IsActive)
         {
             return new BaseResponse

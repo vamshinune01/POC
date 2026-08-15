@@ -7,7 +7,7 @@ using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Dashboard;
 using RestaurantBotPOC.Contracts.DTOs.Order;
-using RestaurantBotPOC.Domain.Interfaces;
+using RestaurantBotPOC.Platform.Core.Interfaces;
 
 using RestaurantBotPOC.Api.Filters;
 
@@ -28,13 +28,13 @@ public class DashboardController : ControllerBase
 {
     private readonly IDashboardService _dashboardService;
     private readonly IOrderService _orderService;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IPlatformUnitOfWork _unitOfWork;
     private readonly ILogger<DashboardController> _logger;
 
     public DashboardController(
         IDashboardService dashboardService,
         IOrderService orderService,
-        IUnitOfWork unitOfWork,
+        IPlatformUnitOfWork unitOfWork,
         ILogger<DashboardController> logger)
     {
         _dashboardService = dashboardService;

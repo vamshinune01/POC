@@ -13,12 +13,12 @@ namespace RestaurantBotPOC.Application.Services;
 /// </summary>
 public class MenuItemService : IMenuItemService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IRestaurantUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly ILogger<MenuItemService> _logger;
 
     public MenuItemService(
-        IUnitOfWork unitOfWork,
+        IRestaurantUnitOfWork unitOfWork,
         IMapper mapper,
         ILogger<MenuItemService> logger)
     {

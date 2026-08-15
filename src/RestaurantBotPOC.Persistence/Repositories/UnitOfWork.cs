@@ -8,9 +8,13 @@ using RestaurantBotPOC.Persistence.Context;
 namespace RestaurantBotPOC.Persistence.Repositories;
 
 /// <summary>
-/// Coordinates EF DbContext actions, transactions, and repository lifetimes.
+/// Coordinates EF DbContext actions, transactions, and repository lifetimes for both Platform
+/// and Restaurant repositories. One instance, two interface views - <see cref="IPlatformUnitOfWork"/>
+/// and <see cref="IRestaurantUnitOfWork"/> - registered against the same instance per scope, so
+/// change-tracking and SaveChanges stay unified even though callers depend on the narrower
+/// interface matching what they actually own.
 /// </summary>
-public class UnitOfWork : IUnitOfWork
+public class UnitOfWork : IPlatformUnitOfWork, IRestaurantUnitOfWork
 {
     private readonly RestaurantBotPOCDbContext _context;
     private IDbContextTransaction? _transaction;

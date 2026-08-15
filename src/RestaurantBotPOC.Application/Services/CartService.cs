@@ -14,18 +14,21 @@ namespace RestaurantBotPOC.Application.Services;
 /// </summary>
 public class CartService : ICartService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IRestaurantUnitOfWork _unitOfWork;
+    private readonly ITenantRepository _tenantRepository;
     private readonly IMapper _mapper;
     private readonly ILogger<CartService> _logger;
     private readonly ITenantContext _tenantContext;
 
     public CartService(
-        IUnitOfWork unitOfWork,
+        IRestaurantUnitOfWork unitOfWork,
+        ITenantRepository tenantRepository,
         IMapper mapper,
         ILogger<CartService> logger,
         ITenantContext tenantContext)
     {
         _unitOfWork = unitOfWork;
+        _tenantRepository = tenantRepository;
         _mapper = mapper;
         _logger = logger;
         _tenantContext = tenantContext;
@@ -246,7 +249,7 @@ public class CartService : ICartService
                 new List<string> { "No active cart found for this customer." });
         }
 
-        var restaurant = await _unitOfWork.Tenants.GetByIdAsync(cart.TenantId);
+        var restaurant = await _tenantRepository.GetByIdAsync(cart.TenantId);
         var taxPercentage = restaurant?.TaxPercentage ?? 0m;
 
         var dto = _mapper.Map<CartDto>(cart);

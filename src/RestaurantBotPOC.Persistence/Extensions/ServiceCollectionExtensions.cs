@@ -27,8 +27,11 @@ public static class ServiceCollectionExtensions
                 connectionString,
                 b => b.MigrationsAssembly(typeof(RestaurantBotPOCDbContext).Assembly.FullName)));
 
-        // Register Repositories and Unit of Work
-        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        // Register Repositories and Unit of Work. UnitOfWork implements both interfaces; both
+        // resolve to the same scoped instance so change-tracking/SaveChanges stay unified.
+        services.AddScoped<UnitOfWork>();
+        services.AddScoped<IPlatformUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
+        services.AddScoped<IRestaurantUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ITenantRepository, TenantRepository>();
         services.AddScoped<IMenuCategoryRepository, MenuCategoryRepository>();
