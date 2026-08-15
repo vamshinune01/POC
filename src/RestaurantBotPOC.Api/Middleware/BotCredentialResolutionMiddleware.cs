@@ -1,9 +1,8 @@
 using System.Net;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using RestaurantBotPOC.Contracts.Common;
+using RestaurantBotPOC.Domain.Common;
 using RestaurantBotPOC.Domain.Interfaces;
 using RestaurantBotPOC.Persistence.Context;
 
@@ -41,7 +40,7 @@ public class BotCredentialResolutionMiddleware
             return;
         }
 
-        var keyHash = ComputeKeyHash(rawKeyHeader.ToString());
+        var keyHash = BotCredentialHasher.ComputeHash(rawKeyHeader.ToString());
 
         // TenantId on TenantBotCredential is nullable, so this table is deliberately outside the
         // DbContext's automatic tenant-filter loop - it must be queryable before tenant is known.
@@ -71,12 +70,6 @@ public class BotCredentialResolutionMiddleware
         // request, once business logic identifies it (e.g. dialed-number routing).
 
         await _next(context);
-    }
-
-    private static string ComputeKeyHash(string rawKey)
-    {
-        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawKey));
-        return Convert.ToHexString(bytes);
     }
 
     private static async Task WriteUnauthorizedAsync(HttpContext context, string error)

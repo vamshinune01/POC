@@ -38,6 +38,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IOtpService, OtpService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<ICustomerIssueService, CustomerIssueService>();
+        services.AddScoped<IBotCredentialService, BotCredentialService>();
 
         return services;
     }
