@@ -1,10 +1,9 @@
-using System;
-using RestaurantBotPOC.Domain.Common;
+using RestaurantBotPOC.Platform.Core.Common;
 
-namespace RestaurantBotPOC.Domain.Entities;
+namespace RestaurantBotPOC.Platform.Core.Entities;
 
 /// <summary>
-/// Represents the tenant-specific membership of a global user within a restaurant tenant.
+/// Represents the tenant-specific membership of a global user within a tenant.
 /// </summary>
 public class TenantMembership : AuditableEntity
 {

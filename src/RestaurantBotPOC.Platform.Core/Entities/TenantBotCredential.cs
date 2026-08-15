@@ -1,6 +1,6 @@
-using RestaurantBotPOC.Domain.Common;
+using RestaurantBotPOC.Platform.Core.Common;
 
-namespace RestaurantBotPOC.Domain.Entities;
+namespace RestaurantBotPOC.Platform.Core.Entities;
 
 /// <summary>
 /// A credential accepted on bot integration endpoints. A credential with a non-null

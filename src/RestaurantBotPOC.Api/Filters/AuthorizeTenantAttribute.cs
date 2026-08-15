@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using RestaurantBotPOC.Domain.Interfaces;
+using RestaurantBotPOC.Platform.Core.Interfaces;
 using RestaurantBotPOC.Persistence.Context;
 
 namespace RestaurantBotPOC.Api.Filters;

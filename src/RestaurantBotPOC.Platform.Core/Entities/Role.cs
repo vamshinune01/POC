@@ -1,6 +1,6 @@
-using RestaurantBotPOC.Domain.Common;
+using RestaurantBotPOC.Platform.Core.Common;
 
-namespace RestaurantBotPOC.Domain.Entities;
+namespace RestaurantBotPOC.Platform.Core.Entities;
 
 /// <summary>
 /// Represents a security role assigned to users for authorization.

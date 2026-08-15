@@ -1,4 +1,4 @@
-namespace RestaurantBotPOC.Domain.Interfaces;
+namespace RestaurantBotPOC.Platform.Core.Interfaces;
 
 /// <summary>
 /// Defines the scoped contextual boundary for multi-tenancy.

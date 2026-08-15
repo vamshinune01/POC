@@ -7,6 +7,7 @@ using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Domain.Entities;
 using RestaurantBotPOC.Domain.Interfaces;
+using RestaurantBotPOC.Platform.Core.Interfaces;
 
 namespace RestaurantBotPOC.Application.Services;
 

@@ -44,9 +44,10 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(o => o.CustomerNotes)
             .HasMaxLength(1000);
 
-        // One-to-Many: Tenant -> Orders (Restrict delete)
+        // One-to-Many: Tenant -> Orders (Restrict delete). No inverse navigation on Tenant -
+        // Platform Core must not carry a reference to the Restaurant-owned Order type.
         builder.HasOne(o => o.Tenant)
-            .WithMany(t => t.Orders)
+            .WithMany()
             .HasForeignKey(o => o.TenantId)
             .OnDelete(DeleteBehavior.Restrict);
 

@@ -8,6 +8,7 @@ using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Order;
 using RestaurantBotPOC.Domain.Entities;
 using RestaurantBotPOC.Domain.Interfaces;
+using RestaurantBotPOC.Platform.Core.Interfaces;
 
 namespace RestaurantBotPOC.Application.Services;
 

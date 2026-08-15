@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using RestaurantBotPOC.Application.Interfaces;
-using RestaurantBotPOC.Domain.Interfaces;
+using RestaurantBotPOC.Platform.Core.Interfaces;
 using RestaurantBotPOC.Infrastructure.Security;
 using RestaurantBotPOC.Infrastructure.Services;
 

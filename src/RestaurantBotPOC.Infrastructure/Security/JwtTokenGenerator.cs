@@ -1,4 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
+using RestaurantBotPOC.Platform.Core.Entities;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.Extensions.Configuration;

@@ -7,6 +7,7 @@ using RestaurantBotPOC.Contracts.DTOs.RestaurantCustomer;
 using RestaurantBotPOC.Contracts.DTOs.Cart;
 using RestaurantBotPOC.Contracts.DTOs.Order;
 using RestaurantBotPOC.Domain.Entities;
+using RestaurantBotPOC.Platform.Core.Entities;
 
 namespace RestaurantBotPOC.Application.Mappings;
 

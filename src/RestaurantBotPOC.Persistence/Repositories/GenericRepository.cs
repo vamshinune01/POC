@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using RestaurantBotPOC.Domain.Common;
-using RestaurantBotPOC.Domain.Interfaces;
+using RestaurantBotPOC.Platform.Core.Common;
+using RestaurantBotPOC.Platform.Core.Interfaces;
 using RestaurantBotPOC.Persistence.Context;
 
 namespace RestaurantBotPOC.Persistence.Repositories;

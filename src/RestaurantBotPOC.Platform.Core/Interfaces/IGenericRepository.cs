@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
-using RestaurantBotPOC.Domain.Common;
+using RestaurantBotPOC.Platform.Core.Common;
 
-namespace RestaurantBotPOC.Domain.Interfaces;
+namespace RestaurantBotPOC.Platform.Core.Interfaces;
 
 /// <summary>
 /// Defines generic read/write repository operations for entities.

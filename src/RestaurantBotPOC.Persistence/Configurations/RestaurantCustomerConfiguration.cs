@@ -28,9 +28,10 @@ public class RestaurantCustomerConfiguration : IEntityTypeConfiguration<Restaura
             .IsRequired()
             .HasMaxLength(150);
 
-        // One-to-many: Tenant -> RestaurantCustomers
+        // One-to-many: Tenant -> RestaurantCustomers. No inverse navigation on Tenant -
+        // Platform Core must not carry a reference to the Restaurant-owned RestaurantCustomer type.
         builder.HasOne(c => c.Tenant)
-            .WithMany(t => t.Customers)
+            .WithMany()
             .HasForeignKey(c => c.TenantId)
             .OnDelete(DeleteBehavior.Restrict);
 

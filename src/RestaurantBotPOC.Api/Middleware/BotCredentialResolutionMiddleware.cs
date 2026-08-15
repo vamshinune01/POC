@@ -2,15 +2,15 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Domain.Common;
-using RestaurantBotPOC.Domain.Interfaces;
+using RestaurantBotPOC.Platform.Core.Common;
+using RestaurantBotPOC.Platform.Core.Interfaces;
 using RestaurantBotPOC.Persistence.Context;
 
 namespace RestaurantBotPOC.Api.Middleware;
 
 /// <summary>
 /// Authenticates requests under /api/bot using a tenant-bound or shared-gateway bot credential
-/// (see <see cref="RestaurantBotPOC.Domain.Entities.TenantBotCredential"/>), and establishes
+/// (see <see cref="RestaurantBotPOC.Platform.Core.Entities.TenantBotCredential"/>), and establishes
 /// tenant context immediately for tenant-bound credentials. Replaces the previous single global
 /// API key, which gave any caller with the key access to every tenant's bot endpoints.
 /// </summary>

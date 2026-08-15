@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace RestaurantBotPOC.Domain.Common;
+namespace RestaurantBotPOC.Platform.Core.Common;
 
 /// <summary>
 /// Computes the lookup hash for bot API keys. Deliberately deterministic (no per-record salt,

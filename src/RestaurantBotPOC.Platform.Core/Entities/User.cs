@@ -1,8 +1,6 @@
-using System;
-using System.Collections.Generic;
-using RestaurantBotPOC.Domain.Common;
+using RestaurantBotPOC.Platform.Core.Common;
 
-namespace RestaurantBotPOC.Domain.Entities;
+namespace RestaurantBotPOC.Platform.Core.Entities;
 
 /// <summary>
 /// Represents a user within the ordering system.

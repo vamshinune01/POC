@@ -1,4 +1,6 @@
 using RestaurantBotPOC.Domain.Entities;
+using RestaurantBotPOC.Platform.Core.Entities;
+using RestaurantBotPOC.Platform.Core.Interfaces;
 
 namespace RestaurantBotPOC.Domain.Interfaces;
 

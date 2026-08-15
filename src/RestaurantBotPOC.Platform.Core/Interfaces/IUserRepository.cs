@@ -1,6 +1,6 @@
-using RestaurantBotPOC.Domain.Entities;
+using RestaurantBotPOC.Platform.Core.Entities;
 
-namespace RestaurantBotPOC.Domain.Interfaces;
+namespace RestaurantBotPOC.Platform.Core.Interfaces;
 
 /// <summary>
 /// Defines database operations specific to User entities.

@@ -1,4 +1,4 @@
-namespace RestaurantBotPOC.Domain.Common;
+namespace RestaurantBotPOC.Platform.Core.Common;
 
 /// <summary>
 /// Base class for entities that require audit tracking and soft-delete capabilities.

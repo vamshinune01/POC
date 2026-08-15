@@ -1,5 +1,5 @@
 using System;
-using RestaurantBotPOC.Domain.Interfaces;
+using RestaurantBotPOC.Platform.Core.Interfaces;
 
 namespace RestaurantBotPOC.Infrastructure.Services;
 
