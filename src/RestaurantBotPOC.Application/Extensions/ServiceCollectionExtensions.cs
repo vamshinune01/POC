@@ -42,6 +42,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBillingService, BillingService>();
         services.AddScoped<IWorkflowEngine, WorkflowEngine>();
         services.AddScoped<IToolRegistry, ToolRegistry>();
+        services.AddScoped<IAuditService, AuditService>();
 
         return services;
     }

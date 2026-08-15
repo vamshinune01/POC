@@ -46,6 +46,7 @@ public class UnitOfWork : IPlatformUnitOfWork, IRestaurantUnitOfWork
     private IGenericRepository<Adjustment>? _adjustments;
     private IGenericRepository<WorkflowDefinition>? _workflowDefinitions;
     private IGenericRepository<WorkflowExecution>? _workflowExecutions;
+    private IGenericRepository<AuditEvent>? _auditEvents;
     private IGenericRepository<RestaurantTenantSettings>? _restaurantTenantSettings;
 
     public UnitOfWork(RestaurantBotPOCDbContext context)
@@ -108,6 +109,8 @@ public class UnitOfWork : IPlatformUnitOfWork, IRestaurantUnitOfWork
     public IGenericRepository<WorkflowDefinition> WorkflowDefinitions => _workflowDefinitions ??= new GenericRepository<WorkflowDefinition>(_context);
 
     public IGenericRepository<WorkflowExecution> WorkflowExecutions => _workflowExecutions ??= new GenericRepository<WorkflowExecution>(_context);
+
+    public IGenericRepository<AuditEvent> AuditEvents => _auditEvents ??= new GenericRepository<AuditEvent>(_context);
 
     public IGenericRepository<RestaurantTenantSettings> RestaurantTenantSettings => _restaurantTenantSettings ??= new GenericRepository<RestaurantTenantSettings>(_context);
 
