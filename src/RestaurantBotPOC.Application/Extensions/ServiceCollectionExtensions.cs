@@ -3,6 +3,7 @@ using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Application.Services;
+using RestaurantBotPOC.Contracts.Platform;
 
 namespace RestaurantBotPOC.Application.Extensions;
 
@@ -39,6 +40,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBotCredentialService, BotCredentialService>();
         services.AddScoped<IUsageMeter, UsageMeter>();
         services.AddScoped<IBillingService, BillingService>();
+        services.AddScoped<IWorkflowEngine, WorkflowEngine>();
 
         return services;
     }

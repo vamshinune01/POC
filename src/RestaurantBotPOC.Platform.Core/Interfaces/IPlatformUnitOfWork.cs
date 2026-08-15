@@ -71,6 +71,16 @@ public interface IPlatformUnitOfWork
     IGenericRepository<Adjustment> Adjustments { get; }
 
     /// <summary>
+    /// Gets the repository instance for WorkflowDefinitions.
+    /// </summary>
+    IGenericRepository<WorkflowDefinition> WorkflowDefinitions { get; }
+
+    /// <summary>
+    /// Gets the repository instance for WorkflowExecutions.
+    /// </summary>
+    IGenericRepository<WorkflowExecution> WorkflowExecutions { get; }
+
+    /// <summary>
     /// Commits all changes made in this unit of work to the database.
     /// </summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

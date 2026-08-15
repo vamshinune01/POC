@@ -56,6 +56,8 @@ public class RestaurantBotPOCDbContext : DbContext
     public DbSet<Invoice> Invoices => Set<Invoice>();
     public DbSet<InvoiceLine> InvoiceLines => Set<InvoiceLine>();
     public DbSet<Adjustment> Adjustments => Set<Adjustment>();
+    public DbSet<WorkflowDefinition> WorkflowDefinitions => Set<WorkflowDefinition>();
+    public DbSet<WorkflowExecution> WorkflowExecutions => Set<WorkflowExecution>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
