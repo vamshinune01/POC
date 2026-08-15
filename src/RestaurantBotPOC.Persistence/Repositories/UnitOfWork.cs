@@ -38,6 +38,12 @@ public class UnitOfWork : IPlatformUnitOfWork, IRestaurantUnitOfWork
     private IGenericRepository<CustomerIssue>? _customerIssues;
     private IGenericRepository<TenantBotCredential>? _tenantBotCredentials;
     private IGenericRepository<UsageEvent>? _usageEvents;
+    private IGenericRepository<PricingPlan>? _pricingPlans;
+    private IGenericRepository<PricingPlanRate>? _pricingPlanRates;
+    private IGenericRepository<BillingPeriod>? _billingPeriods;
+    private IGenericRepository<Invoice>? _invoices;
+    private IGenericRepository<InvoiceLine>? _invoiceLines;
+    private IGenericRepository<Adjustment>? _adjustments;
     private IGenericRepository<RestaurantTenantSettings>? _restaurantTenantSettings;
 
     public UnitOfWork(RestaurantBotPOCDbContext context)
@@ -84,6 +90,18 @@ public class UnitOfWork : IPlatformUnitOfWork, IRestaurantUnitOfWork
     public IGenericRepository<TenantBotCredential> TenantBotCredentials => _tenantBotCredentials ??= new GenericRepository<TenantBotCredential>(_context);
 
     public IGenericRepository<UsageEvent> UsageEvents => _usageEvents ??= new GenericRepository<UsageEvent>(_context);
+
+    public IGenericRepository<PricingPlan> PricingPlans => _pricingPlans ??= new GenericRepository<PricingPlan>(_context);
+
+    public IGenericRepository<PricingPlanRate> PricingPlanRates => _pricingPlanRates ??= new GenericRepository<PricingPlanRate>(_context);
+
+    public IGenericRepository<BillingPeriod> BillingPeriods => _billingPeriods ??= new GenericRepository<BillingPeriod>(_context);
+
+    public IGenericRepository<Invoice> Invoices => _invoices ??= new GenericRepository<Invoice>(_context);
+
+    public IGenericRepository<InvoiceLine> InvoiceLines => _invoiceLines ??= new GenericRepository<InvoiceLine>(_context);
+
+    public IGenericRepository<Adjustment> Adjustments => _adjustments ??= new GenericRepository<Adjustment>(_context);
 
     public IGenericRepository<RestaurantTenantSettings> RestaurantTenantSettings => _restaurantTenantSettings ??= new GenericRepository<RestaurantTenantSettings>(_context);
 

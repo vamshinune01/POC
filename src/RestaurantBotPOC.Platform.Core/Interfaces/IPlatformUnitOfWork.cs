@@ -41,6 +41,36 @@ public interface IPlatformUnitOfWork
     IGenericRepository<UsageEvent> UsageEvents { get; }
 
     /// <summary>
+    /// Gets the repository instance for PricingPlans.
+    /// </summary>
+    IGenericRepository<PricingPlan> PricingPlans { get; }
+
+    /// <summary>
+    /// Gets the repository instance for PricingPlanRates.
+    /// </summary>
+    IGenericRepository<PricingPlanRate> PricingPlanRates { get; }
+
+    /// <summary>
+    /// Gets the repository instance for BillingPeriods.
+    /// </summary>
+    IGenericRepository<BillingPeriod> BillingPeriods { get; }
+
+    /// <summary>
+    /// Gets the repository instance for Invoices.
+    /// </summary>
+    IGenericRepository<Invoice> Invoices { get; }
+
+    /// <summary>
+    /// Gets the repository instance for InvoiceLines.
+    /// </summary>
+    IGenericRepository<InvoiceLine> InvoiceLines { get; }
+
+    /// <summary>
+    /// Gets the repository instance for Adjustments.
+    /// </summary>
+    IGenericRepository<Adjustment> Adjustments { get; }
+
+    /// <summary>
     /// Commits all changes made in this unit of work to the database.
     /// </summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

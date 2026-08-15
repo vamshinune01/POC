@@ -86,6 +86,13 @@ public class TenantConfiguration : IEntityTypeConfiguration<Tenant>
             .HasForeignKey(m => m.TenantId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        // Optional pricing plan assignment (Billing, Phase 3 Step 5.2)
+        builder.HasOne<PricingPlan>()
+            .WithMany()
+            .HasForeignKey(t => t.PricingPlanId)
+            .OnDelete(DeleteBehavior.Restrict)
+            .IsRequired(false);
+
         // Apply soft delete query filter
         builder.HasQueryFilter(t => !t.IsDeleted);
     }

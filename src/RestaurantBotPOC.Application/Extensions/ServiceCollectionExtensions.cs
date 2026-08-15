@@ -38,6 +38,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITenantService, TenantService>();
         services.AddScoped<IBotCredentialService, BotCredentialService>();
         services.AddScoped<IUsageMeter, UsageMeter>();
+        services.AddScoped<IBillingService, BillingService>();
 
         return services;
     }

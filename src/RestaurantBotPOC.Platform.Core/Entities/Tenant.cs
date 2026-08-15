@@ -105,6 +105,11 @@ public class Tenant : AuditableEntity
     public bool IsActive { get; set; }
 
     /// <summary>
+    /// Gets or sets the pricing plan this tenant is billed against, if assigned.
+    /// </summary>
+    public Guid? PricingPlanId { get; set; }
+
+    /// <summary>
     /// Gets or sets the collection of users belonging to this tenant.
     /// </summary>
     public ICollection<TenantMembership> TenantMemberships { get; set; } = new List<TenantMembership>();
