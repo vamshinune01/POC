@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Platform.Core.Entities;
 
 namespace RestaurantBotPOC.Persistence.Configurations;
@@ -79,6 +80,11 @@ public class TenantConfiguration : IEntityTypeConfiguration<Tenant>
             .IsRequired()
             .HasMaxLength(20)
             .HasDefaultValue("Active");
+
+        builder.Property(t => t.IndustryId)
+            .IsRequired()
+            .HasMaxLength(50)
+            .HasDefaultValue(IndustryIds.Restaurant);
 
         builder.Property(t => t.IsOpen)
             .IsRequired()

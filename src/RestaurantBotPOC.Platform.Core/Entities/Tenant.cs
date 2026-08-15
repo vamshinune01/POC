@@ -1,3 +1,4 @@
+using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Platform.Core.Common;
 
 namespace RestaurantBotPOC.Platform.Core.Entities;
@@ -121,6 +122,12 @@ public class Tenant : AuditableEntity
     /// Gets or sets the status of the tenant (Pending, Active, Suspended, Deactivated).
     /// </summary>
     public string Status { get; set; } = "Active";
+
+    /// <summary>
+    /// Gets or sets the industry module this tenant belongs to. A controlled string identifier
+    /// (see <see cref="IndustryIds"/>), not an enum, so new industries don't require redeployment.
+    /// </summary>
+    public string IndustryId { get; set; } = IndustryIds.Restaurant;
 
     /// <summary>
     /// Gets or sets a value indicating whether the tenant profile is active.

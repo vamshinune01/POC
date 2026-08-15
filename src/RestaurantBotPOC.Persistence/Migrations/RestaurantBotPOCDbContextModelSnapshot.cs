@@ -606,7 +606,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("Orders", (string)null);
+                    b.ToTable("Orders");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.OrderItem", b =>
@@ -649,7 +649,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.ToTable("OrderItems", (string)null);
+                    b.ToTable("OrderItems");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.OrderItemAddOn", b =>
@@ -676,7 +676,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("OrderItemId");
 
-                    b.ToTable("OrderItemAddOns", (string)null);
+                    b.ToTable("OrderItemAddOns");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.Payment", b =>
@@ -717,7 +717,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.HasIndex("OrderId")
                         .IsUnique();
 
-                    b.ToTable("Payments", (string)null);
+                    b.ToTable("Payments");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.RestaurantCustomer", b =>
@@ -834,7 +834,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("TenantPhoneMappings", (string)null);
+                    b.ToTable("TenantPhoneMappings");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Platform.Core.Entities.Role", b =>
@@ -930,6 +930,13 @@ namespace RestaurantBotPOC.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<string>("IndustryId")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasDefaultValue("restaurant");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
