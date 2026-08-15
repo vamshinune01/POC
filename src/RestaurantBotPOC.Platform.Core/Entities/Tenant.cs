@@ -79,36 +79,6 @@ public class Tenant : AuditableEntity
     public string? BannerUrl { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether customer pickup ordering is enabled.
-    /// Restaurant-specific - scheduled to move to RestaurantTenantSettings in Stage 4.
-    /// </summary>
-    public bool PickupEnabled { get; set; }
-
-    /// <summary>
-    /// Gets or sets the default food preparation time for pickup orders in minutes.
-    /// Restaurant-specific - scheduled to move to RestaurantTenantSettings in Stage 4.
-    /// </summary>
-    public int PickupPreparationTimeMinutes { get; set; }
-
-    /// <summary>
-    /// Gets or sets the JSON string defining business hours.
-    /// Restaurant-specific - scheduled to move to RestaurantTenantSettings in Stage 4.
-    /// </summary>
-    public string? BusinessHoursJson { get; set; }
-
-    /// <summary>
-    /// Gets or sets the cancellation grace period window in minutes.
-    /// Restaurant-specific - scheduled to move to RestaurantTenantSettings in Stage 4.
-    /// </summary>
-    public int CancellationWindowMinutes { get; set; } = 2;
-
-    /// <summary>
-    /// Gets or sets the sales tax percentage.
-    /// Restaurant-specific - scheduled to move to RestaurantTenantSettings in Stage 4.
-    /// </summary>
-    public decimal TaxPercentage { get; set; }
-
-    /// <summary>
     /// Gets or sets the currency code (e.g. USD, EUR).
     /// </summary>
     public string Currency { get; set; } = string.Empty;
@@ -133,18 +103,6 @@ public class Tenant : AuditableEntity
     /// Gets or sets a value indicating whether the tenant profile is active.
     /// </summary>
     public bool IsActive { get; set; }
-
-    /// <summary>
-    /// Gets or sets a value indicating whether the tenant is currently open and accepting orders.
-    /// Restaurant-specific - scheduled to move to RestaurantTenantSettings in Stage 4.
-    /// </summary>
-    public bool IsOpen { get; set; } = true;
-
-    /// <summary>
-    /// Gets or sets a message shown to customers when the tenant is closed.
-    /// Restaurant-specific - scheduled to move to RestaurantTenantSettings in Stage 4.
-    /// </summary>
-    public string? ClosedMessage { get; set; }
 
     /// <summary>
     /// Gets or sets the collection of users belonging to this tenant.

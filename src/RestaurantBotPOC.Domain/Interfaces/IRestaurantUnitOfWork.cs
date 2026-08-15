@@ -82,6 +82,11 @@ public interface IRestaurantUnitOfWork : IDisposable
     IGenericRepository<CustomerIssue> CustomerIssues { get; }
 
     /// <summary>
+    /// Gets the repository instance for RestaurantTenantSettings.
+    /// </summary>
+    IGenericRepository<RestaurantTenantSettings> RestaurantTenantSettings { get; }
+
+    /// <summary>
     /// Commits all changes made in this unit of work to the database.
     /// </summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

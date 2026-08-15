@@ -79,9 +79,6 @@ public static class DatabaseSeeder
                     City = "Dallas",
                     State = "Texas",
                     Country = "USA",
-                    PickupEnabled = true,
-                    PickupPreparationTimeMinutes = 20,
-                    TaxPercentage = 8.25m,
                     Currency = "USD",
                     TimeZone = "Central Standard Time",
                     IsActive = true,
@@ -89,7 +86,18 @@ public static class DatabaseSeeder
                     CreatedBy = "System Seeder"
                 };
 
+                var restaurantSettings = new RestaurantTenantSettings
+                {
+                    TenantId = demoRestaurantId,
+                    PickupEnabled = true,
+                    PickupPreparationTimeMinutes = 20,
+                    TaxPercentage = 8.25m,
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedBy = "System Seeder"
+                };
+
                 await context.Tenants.AddAsync(restaurant);
+                await context.RestaurantTenantSettings.AddAsync(restaurantSettings);
                 await context.SaveChangesAsync();
             }
 

@@ -520,6 +520,8 @@ public class BotOrderingService : IBotOrderingService
                 new List<string> { "Tenant not found." });
         }
 
+        var settings = (await _unitOfWork.RestaurantTenantSettings.FindAsync(s => s.TenantId == tenantId)).FirstOrDefault();
+
         var response = new BotTenantResponse
         {
             Id = restaurant.Id,
@@ -529,9 +531,9 @@ public class BotOrderingService : IBotOrderingService
             Address = string.IsNullOrEmpty(restaurant.AddressLine1)
                 ? ""
                 : $"{restaurant.AddressLine1}, {restaurant.City}, {restaurant.State} {restaurant.PostalCode}",
-            BusinessHours = restaurant.BusinessHoursJson,
-            IsOpen = restaurant.IsOpen,
-            ClosedMessage = restaurant.ClosedMessage
+            BusinessHours = settings?.BusinessHoursJson,
+            IsOpen = settings?.IsOpen ?? true,
+            ClosedMessage = settings?.ClosedMessage
         };
 
         return ApiResponse<BotTenantResponse>.SuccessResponse(response);

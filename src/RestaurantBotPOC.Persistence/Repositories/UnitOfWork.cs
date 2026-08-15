@@ -37,6 +37,7 @@ public class UnitOfWork : IPlatformUnitOfWork, IRestaurantUnitOfWork
     private IGenericRepository<CustomerOtp>? _customerOtps;
     private IGenericRepository<CustomerIssue>? _customerIssues;
     private IGenericRepository<TenantBotCredential>? _tenantBotCredentials;
+    private IGenericRepository<RestaurantTenantSettings>? _restaurantTenantSettings;
 
     public UnitOfWork(RestaurantBotPOCDbContext context)
     {
@@ -80,6 +81,8 @@ public class UnitOfWork : IPlatformUnitOfWork, IRestaurantUnitOfWork
     public IGenericRepository<CustomerIssue> CustomerIssues => _customerIssues ??= new GenericRepository<CustomerIssue>(_context);
 
     public IGenericRepository<TenantBotCredential> TenantBotCredentials => _tenantBotCredentials ??= new GenericRepository<TenantBotCredential>(_context);
+
+    public IGenericRepository<RestaurantTenantSettings> RestaurantTenantSettings => _restaurantTenantSettings ??= new GenericRepository<RestaurantTenantSettings>(_context);
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

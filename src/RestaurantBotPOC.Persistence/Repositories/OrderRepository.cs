@@ -50,9 +50,9 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
     public async Task<(IReadOnlyList<Order> Orders, int TotalCount)> GetByRestaurantWithFilterAsync(
         Guid tenantId, OrderStatus? statusFilter, int pageNumber, int pageSize)
     {
-        var cancellationWindow = await Context.Tenants
-            .Where(t => t.Id == tenantId)
-            .Select(t => t.CancellationWindowMinutes)
+        var cancellationWindow = await Context.RestaurantTenantSettings
+            .Where(s => s.TenantId == tenantId)
+            .Select(s => s.CancellationWindowMinutes)
             .FirstOrDefaultAsync();
 
         if (cancellationWindow <= 0) cancellationWindow = 2;
@@ -86,9 +86,9 @@ public class OrderRepository : GenericRepository<Order>, IOrderRepository
     public async Task<IReadOnlyList<Order>> GetSalesReportAsync(
         Guid tenantId, DateTime fromDate, DateTime toDate)
     {
-        var cancellationWindow = await Context.Tenants
-            .Where(t => t.Id == tenantId)
-            .Select(t => t.CancellationWindowMinutes)
+        var cancellationWindow = await Context.RestaurantTenantSettings
+            .Where(s => s.TenantId == tenantId)
+            .Select(s => s.CancellationWindowMinutes)
             .FirstOrDefaultAsync();
 
         if (cancellationWindow <= 0) cancellationWindow = 2;

@@ -43,6 +43,8 @@ public class DashboardService : IDashboardService
                 new List<string> { "Tenant not found." });
         }
 
+        var settings = (await _unitOfWork.RestaurantTenantSettings.FindAsync(s => s.TenantId == tenantId)).FirstOrDefault();
+
         var today = DateTime.UtcNow.Date;
         var tomorrow = today.AddDays(1);
 
@@ -56,8 +58,8 @@ public class DashboardService : IDashboardService
         {
             TenantId = restaurant.Id,
             RestaurantName = restaurant.Name,
-            IsOpen = restaurant.IsOpen,
-            ClosedMessage = restaurant.ClosedMessage,
+            IsOpen = settings?.IsOpen ?? true,
+            ClosedMessage = settings?.ClosedMessage,
             TotalOrdersToday = todaysOrders.Count,
             NewOrdersCount = todaysOrders.Count(o => o.OrderStatus == OrderStatus.New),
             AcceptedOrdersCount = todaysOrders.Count(o => o.OrderStatus == OrderStatus.Accepted),
@@ -195,12 +197,19 @@ public class DashboardService : IDashboardService
                 new List<string> { "Tenant not found." });
         }
 
-        restaurant.IsOpen = isOpen;
-        restaurant.ClosedMessage = isOpen ? null : closedMessage;
-        restaurant.ModifiedDate = DateTime.UtcNow;
-        restaurant.ModifiedBy = "DashboardSystem";
+        var settings = (await _unitOfWork.RestaurantTenantSettings.FindAsync(s => s.TenantId == tenantId)).FirstOrDefault();
+        if (settings == null)
+        {
+            return ApiResponse<DashboardSummaryDto>.FailureResponse(
+                new List<string> { "Tenant not found." });
+        }
 
-        _tenantRepository.Update(restaurant);
+        settings.IsOpen = isOpen;
+        settings.ClosedMessage = isOpen ? null : closedMessage;
+        settings.ModifiedDate = DateTime.UtcNow;
+        settings.ModifiedBy = "DashboardSystem";
+
+        _unitOfWork.RestaurantTenantSettings.Update(settings);
         await _unitOfWork.SaveChangesAsync();
 
         _logger.LogInformation(

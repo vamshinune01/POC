@@ -101,6 +101,13 @@ public class OrderService : IOrderService
                 new List<string> { "Associated restaurant is missing or inactive." });
         }
 
+        var settings = (await _unitOfWork.RestaurantTenantSettings.FindAsync(s => s.TenantId == cart.TenantId)).FirstOrDefault();
+        if (settings == null)
+        {
+            return ApiResponse<OrderResponse>.FailureResponse(
+                new List<string> { "Associated restaurant is missing or inactive." });
+        }
+
         // OTP Gate verification check
         var verifiedOtps = await _unitOfWork.CustomerOtps.FindAsync(o => 
             o.PhoneNumber == customer.PhoneNumber && 
@@ -118,11 +125,11 @@ public class OrderService : IOrderService
         }
 
         // 3. Guard: Tenant must be open to accept new orders
-        if (!restaurant.IsOpen)
+        if (!settings.IsOpen)
         {
-            var closedMsg = string.IsNullOrWhiteSpace(restaurant.ClosedMessage)
+            var closedMsg = string.IsNullOrWhiteSpace(settings.ClosedMessage)
                 ? "The restaurant is currently closed and not accepting new orders."
-                : $"Tenant is currently closed: {restaurant.ClosedMessage}";
+                : $"Tenant is currently closed: {settings.ClosedMessage}";
             _logger.LogWarning(
                 "Checkout blocked — Tenant {TenantId} is closed. RestaurantCustomer {RestaurantCustomerId}",
                 cart.TenantId, request.RestaurantCustomerId);
@@ -210,7 +217,7 @@ public class OrderService : IOrderService
         }
 
         // Calculate tax based on restaurant settings
-        decimal taxRate = restaurant.TaxPercentage / 100.0m;
+        decimal taxRate = settings.TaxPercentage / 100.0m;
         decimal taxAmount = Math.Round((subtotal + addOnsTotal) * taxRate, 2);
         decimal totalAmount = subtotal + addOnsTotal + taxAmount;
 

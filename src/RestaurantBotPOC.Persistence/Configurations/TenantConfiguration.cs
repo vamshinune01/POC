@@ -59,16 +59,6 @@ public class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.Property(t => t.BannerUrl)
             .HasMaxLength(500);
 
-        builder.Property(t => t.BusinessHoursJson)
-            .HasMaxLength(2000);
-
-        builder.Property(t => t.CancellationWindowMinutes)
-            .IsRequired()
-            .HasDefaultValue(2);
-
-        builder.Property(t => t.TaxPercentage)
-            .HasColumnType("decimal(18,2)");
-
         builder.Property(t => t.Currency)
             .IsRequired()
             .HasMaxLength(10);
@@ -85,13 +75,6 @@ public class TenantConfiguration : IEntityTypeConfiguration<Tenant>
             .IsRequired()
             .HasMaxLength(50)
             .HasDefaultValue(IndustryIds.Restaurant);
-
-        builder.Property(t => t.IsOpen)
-            .IsRequired()
-            .HasDefaultValue(true);
-
-        builder.Property(t => t.ClosedMessage)
-            .HasMaxLength(500);
 
         // Unique constraint on Tenant Name and Slug
         builder.HasIndex(t => t.Name).IsUnique();

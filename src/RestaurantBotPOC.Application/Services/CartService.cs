@@ -249,8 +249,8 @@ public class CartService : ICartService
                 new List<string> { "No active cart found for this customer." });
         }
 
-        var restaurant = await _tenantRepository.GetByIdAsync(cart.TenantId);
-        var taxPercentage = restaurant?.TaxPercentage ?? 0m;
+        var settings = (await _unitOfWork.RestaurantTenantSettings.FindAsync(s => s.TenantId == cart.TenantId)).FirstOrDefault();
+        var taxPercentage = settings?.TaxPercentage ?? 0m;
 
         var dto = _mapper.Map<CartDto>(cart);
         dto.TaxPercentage = taxPercentage;

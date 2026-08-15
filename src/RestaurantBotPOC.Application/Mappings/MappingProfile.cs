@@ -30,6 +30,16 @@ public class MappingProfile : Profile
         CreateMap<UpdateTenantRequest, Tenant>()
             .ForMember(dest => dest.Id, opt => opt.Ignore());
 
+        // RestaurantTenantSettings carries the industry-specific Tenant fields (Phase 2 Stage 4).
+        // Property-name matches handle the 4 fields shared with the Tenant DTOs; the rest of each
+        // DTO/entity has no matching member on the other side and AutoMapper ignores it.
+        CreateMap<RestaurantTenantSettings, TenantDto>();
+        CreateMap<RestaurantTenantSettings, TenantResponse>();
+        CreateMap<CreateTenantRequest, RestaurantTenantSettings>();
+        CreateMap<UpdateTenantRequest, RestaurantTenantSettings>()
+            .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ForMember(dest => dest.TenantId, opt => opt.Ignore());
+
         // MenuCategory mappings
         CreateMap<MenuCategory, MenuCategoryDto>().ReverseMap();
         CreateMap<CreateMenuCategoryRequest, MenuCategory>();
