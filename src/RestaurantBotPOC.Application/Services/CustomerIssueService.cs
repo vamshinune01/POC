@@ -19,15 +19,18 @@ public class CustomerIssueService : ICustomerIssueService
     private readonly IUnitOfWork _unitOfWork;
     private readonly INotificationService _notificationService;
     private readonly ILogger<CustomerIssueService> _logger;
+    private readonly ITenantContext _tenantContext;
 
     public CustomerIssueService(
         IUnitOfWork unitOfWork,
         INotificationService notificationService,
-        ILogger<CustomerIssueService> logger)
+        ILogger<CustomerIssueService> logger,
+        ITenantContext tenantContext)
     {
         _unitOfWork = unitOfWork;
         _notificationService = notificationService;
         _logger = logger;
+        _tenantContext = tenantContext;
     }
 
     /// <inheritdoc />
@@ -40,6 +43,20 @@ public class CustomerIssueService : ICustomerIssueService
                 Success = false,
                 Message = "Phone number and issue description are required."
             };
+        }
+
+        // Anonymous customer-facing endpoint: tenant isn't known yet. Resolve it from the order
+        // itself, bypassing the tenant filter deliberately for this one lookup.
+        if (!_tenantContext.TenantId.HasValue)
+        {
+            var matches = await _unitOfWork.Orders.FindIgnoringTenantScopeAsync(o => o.Id == orderId && !o.IsDeleted);
+            var match = matches.FirstOrDefault();
+            if (match == null)
+            {
+                return new BaseResponse { Success = false, Message = "Order not found." };
+            }
+
+            _tenantContext.SetTenantId(match.TenantId);
         }
 
         // 1. Fetch order with customer details to verify ownership

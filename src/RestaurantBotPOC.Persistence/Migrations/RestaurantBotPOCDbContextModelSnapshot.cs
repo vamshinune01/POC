@@ -971,6 +971,58 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("Tenants", (string)null);
                 });
 
+            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.TenantBotCredential", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("KeyHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Active");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KeyHash")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("TenantBotCredentials", (string)null);
+                });
+
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.TenantMembership", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1217,14 +1269,12 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.HasOne("RestaurantBotPOC.Domain.Entities.AddOn", "AddOn")
                         .WithMany()
                         .HasForeignKey("AddOnId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("RestaurantBotPOC.Domain.Entities.CartItem", "CartItem")
                         .WithMany("CartItemAddOns")
                         .HasForeignKey("CartItemId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("AddOn");
 
@@ -1296,14 +1346,12 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.HasOne("RestaurantBotPOC.Domain.Entities.AddOn", "AddOn")
                         .WithMany("MenuItemAddOns")
                         .HasForeignKey("AddOnId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("RestaurantBotPOC.Domain.Entities.MenuItem", "MenuItem")
                         .WithMany("MenuItemAddOns")
                         .HasForeignKey("MenuItemId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("AddOn");
 
@@ -1315,8 +1363,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.HasOne("RestaurantBotPOC.Domain.Entities.MenuItem", "MenuItem")
                         .WithMany("MenuItemSpiceLevels")
                         .HasForeignKey("MenuItemId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("RestaurantBotPOC.Domain.Entities.SpiceLevel", "SpiceLevel")
                         .WithMany("MenuItemSpiceLevels")
@@ -1353,14 +1400,12 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.HasOne("RestaurantBotPOC.Domain.Entities.MenuItem", "MenuItem")
                         .WithMany()
                         .HasForeignKey("MenuItemId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("RestaurantBotPOC.Domain.Entities.Order", "Order")
                         .WithMany("OrderItems")
                         .HasForeignKey("OrderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("MenuItem");
 
@@ -1383,8 +1428,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.HasOne("RestaurantBotPOC.Domain.Entities.Order", "Order")
                         .WithOne("Payment")
                         .HasForeignKey("RestaurantBotPOC.Domain.Entities.Payment", "OrderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Order");
                 });
@@ -1396,6 +1440,16 @@ namespace RestaurantBotPOC.Persistence.Migrations
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.TenantBotCredential", b =>
+                {
+                    b.HasOne("RestaurantBotPOC.Domain.Entities.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Tenant");
                 });

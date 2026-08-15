@@ -123,7 +123,7 @@ try
 
     // 7. Request pipeline configuration
     app.UseMiddleware<ExceptionMiddleware>();
-    app.UseMiddleware<BotApiKeyMiddleware>();
+    app.UseMiddleware<BotCredentialResolutionMiddleware>();
 
     app.UseRouting();
     app.UseMiddleware<TenantResolutionMiddleware>();

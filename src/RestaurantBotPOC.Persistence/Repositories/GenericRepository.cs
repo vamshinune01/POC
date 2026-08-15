@@ -35,6 +35,11 @@ public class GenericRepository<T> : IGenericRepository<T> where T : BaseEntity
         return await DbSet.Where(predicate).ToListAsync();
     }
 
+    public virtual async Task<IReadOnlyList<T>> FindIgnoringTenantScopeAsync(Expression<Func<T, bool>> predicate)
+    {
+        return await DbSet.IgnoreQueryFilters().Where(predicate).ToListAsync();
+    }
+
     public virtual async Task<(IReadOnlyList<T> Items, int TotalCount)> GetPagedAsync(
         int pageNumber,
         int pageSize,

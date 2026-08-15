@@ -45,6 +45,7 @@ public class RestaurantBotPOCDbContext : DbContext
     public DbSet<TenantPhoneMapping> TenantPhoneMappings => Set<TenantPhoneMapping>();
     public DbSet<CustomerOtp> CustomerOtps => Set<CustomerOtp>();
     public DbSet<CustomerIssue> CustomerIssues => Set<CustomerIssue>();
+    public DbSet<TenantBotCredential> TenantBotCredentials => Set<TenantBotCredential>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -69,27 +70,24 @@ public class RestaurantBotPOCDbContext : DbContext
                 filterBody = System.Linq.Expressions.Expression.Not(isDeletedMember);
             }
 
-            // 2. Tenant filter: CurrentTenantId == null || x.TenantId == CurrentTenantId
+            // 2. Tenant filter: x.TenantId == CurrentTenantId.
+            // Deliberately fails closed: when CurrentTenantId is null (no tenant context
+            // established for this request/job), (Guid?)x.TenantId == null is never true for
+            // any row, so the query returns nothing rather than every tenant's data. Code that
+            // legitimately needs to query before tenant context exists (e.g. resolving which
+            // tenant owns a dialed phone number or a bot credential) must call
+            // FindIgnoringTenantScopeAsync explicitly instead of relying on this filter.
             if (tenantIdProp != null && tenantIdProp.ClrType == typeof(Guid))
             {
                 var tenantIdMember = System.Linq.Expressions.Expression.Property(parameter, "TenantId");
                 var tenantIdValue = System.Linq.Expressions.Expression.Property(
-                    System.Linq.Expressions.Expression.Constant(this), 
+                    System.Linq.Expressions.Expression.Constant(this),
                     nameof(CurrentTenantId)
                 );
 
                 // x.TenantId == CurrentTenantId (convert left side to Guid? to match nullable CurrentTenantId)
                 var nullableTenantIdMember = System.Linq.Expressions.Expression.Convert(tenantIdMember, typeof(Guid?));
-                var tenantIdComparison = System.Linq.Expressions.Expression.Equal(nullableTenantIdMember, tenantIdValue);
-
-                // CurrentTenantId == null
-                var tenantIdNullComparison = System.Linq.Expressions.Expression.Equal(
-                    tenantIdValue,
-                    System.Linq.Expressions.Expression.Constant(null, typeof(Guid?))
-                );
-
-                // CurrentTenantId == null || x.TenantId == CurrentTenantId
-                var tenantFilter = System.Linq.Expressions.Expression.OrElse(tenantIdNullComparison, tenantIdComparison);
+                var tenantFilter = System.Linq.Expressions.Expression.Equal(nullableTenantIdMember, tenantIdValue);
 
                 if (filterBody == null)
                 {

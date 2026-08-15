@@ -194,7 +194,25 @@ public class AuthorizeTenantAttribute : Attribute, IAsyncActionFilter
             return;
         }
 
-        // 4. Validate user is assigned to this tenant via claims
+        // Establish tenant context for the rest of this request. A user belonging to multiple
+        // tenants (frozen architecture 2.1) has no context set by TenantResolutionMiddleware -
+        // this is the first point their resolved tenant becomes authoritative, and every
+        // repository query for the remainder of the request (including this filter's own checks
+        // below) depends on it now that the tenant query filter fails closed.
+        tenantContext.SetTenantId(tenantId.Value);
+
+        var unitOfWork = httpContext.RequestServices.GetRequiredService<IUnitOfWork>();
+
+        // 4. Validate the tenant itself is active - a valid JWT must not grant continued access
+        // to a suspended/deactivated tenant.
+        var tenantRecord = await unitOfWork.Tenants.GetByIdAsync(tenantId.Value);
+        if (tenantRecord == null || tenantRecord.IsDeleted || tenantRecord.Status != "Active")
+        {
+            context.Result = new ObjectResult(new { success = false, message = "Access denied. This restaurant's account is not active." }) { StatusCode = 403 };
+            return;
+        }
+
+        // 5. Validate user is assigned to this tenant via claims
         var tenantClaims = user.FindAll("tenant_id").Select(c => c.Value).ToList();
         if (!tenantClaims.Contains(tenantId.Value.ToString()))
         {
@@ -202,8 +220,7 @@ public class AuthorizeTenantAttribute : Attribute, IAsyncActionFilter
             return;
         }
 
-        // 5. Validate dynamic membership status and roles inside the database
-        var unitOfWork = httpContext.RequestServices.GetRequiredService<IUnitOfWork>();
+        // 6. Validate dynamic membership status and roles inside the database
         var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (!Guid.TryParse(userIdClaim, out var userId))
         {
@@ -224,7 +241,7 @@ public class AuthorizeTenantAttribute : Attribute, IAsyncActionFilter
             return;
         }
 
-        // 6. Check context role match if roles specified
+        // 7. Check context role match if roles specified
         if (!string.IsNullOrWhiteSpace(Roles))
         {
             var allowedRoles = Roles.Split(',').Select(r => r.Trim());

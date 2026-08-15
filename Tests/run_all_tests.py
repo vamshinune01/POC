@@ -17,9 +17,10 @@ import test_tenant_isolation
 import test_customer_issues
 import test_matrix
 import test_business_flows
+import test_suspended_tenant
 
 base_url = "http://localhost:5041"
-bot_api_key = "restaurantbot-demo-key"
+bot_api_key = "9b29cd72a8294f18f1fce462ff1c9bd9da693b494ebaf13051041f0b3a8533ec"  # demo shared-gateway TenantBotCredential
 
 # Seeded credentials
 owner_email = "owner@tenantbot.com"
@@ -145,7 +146,12 @@ def main():
     flow_p, flow_f, flow_res = test_business_flows.run_tests(base_url, token, admin_token, tenant_id, menu_item_id, spice_level_id, addon_id)
     total_passed += flow_p
     total_failed += flow_f
-    
+
+    # 14. Suspended Tenant Enforcement Tests
+    susp_p, susp_f, susp_res = test_suspended_tenant.run_tests(base_url, admin_token, bot_api_key)
+    total_passed += susp_p
+    total_failed += susp_f
+
     print("\n=================================")
     print("RestaurantBotPOC API Test Suite")
     print("=================================\n")
@@ -164,7 +170,8 @@ def main():
     print(f"Customer Issues         {'PASS' if issue_f == 0 else 'FAIL'} {issue_p}/{issue_p + issue_f}")
     print(f"Matrix Scenarios        {'PASS' if matrix_f == 0 else 'FAIL'} {matrix_p}/{matrix_p + matrix_f}")
     print(f"Business Flows          {'PASS' if flow_f == 0 else 'FAIL'} {flow_p}/{flow_p + flow_f}")
-    
+    print(f"Suspended Tenant        {'PASS' if susp_f == 0 else 'FAIL'} {susp_p}/{susp_p + susp_f}")
+
     print("\n---------------------------------")
     print(f"TOTAL: {total_passed} TESTS PASSED")
     print(f"       {total_failed} FAILED")
@@ -173,7 +180,7 @@ def main():
     # Print details of any failures
     if total_failed > 0:
         print("\n!!! FAILURE DETAILS !!!")
-        for suite, res in [("Auth", auth_res), ("Tenant", rest_res), ("Menu", menu_res), ("Cart", cart_res), ("Orders", order_res), ("Dashboard", dash_res), ("Bot", bot_res), ("Multitenancy", multi_res), ("OTP Flow", otp_res), ("Isolation", iso_res), ("Issues", issue_res), ("Matrix Scenarios", matrix_res), ("Business Flows", flow_res)]:
+        for suite, res in [("Auth", auth_res), ("Tenant", rest_res), ("Menu", menu_res), ("Cart", cart_res), ("Orders", order_res), ("Dashboard", dash_res), ("Bot", bot_res), ("Multitenancy", multi_res), ("OTP Flow", otp_res), ("Isolation", iso_res), ("Issues", issue_res), ("Matrix Scenarios", matrix_res), ("Business Flows", flow_res), ("Suspended Tenant", susp_res)]:
             for name, success, err in res:
                 if not success:
                     print(f"[{suite}] {name} failed: {err}")

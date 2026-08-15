@@ -17,11 +17,30 @@ public class OtpService : IOtpService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<OtpService> _logger;
+    private readonly ITenantContext _tenantContext;
 
-    public OtpService(IUnitOfWork unitOfWork, ILogger<OtpService> logger)
+    public OtpService(IUnitOfWork unitOfWork, ILogger<OtpService> logger, ITenantContext tenantContext)
     {
         _unitOfWork = unitOfWork;
         _logger = logger;
+        _tenantContext = tenantContext;
+    }
+
+    /// <summary>
+    /// If tenant context isn't already established, sets it from the given (client-supplied)
+    /// tenant id - this AllowAnonymous flow has no other way to learn the tenant. If context IS
+    /// already established, verifies the requested id matches rather than letting a
+    /// client-supplied id override it.
+    /// </summary>
+    private bool EnsureRequestedTenantMatchesContext(Guid requestedTenantId)
+    {
+        if (!_tenantContext.TenantId.HasValue)
+        {
+            _tenantContext.SetTenantId(requestedTenantId);
+            return true;
+        }
+
+        return _tenantContext.TenantId.Value == requestedTenantId;
     }
 
     /// <inheritdoc />
@@ -46,6 +65,16 @@ public class OtpService : IOtpService
                 Success = false,
                 Message = "Validation failed.",
                 Errors = new List<string> { "Restaurant location not found or inactive." }
+            };
+        }
+
+        if (!EnsureRequestedTenantMatchesContext(tenantId))
+        {
+            return new BaseResponse
+            {
+                Success = false,
+                Message = "Validation failed.",
+                Errors = new List<string> { "Tenant mismatch." }
             };
         }
 
@@ -99,6 +128,11 @@ public class OtpService : IOtpService
         if (string.IsNullOrWhiteSpace(phoneNumber) || string.IsNullOrWhiteSpace(code))
         {
             return ApiResponse<string>.FailureResponse(new List<string> { "Phone number and OTP code are required." });
+        }
+
+        if (!EnsureRequestedTenantMatchesContext(tenantId))
+        {
+            return ApiResponse<string>.FailureResponse(new List<string> { "Tenant mismatch." });
         }
 
         CustomerOtp? otp = null;

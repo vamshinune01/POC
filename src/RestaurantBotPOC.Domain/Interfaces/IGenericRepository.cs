@@ -25,6 +25,15 @@ public interface IGenericRepository<T> where T : BaseEntity
     Task<IReadOnlyList<T>> FindAsync(Expression<Func<T, bool>> predicate);
 
     /// <summary>
+    /// Retrieves entities matching a predicate while bypassing the tenant isolation query filter.
+    /// Reserved for legitimate cases where the tenant is not yet known and must be resolved from
+    /// this query itself (e.g. dialed-number-to-tenant routing, bot credential lookup). The
+    /// predicate must include its own correctness conditions (e.g. IsDeleted) since global
+    /// filters are bypassed entirely, not just the tenant filter.
+    /// </summary>
+    Task<IReadOnlyList<T>> FindIgnoringTenantScopeAsync(Expression<Func<T, bool>> predicate);
+
+    /// <summary>
     /// Retrieves a paged lists of entities.
     /// </summary>
     Task<(IReadOnlyList<T> Items, int TotalCount)> GetPagedAsync(

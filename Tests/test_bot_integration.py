@@ -169,8 +169,11 @@ def run_tests(base_url, api_key, tenant_id, menu_item_id):
         results.append(("Test 9: Place order", False, "Skipped"))
 
     # Test 10: Order status
+    # A phone number is required here because each bot request is a fresh, unauthenticated scope -
+    # tenant context from the earlier session/start call does not carry over, and an order number
+    # alone is not a safe lookup key (order numbers are per-tenant sequences, not globally unique).
     if order_number:
-        success, code, body = request(f"{base_url}/api/bot/order/status/{order_number}", "GET", key=api_key)
+        success, code, body = request(f"{base_url}/api/bot/order/status/{order_number}?phoneNumber={unique_phone}", "GET", key=api_key)
         if success and code == 200 and body["data"]["orderNumber"] == order_number:
             passed += 1
             results.append(("Test 10: Order status", True, None))

@@ -445,6 +445,31 @@ public static class DatabaseSeeder
                 await context.TenantPhoneMappings.AddAsync(mapping);
                 await context.SaveChangesAsync();
             }
+
+            // Seed a shared-gateway bot credential (replaces the old global BotIntegration:ApiKey).
+            // TenantId is null because this credential fronts phone-routed sessions across
+            // whichever tenant a dialed number maps to, matching the existing demo phone mapping.
+            var hasBotCredentials = await context.TenantBotCredentials.IgnoreQueryFilters().AnyAsync();
+            if (!hasBotCredentials)
+            {
+                logger.LogInformation("Seeding shared-gateway bot credential...");
+                const string demoSharedGatewayKey = "9b29cd72a8294f18f1fce462ff1c9bd9da693b494ebaf13051041f0b3a8533ec";
+                var keyHash = Convert.ToHexString(
+                    System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(demoSharedGatewayKey)));
+
+                var credential = new TenantBotCredential
+                {
+                    Id = Guid.NewGuid(),
+                    TenantId = null,
+                    KeyHash = keyHash,
+                    Label = "Demo Shared Voice/IVR Gateway",
+                    Status = "Active",
+                    CreatedDate = DateTime.UtcNow,
+                    CreatedBy = "System Seeder"
+                };
+                await context.TenantBotCredentials.AddAsync(credential);
+                await context.SaveChangesAsync();
+            }
         }
         catch (Exception ex)
         {

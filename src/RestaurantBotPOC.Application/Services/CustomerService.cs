@@ -16,15 +16,18 @@ public class CustomerService : ICustomerService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly ILogger<CustomerService> _logger;
+    private readonly ITenantContext _tenantContext;
 
     public CustomerService(
         IUnitOfWork unitOfWork,
         IMapper mapper,
-        ILogger<CustomerService> _logger)
+        ILogger<CustomerService> _logger,
+        ITenantContext tenantContext)
     {
         this._unitOfWork = unitOfWork;
         this._mapper = mapper;
         this._logger = _logger;
+        this._tenantContext = tenantContext;
     }
 
     public async Task<ApiResponse<CustomerDto>> CreateAsync(CreateCustomerRequest request)
@@ -61,7 +64,24 @@ public class CustomerService : ICustomerService
 
     public async Task<ApiResponse<CustomerDto>> GetByIdAsync(Guid id)
     {
-        var customer = await _unitOfWork.Customers.GetByIdAsync(id);
+        RestaurantCustomer? customer;
+
+        if (_tenantContext.TenantId.HasValue)
+        {
+            customer = await _unitOfWork.Customers.GetByIdAsync(id);
+        }
+        else
+        {
+            // Anonymous customer-facing endpoint: tenant isn't known yet, so this bypasses the
+            // tenant filter deliberately and establishes context from the resolved customer.
+            var matches = await _unitOfWork.Customers.FindIgnoringTenantScopeAsync(c => c.Id == id && !c.IsDeleted);
+            customer = matches.FirstOrDefault();
+            if (customer != null)
+            {
+                _tenantContext.SetTenantId(customer.TenantId);
+            }
+        }
+
         if (customer == null || customer.IsDeleted)
         {
             return ApiResponse<CustomerDto>.FailureResponse(

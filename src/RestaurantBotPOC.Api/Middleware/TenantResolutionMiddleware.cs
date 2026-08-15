@@ -28,6 +28,14 @@ public class TenantResolutionMiddleware
 
     public async Task InvokeAsync(HttpContext context, ITenantContext tenantContext)
     {
+        // If tenant context is already established (e.g. by a per-tenant bot credential earlier
+        // in the pipeline), do not let a client-suppliable header/route/query value override it.
+        if (tenantContext.TenantId.HasValue)
+        {
+            await _next(context);
+            return;
+        }
+
         Guid? tenantId = null;
 
         // 1. Resolve from custom header

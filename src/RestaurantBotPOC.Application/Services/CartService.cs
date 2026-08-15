@@ -16,19 +16,84 @@ public class CartService : ICartService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly ILogger<CartService> _logger;
+    private readonly ITenantContext _tenantContext;
 
     public CartService(
         IUnitOfWork unitOfWork,
         IMapper mapper,
-        ILogger<CartService> logger)
+        ILogger<CartService> logger,
+        ITenantContext tenantContext)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _logger = logger;
+        _tenantContext = tenantContext;
+    }
+
+    /// <summary>
+    /// Ensures tenant context is established before any tenant-scoped query runs. Callers
+    /// reached through an authenticated/credentialed path (bot credential, JWT) already have
+    /// context set by the time they reach this service; anonymous customer-facing callers
+    /// (CartController) do not, so this resolves it from the customer's own record, bypassing
+    /// the tenant filter since the tenant isn't known yet.
+    /// </summary>
+    private async Task<bool> EnsureTenantContextFromCustomerAsync(Guid restaurantCustomerId)
+    {
+        if (_tenantContext.TenantId.HasValue)
+        {
+            return true;
+        }
+
+        var customers = await _unitOfWork.Customers.FindIgnoringTenantScopeAsync(
+            c => c.Id == restaurantCustomerId && !c.IsDeleted);
+        var customer = customers.FirstOrDefault();
+        if (customer == null)
+        {
+            return false;
+        }
+
+        _tenantContext.SetTenantId(customer.TenantId);
+        return true;
+    }
+
+    /// <summary>
+    /// Same as <see cref="EnsureTenantContextFromCustomerAsync"/> but resolves via a cart item's
+    /// own cart record, since CartItem itself carries no TenantId.
+    /// </summary>
+    private async Task<bool> EnsureTenantContextFromCartItemAsync(Guid cartItemId)
+    {
+        if (_tenantContext.TenantId.HasValue)
+        {
+            return true;
+        }
+
+        var cartItems = await _unitOfWork.CartItems.FindIgnoringTenantScopeAsync(
+            ci => ci.Id == cartItemId && !ci.IsDeleted);
+        var cartItem = cartItems.FirstOrDefault();
+        if (cartItem == null)
+        {
+            return false;
+        }
+
+        var carts = await _unitOfWork.Carts.FindIgnoringTenantScopeAsync(c => c.Id == cartItem.CartId && !c.IsDeleted);
+        var cart = carts.FirstOrDefault();
+        if (cart == null)
+        {
+            return false;
+        }
+
+        _tenantContext.SetTenantId(cart.TenantId);
+        return true;
     }
 
     public async Task<ApiResponse<CartDto>> AddToCartAsync(AddToCartRequest request)
     {
+        if (!await EnsureTenantContextFromCustomerAsync(request.RestaurantCustomerId))
+        {
+            return ApiResponse<CartDto>.FailureResponse(
+                new List<string> { $"RestaurantCustomer with ID {request.RestaurantCustomerId} does not exist." });
+        }
+
         // 1. Validate RestaurantCustomer
         var customer = await _unitOfWork.Customers.GetByIdAsync(request.RestaurantCustomerId);
         if (customer == null || customer.IsDeleted)
@@ -167,6 +232,12 @@ public class CartService : ICartService
 
     public async Task<ApiResponse<CartDto>> GetByCustomerIdAsync(Guid restaurantCustomerId)
     {
+        if (!await EnsureTenantContextFromCustomerAsync(restaurantCustomerId))
+        {
+            return ApiResponse<CartDto>.FailureResponse(
+                new List<string> { "No active cart found for this customer." });
+        }
+
         var cart = await _unitOfWork.Carts.GetByCustomerIdWithDetailsAsync(restaurantCustomerId);
         if (cart == null)
         {
@@ -185,6 +256,11 @@ public class CartService : ICartService
 
     public async Task<ApiResponse<CartDto>> UpdateCartItemAsync(Guid cartItemId, UpdateCartItemRequest request)
     {
+        if (!await EnsureTenantContextFromCartItemAsync(cartItemId))
+        {
+            return ApiResponse<CartDto>.FailureResponse(new List<string> { "Cart item not found." });
+        }
+
         // 1. Fetch CartItem with selected add-ons eagerly loaded
         var cartItemsResult = await _unitOfWork.CartItems.GetPagedAsync(
             1, 1, ci => ci.Id == cartItemId, null, "CartItemAddOns");
@@ -276,6 +352,11 @@ public class CartService : ICartService
 
     public async Task<ApiResponse<bool>> RemoveCartItemAsync(Guid cartItemId)
     {
+        if (!await EnsureTenantContextFromCartItemAsync(cartItemId))
+        {
+            return ApiResponse<bool>.FailureResponse(new List<string> { "Cart item not found." });
+        }
+
         var cartItem = await _unitOfWork.CartItems.GetByIdAsync(cartItemId);
         if (cartItem == null || cartItem.IsDeleted)
         {
@@ -296,6 +377,11 @@ public class CartService : ICartService
 
     public async Task<ApiResponse<bool>> ClearCartAsync(Guid restaurantCustomerId)
     {
+        if (!await EnsureTenantContextFromCustomerAsync(restaurantCustomerId))
+        {
+            return ApiResponse<bool>.FailureResponse(new List<string> { "No active cart found to clear." });
+        }
+
         var cart = await _unitOfWork.Carts.GetByCustomerIdWithDetailsAsync(restaurantCustomerId);
         if (cart == null)
         {

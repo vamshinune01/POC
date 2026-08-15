@@ -52,7 +52,9 @@ public class BotOrderingService : IBotOrderingService
         // Security Validation (Rule 1): Resolve restaurant ID securely
         if (!string.IsNullOrWhiteSpace(request.DialedPhoneNumber))
         {
-            var mappings = await _unitOfWork.TenantPhoneMappings.FindAsync(m =>
+            // Tenant isn't known yet, so this lookup must bypass the tenant filter deliberately -
+            // this IS how tenant gets resolved for the shared voice/IVR gateway.
+            var mappings = await _unitOfWork.TenantPhoneMappings.FindIgnoringTenantScopeAsync(m =>
                 m.PhoneNumber == request.DialedPhoneNumber &&
                 m.IsActive &&
                 !m.IsDeleted);
@@ -65,12 +67,20 @@ public class BotOrderingService : IBotOrderingService
                     "Mismatched phone mapping.");
             }
             tenantId = mapping.TenantId;
+
+            var mappedRestaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
+            if (mappedRestaurant == null || mappedRestaurant.IsDeleted || !mappedRestaurant.IsActive || mappedRestaurant.Status != "Active")
+            {
+                return ApiResponse<BotSessionResponse>.FailureResponse(
+                    new List<string> { "Tenant is inactive or does not exist." },
+                    "Tenant not found.");
+            }
         }
         else if (request.TenantId.HasValue)
         {
             tenantId = request.TenantId.Value;
             var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
-            if (restaurant == null || restaurant.IsDeleted || !restaurant.IsActive)
+            if (restaurant == null || restaurant.IsDeleted || !restaurant.IsActive || restaurant.Status != "Active")
             {
                 return ApiResponse<BotSessionResponse>.FailureResponse(
                     new List<string> { "Tenant is inactive or does not exist." },
@@ -82,6 +92,20 @@ public class BotOrderingService : IBotOrderingService
             return ApiResponse<BotSessionResponse>.FailureResponse(
                 new List<string> { "Either TenantId or DialedPhoneNumber must be provided." },
                 "Missing restaurant identifier.");
+        }
+
+        // Establish tenant context for the rest of this request. If a per-tenant bot credential
+        // already set it, this confirms the resolved tenant matches - otherwise it's the first
+        // point in the request where the tenant becomes known (shared-gateway credential).
+        if (!_tenantContext.TenantId.HasValue)
+        {
+            _tenantContext.SetTenantId(tenantId);
+        }
+        else if (_tenantContext.TenantId.Value != tenantId)
+        {
+            return ApiResponse<BotSessionResponse>.FailureResponse(
+                new List<string> { "The resolved restaurant does not match the authenticated bot credential." },
+                "Tenant mismatch.");
         }
 
         // 1. Check if customer exists by restaurant + phone number
@@ -158,8 +182,14 @@ public class BotOrderingService : IBotOrderingService
     /// <inheritdoc />
     public async Task<ApiResponse<BotMenuResponse>> GetBotMenuAsync(Guid tenantId)
     {
+        if (!EnsureRequestedTenantMatchesContext(tenantId))
+        {
+            return ApiResponse<BotMenuResponse>.FailureResponse(
+                new List<string> { "The requested restaurant does not match the authenticated bot credential." });
+        }
+
         var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
-        if (restaurant == null || restaurant.IsDeleted)
+        if (restaurant == null || restaurant.IsDeleted || restaurant.Status != "Active")
         {
             return ApiResponse<BotMenuResponse>.FailureResponse(
                 new List<string> { "Tenant not found." });
@@ -209,6 +239,12 @@ public class BotOrderingService : IBotOrderingService
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<MenuSearchResponse>>> SearchMenuAsync(Guid tenantId, string query)
     {
+        if (!EnsureRequestedTenantMatchesContext(tenantId))
+        {
+            return ApiResponse<IReadOnlyList<MenuSearchResponse>>.FailureResponse(
+                new List<string> { "The requested restaurant does not match the authenticated bot credential." });
+        }
+
         var normalizedQuery = query.ToLower();
         var (items, _) = await _unitOfWork.MenuItems.GetPagedAsync(
             1, 50,
@@ -231,6 +267,12 @@ public class BotOrderingService : IBotOrderingService
     /// <inheritdoc />
     public async Task<ApiResponse<BotCartResponse>> AddToCartAsync(BotAddToCartRequest request)
     {
+        if (!await EnsureTenantContextFromCustomerAsync(request.RestaurantCustomerId))
+        {
+            return ApiResponse<BotCartResponse>.FailureResponse(
+                new List<string> { $"RestaurantCustomer with ID {request.RestaurantCustomerId} does not exist." });
+        }
+
         // 1. Fetch MenuItem with configs
         var itemsResult = await _unitOfWork.MenuItems.GetPagedAsync(
             1, 1,
@@ -305,6 +347,15 @@ public class BotOrderingService : IBotOrderingService
     /// <inheritdoc />
     public async Task<ApiResponse<BotCartResponse>> GetCartAsync(Guid restaurantCustomerId)
     {
+        if (!await EnsureTenantContextFromCustomerAsync(restaurantCustomerId))
+        {
+            return ApiResponse<BotCartResponse>.SuccessResponse(new BotCartResponse
+            {
+                Items = new List<BotCartItemDto>(),
+                Total = 0m
+            }, "Cart is empty.");
+        }
+
         var cartResult = await _cartService.GetByCustomerIdAsync(restaurantCustomerId);
         if (!cartResult.Success)
         {
@@ -322,12 +373,23 @@ public class BotOrderingService : IBotOrderingService
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> RemoveCartItemAsync(Guid cartItemId)
     {
+        if (!await EnsureTenantContextFromCartItemAsync(cartItemId))
+        {
+            return ApiResponse<bool>.FailureResponse(new List<string> { "Cart item not found." });
+        }
+
         return await _cartService.RemoveCartItemAsync(cartItemId);
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<BotOrderResponse>> PlaceOrderAsync(BotCheckoutRequest request)
     {
+        if (!await EnsureTenantContextFromCustomerAsync(request.RestaurantCustomerId))
+        {
+            return ApiResponse<BotOrderResponse>.FailureResponse(
+                new List<string> { $"RestaurantCustomer with ID {request.RestaurantCustomerId} does not exist." });
+        }
+
         _logger.LogInformation("Bot Checkout Started: RestaurantCustomerId={RestaurantCustomerId}", request.RestaurantCustomerId);
 
         var checkoutReq = new CheckoutRequest
@@ -362,38 +424,46 @@ public class BotOrderingService : IBotOrderingService
     /// <inheritdoc />
     public async Task<ApiResponse<BotOrderResponse>> GetOrderStatusAsync(string orderNumber, string? phoneNumber = null)
     {
-        System.Linq.Expressions.Expression<System.Func<RestaurantBotPOC.Domain.Entities.Order, bool>> predicate = o => 
-            o.OrderNumber == orderNumber && 
-            !o.IsDeleted;
-
         var tenantId = _tenantContext.TenantId;
+
+        // Order numbers are per-tenant sequences, not globally unique, so a lookup with neither
+        // an established tenant nor a phone number to disambiguate would match an arbitrary
+        // tenant's order - require one or the other rather than allowing that.
+        if (!tenantId.HasValue && string.IsNullOrWhiteSpace(phoneNumber))
+        {
+            return ApiResponse<BotOrderResponse>.FailureResponse(
+                new List<string> { "A phone number is required to look up an order status for this channel." });
+        }
+
+        RestaurantBotPOC.Domain.Entities.Order? order;
+
         if (tenantId.HasValue)
         {
-            predicate = o => 
-                o.OrderNumber == orderNumber && 
-                !o.IsDeleted && 
-                o.TenantId == tenantId.Value;
-        }
+            System.Linq.Expressions.Expression<System.Func<RestaurantBotPOC.Domain.Entities.Order, bool>> predicate = string.IsNullOrWhiteSpace(phoneNumber)
+                ? o => o.OrderNumber == orderNumber && !o.IsDeleted && o.TenantId == tenantId.Value
+                : o => o.OrderNumber == orderNumber && !o.IsDeleted && o.TenantId == tenantId.Value &&
+                       o.RestaurantCustomer != null && o.RestaurantCustomer.PhoneNumber == phoneNumber;
 
-        if (!string.IsNullOrWhiteSpace(phoneNumber))
+            var (items, _) = await _unitOfWork.Orders.GetPagedAsync(
+                pageNumber: 1,
+                pageSize: 1,
+                predicate: predicate,
+                orderBy: null,
+                includeProperties: "RestaurantCustomer");
+
+            order = items.FirstOrDefault();
+        }
+        else
         {
-            var targetTenant = tenantId;
-            predicate = o => 
-                o.OrderNumber == orderNumber && 
-                !o.IsDeleted && 
-                (!targetTenant.HasValue || o.TenantId == targetTenant.Value) &&
-                o.RestaurantCustomer != null && 
-                o.RestaurantCustomer.PhoneNumber == phoneNumber;
+            // Tenant genuinely isn't known yet (shared-gateway credential, no session) - the
+            // phone number is the only disambiguator, so this legitimately bypasses the tenant
+            // filter rather than returning nothing.
+            var matches = await _unitOfWork.Orders.FindIgnoringTenantScopeAsync(o =>
+                o.OrderNumber == orderNumber && !o.IsDeleted &&
+                o.RestaurantCustomer != null && o.RestaurantCustomer.PhoneNumber == phoneNumber);
+
+            order = matches.FirstOrDefault();
         }
-
-        var (items, _) = await _unitOfWork.Orders.GetPagedAsync(
-            pageNumber: 1,
-            pageSize: 1,
-            predicate: predicate,
-            orderBy: null,
-            includeProperties: "RestaurantCustomer");
-
-        var order = items.FirstOrDefault();
 
         if (order == null)
         {
@@ -426,8 +496,14 @@ public class BotOrderingService : IBotOrderingService
     /// <inheritdoc />
     public async Task<ApiResponse<BotTenantResponse>> GetRestaurantDetailsAsync(Guid tenantId)
     {
+        if (!EnsureRequestedTenantMatchesContext(tenantId))
+        {
+            return ApiResponse<BotTenantResponse>.FailureResponse(
+                new List<string> { "The requested restaurant does not match the authenticated bot credential." });
+        }
+
         var restaurant = await _unitOfWork.Tenants.GetByIdAsync(tenantId);
-        if (restaurant == null || restaurant.IsDeleted)
+        if (restaurant == null || restaurant.IsDeleted || restaurant.Status != "Active")
         {
             return ApiResponse<BotTenantResponse>.FailureResponse(
                 new List<string> { "Tenant not found." });
@@ -453,6 +529,11 @@ public class BotOrderingService : IBotOrderingService
     /// <inheritdoc />
     public async Task<ApiResponse<BotCartResponse>> UpdateCartItemQuantityAsync(Guid cartItemId, int newQuantity)
     {
+        if (!await EnsureTenantContextFromCartItemAsync(cartItemId))
+        {
+            return ApiResponse<BotCartResponse>.FailureResponse(new List<string> { "Cart item not found." });
+        }
+
         var cartItemsResult = await _unitOfWork.CartItems.GetPagedAsync(
             1, 1, ci => ci.Id == cartItemId && !ci.IsDeleted, null, "CartItemAddOns");
         var cartItem = cartItemsResult.Items.FirstOrDefault();
@@ -490,12 +571,90 @@ public class BotOrderingService : IBotOrderingService
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> ClearCartAsync(Guid restaurantCustomerId)
     {
+        if (!await EnsureTenantContextFromCustomerAsync(restaurantCustomerId))
+        {
+            return ApiResponse<bool>.FailureResponse(new List<string> { "No active cart found to clear." });
+        }
+
         return await _cartService.ClearCartAsync(restaurantCustomerId);
     }
 
     // -----------------------------------------------------------------------
     // Private Helpers
     // -----------------------------------------------------------------------
+
+    /// <summary>
+    /// If tenant context isn't already established, sets it from the given (client-supplied)
+    /// tenant id - this is the shared-gateway case where the URL parameter is legitimately
+    /// trusted. If context IS already established (a per-tenant credential), verifies the
+    /// requested id matches rather than letting a client-supplied id override an authenticated
+    /// credential's own tenant.
+    /// </summary>
+    private bool EnsureRequestedTenantMatchesContext(Guid requestedTenantId)
+    {
+        if (!_tenantContext.TenantId.HasValue)
+        {
+            _tenantContext.SetTenantId(requestedTenantId);
+            return true;
+        }
+
+        return _tenantContext.TenantId.Value == requestedTenantId;
+    }
+
+    /// <summary>
+    /// Ensures tenant context is established before any tenant-scoped query runs in this request.
+    /// If a per-tenant bot credential already set it, this is a no-op. Otherwise (a shared-gateway
+    /// credential, e.g. voice IVR), the tenant is resolved from the customer's own record, bypassing
+    /// the tenant filter since the tenant isn't known yet. Returns false if the customer doesn't exist.
+    /// </summary>
+    private async Task<bool> EnsureTenantContextFromCustomerAsync(Guid restaurantCustomerId)
+    {
+        if (_tenantContext.TenantId.HasValue)
+        {
+            return true;
+        }
+
+        var customers = await _unitOfWork.Customers.FindIgnoringTenantScopeAsync(
+            c => c.Id == restaurantCustomerId && !c.IsDeleted);
+        var customer = customers.FirstOrDefault();
+        if (customer == null)
+        {
+            return false;
+        }
+
+        _tenantContext.SetTenantId(customer.TenantId);
+        return true;
+    }
+
+    /// <summary>
+    /// Same as <see cref="EnsureTenantContextFromCustomerAsync"/> but resolves via a cart item's
+    /// own cart record, since CartItem itself carries no TenantId.
+    /// </summary>
+    private async Task<bool> EnsureTenantContextFromCartItemAsync(Guid cartItemId)
+    {
+        if (_tenantContext.TenantId.HasValue)
+        {
+            return true;
+        }
+
+        var cartItems = await _unitOfWork.CartItems.FindIgnoringTenantScopeAsync(
+            ci => ci.Id == cartItemId && !ci.IsDeleted);
+        var cartItem = cartItems.FirstOrDefault();
+        if (cartItem == null)
+        {
+            return false;
+        }
+
+        var carts = await _unitOfWork.Carts.FindIgnoringTenantScopeAsync(c => c.Id == cartItem.CartId && !c.IsDeleted);
+        var cart = carts.FirstOrDefault();
+        if (cart == null)
+        {
+            return false;
+        }
+
+        _tenantContext.SetTenantId(cart.TenantId);
+        return true;
+    }
 
     private ApiResponse<BotCartResponse> MapToBotCartResponse(CartDto cart)
     {

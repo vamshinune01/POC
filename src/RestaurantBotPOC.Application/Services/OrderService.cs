@@ -20,24 +20,58 @@ public class OrderService : IOrderService
     private readonly IMapper _mapper;
     private readonly INotificationService _notificationService;
     private readonly ILogger<OrderService> _logger;
+    private readonly ITenantContext _tenantContext;
 
     public OrderService(
         IUnitOfWork unitOfWork,
         IPaymentService paymentService,
         IMapper mapper,
         INotificationService notificationService,
-        ILogger<OrderService> logger)
+        ILogger<OrderService> logger,
+        ITenantContext tenantContext)
     {
         _unitOfWork = unitOfWork;
         _paymentService = paymentService;
         _mapper = mapper;
         _notificationService = notificationService;
         _logger = logger;
+        _tenantContext = tenantContext;
+    }
+
+    /// <summary>
+    /// Ensures tenant context is established before any tenant-scoped query runs. Anonymous
+    /// customer-facing callers (OrderController) have no context set yet, so this resolves it
+    /// from the customer's own record, bypassing the tenant filter since the tenant isn't known
+    /// yet.
+    /// </summary>
+    private async Task<bool> EnsureTenantContextFromCustomerAsync(Guid restaurantCustomerId)
+    {
+        if (_tenantContext.TenantId.HasValue)
+        {
+            return true;
+        }
+
+        var customers = await _unitOfWork.Customers.FindIgnoringTenantScopeAsync(
+            c => c.Id == restaurantCustomerId && !c.IsDeleted);
+        var customer = customers.FirstOrDefault();
+        if (customer == null)
+        {
+            return false;
+        }
+
+        _tenantContext.SetTenantId(customer.TenantId);
+        return true;
     }
 
     public async Task<ApiResponse<OrderResponse>> CheckoutAsync(CheckoutRequest request)
     {
         _logger.LogInformation("Checkout Started for RestaurantCustomer {RestaurantCustomerId}", request.RestaurantCustomerId);
+
+        if (!await EnsureTenantContextFromCustomerAsync(request.RestaurantCustomerId))
+        {
+            return ApiResponse<OrderResponse>.FailureResponse(
+                new List<string> { "RestaurantCustomer profile not found." });
+        }
 
         // 1. Fetch RestaurantCustomer
         var customer = await _unitOfWork.Customers.GetByIdAsync(request.RestaurantCustomerId);
@@ -275,6 +309,18 @@ public class OrderService : IOrderService
 
     public async Task<ApiResponse<OrderDto>> GetOrderByIdAsync(Guid orderId)
     {
+        if (!_tenantContext.TenantId.HasValue)
+        {
+            var matches = await _unitOfWork.Orders.FindIgnoringTenantScopeAsync(o => o.Id == orderId && !o.IsDeleted);
+            var match = matches.FirstOrDefault();
+            if (match == null)
+            {
+                return ApiResponse<OrderDto>.FailureResponse(new List<string> { "Order not found." });
+            }
+
+            _tenantContext.SetTenantId(match.TenantId);
+        }
+
         var order = await _unitOfWork.Orders.GetWithDetailsAsync(orderId);
         if (order == null || order.IsDeleted)
         {
@@ -288,6 +334,11 @@ public class OrderService : IOrderService
 
     public async Task<ApiResponse<IReadOnlyList<OrderDto>>> GetCustomerOrdersAsync(Guid restaurantCustomerId)
     {
+        if (!await EnsureTenantContextFromCustomerAsync(restaurantCustomerId))
+        {
+            return ApiResponse<IReadOnlyList<OrderDto>>.SuccessResponse(new List<OrderDto>());
+        }
+
         var orders = await _unitOfWork.Orders.GetCustomerOrdersAsync(restaurantCustomerId);
         var dtos = _mapper.Map<IReadOnlyList<OrderDto>>(orders);
         return ApiResponse<IReadOnlyList<OrderDto>>.SuccessResponse(dtos);
