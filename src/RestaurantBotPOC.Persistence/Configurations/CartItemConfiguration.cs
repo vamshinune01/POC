@@ -8,7 +8,7 @@ public class CartItemConfiguration : IEntityTypeConfiguration<CartItem>
 {
     public void Configure(EntityTypeBuilder<CartItem> builder)
     {
-        builder.ToTable("CartItems");
+        builder.ToTable("CartItems", schema: "restaurant");
 
         builder.HasKey(ci => ci.Id);
 

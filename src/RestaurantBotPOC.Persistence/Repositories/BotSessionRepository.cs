@@ -18,7 +18,6 @@ public class BotSessionRepository : GenericRepository<BotSession>, IBotSessionRe
     {
         return await DbSet
             .Include(s => s.RestaurantCustomer)
-            .Include(s => s.Tenant)
             .FirstOrDefaultAsync(s => s.SessionId == sessionId && !s.IsDeleted);
     }
 }

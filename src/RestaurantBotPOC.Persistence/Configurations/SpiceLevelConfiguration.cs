@@ -11,7 +11,7 @@ public class SpiceLevelConfiguration : IEntityTypeConfiguration<SpiceLevel>
 {
     public void Configure(EntityTypeBuilder<SpiceLevel> builder)
     {
-        builder.ToTable("SpiceLevels");
+        builder.ToTable("SpiceLevels", schema: "restaurant");
 
         builder.HasKey(s => s.Id);
 

@@ -11,7 +11,7 @@ public class BotSessionConfiguration : IEntityTypeConfiguration<BotSession>
 {
     public void Configure(EntityTypeBuilder<BotSession> builder)
     {
-        builder.ToTable("BotSessions");
+        builder.ToTable("BotSessions", schema: "restaurant");
 
         builder.HasKey(s => s.Id);
 

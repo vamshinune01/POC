@@ -8,7 +8,7 @@ public class TenantMembershipConfiguration : IEntityTypeConfiguration<TenantMemb
 {
     public void Configure(EntityTypeBuilder<TenantMembership> builder)
     {
-        builder.ToTable("TenantMemberships");
+        builder.ToTable("TenantMemberships", schema: "platform");
 
         builder.HasKey(m => m.Id);
 

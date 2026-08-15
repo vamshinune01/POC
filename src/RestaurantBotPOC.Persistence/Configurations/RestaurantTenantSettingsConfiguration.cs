@@ -11,7 +11,7 @@ public class RestaurantTenantSettingsConfiguration : IEntityTypeConfiguration<Re
 {
     public void Configure(EntityTypeBuilder<RestaurantTenantSettings> builder)
     {
-        builder.ToTable("RestaurantTenantSettings");
+        builder.ToTable("RestaurantTenantSettings", schema: "restaurant");
 
         builder.HasKey(s => s.Id);
 

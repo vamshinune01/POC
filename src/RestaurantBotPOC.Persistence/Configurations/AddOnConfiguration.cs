@@ -11,7 +11,7 @@ public class AddOnConfiguration : IEntityTypeConfiguration<AddOn>
 {
     public void Configure(EntityTypeBuilder<AddOn> builder)
     {
-        builder.ToTable("AddOns");
+        builder.ToTable("AddOns", schema: "restaurant");
 
         builder.HasKey(a => a.Id);
 

@@ -8,7 +8,7 @@ public class TenantBotCredentialConfiguration : IEntityTypeConfiguration<TenantB
 {
     public void Configure(EntityTypeBuilder<TenantBotCredential> builder)
     {
-        builder.ToTable("TenantBotCredentials");
+        builder.ToTable("TenantBotCredentials", schema: "platform");
 
         builder.HasKey(c => c.Id);
 

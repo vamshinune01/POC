@@ -11,7 +11,7 @@ public class MenuItemSpiceLevelConfiguration : IEntityTypeConfiguration<MenuItem
 {
     public void Configure(EntityTypeBuilder<MenuItemSpiceLevel> builder)
     {
-        builder.ToTable("MenuItemSpiceLevels");
+        builder.ToTable("MenuItemSpiceLevels", schema: "restaurant");
 
         builder.HasKey(ms => ms.Id);
 

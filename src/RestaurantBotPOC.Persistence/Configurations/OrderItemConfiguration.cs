@@ -11,6 +11,8 @@ public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
 {
     public void Configure(EntityTypeBuilder<OrderItem> builder)
     {
+        builder.ToTable("OrderItems", schema: "restaurant");
+
         builder.HasKey(oi => oi.Id);
 
         builder.Property(oi => oi.ItemName)

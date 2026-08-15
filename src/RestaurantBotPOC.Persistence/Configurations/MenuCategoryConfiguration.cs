@@ -11,7 +11,7 @@ public class MenuCategoryConfiguration : IEntityTypeConfiguration<MenuCategory>
 {
     public void Configure(EntityTypeBuilder<MenuCategory> builder)
     {
-        builder.ToTable("MenuCategories");
+        builder.ToTable("MenuCategories", schema: "restaurant");
 
         builder.HasKey(c => c.Id);
 

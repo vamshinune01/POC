@@ -69,7 +69,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("AddOns", (string)null);
+                    b.ToTable("AddOns", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.BotSession", b =>
@@ -125,7 +125,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("BotSessions", (string)null);
+                    b.ToTable("BotSessions", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.Cart", b =>
@@ -164,7 +164,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("Carts", (string)null);
+                    b.ToTable("Carts", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.CartItem", b =>
@@ -217,7 +217,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("SpiceLevelId");
 
-                    b.ToTable("CartItems", (string)null);
+                    b.ToTable("CartItems", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.CartItemAddOn", b =>
@@ -245,7 +245,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("CartItemId");
 
-                    b.ToTable("CartItemAddOns", (string)null);
+                    b.ToTable("CartItemAddOns", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.CustomerIssue", b =>
@@ -306,7 +306,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("CustomerIssues", (string)null);
+                    b.ToTable("CustomerIssues", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.CustomerOtp", b =>
@@ -361,7 +361,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("PhoneNumber", "TenantId", "ExpiresAt");
 
-                    b.ToTable("CustomerOtps", (string)null);
+                    b.ToTable("CustomerOtps", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.MenuCategory", b =>
@@ -408,7 +408,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("MenuCategories", (string)null);
+                    b.ToTable("MenuCategories", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.MenuItem", b =>
@@ -486,7 +486,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("MenuItems", (string)null);
+                    b.ToTable("MenuItems", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.MenuItemAddOn", b =>
@@ -508,7 +508,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.HasIndex("MenuItemId", "AddOnId")
                         .IsUnique();
 
-                    b.ToTable("MenuItemAddOns", (string)null);
+                    b.ToTable("MenuItemAddOns", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.MenuItemSpiceLevel", b =>
@@ -530,7 +530,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.HasIndex("MenuItemId", "SpiceLevelId")
                         .IsUnique();
 
-                    b.ToTable("MenuItemSpiceLevels", (string)null);
+                    b.ToTable("MenuItemSpiceLevels", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.Order", b =>
@@ -606,7 +606,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("Orders");
+                    b.ToTable("Orders", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.OrderItem", b =>
@@ -649,7 +649,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.ToTable("OrderItems");
+                    b.ToTable("OrderItems", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.OrderItemAddOn", b =>
@@ -676,7 +676,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("OrderItemId");
 
-                    b.ToTable("OrderItemAddOns");
+                    b.ToTable("OrderItemAddOns", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.Payment", b =>
@@ -717,7 +717,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.HasIndex("OrderId")
                         .IsUnique();
 
-                    b.ToTable("Payments");
+                    b.ToTable("Payments", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.RestaurantCustomer", b =>
@@ -770,7 +770,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.HasIndex("TenantId", "Email")
                         .IsUnique();
 
-                    b.ToTable("RestaurantCustomers", (string)null);
+                    b.ToTable("RestaurantCustomers", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.RestaurantTenantSettings", b =>
@@ -830,7 +830,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.HasIndex("TenantId")
                         .IsUnique();
 
-                    b.ToTable("RestaurantTenantSettings", (string)null);
+                    b.ToTable("RestaurantTenantSettings", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.SpiceLevel", b =>
@@ -855,7 +855,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("SpiceLevels", (string)null);
+                    b.ToTable("SpiceLevels", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.TenantPhoneMapping", b =>
@@ -894,7 +894,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("TenantPhoneMappings");
+                    b.ToTable("TenantPhoneMappings", "restaurant");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Platform.Core.Entities.Role", b =>
@@ -929,7 +929,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Roles", (string)null);
+                    b.ToTable("Roles", "platform");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Platform.Core.Entities.Tenant", b =>
@@ -1047,7 +1047,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Tenants", (string)null);
+                    b.ToTable("Tenants", "platform");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Platform.Core.Entities.TenantBotCredential", b =>
@@ -1099,7 +1099,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("TenantBotCredentials", (string)null);
+                    b.ToTable("TenantBotCredentials", "platform");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Platform.Core.Entities.TenantMembership", b =>
@@ -1167,7 +1167,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.HasIndex("UserId", "TenantId")
                         .IsUnique();
 
-                    b.ToTable("TenantMemberships", (string)null);
+                    b.ToTable("TenantMemberships", "platform");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Platform.Core.Entities.User", b =>
@@ -1227,7 +1227,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users", "platform");
                 });
 
             modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.AddOn", b =>

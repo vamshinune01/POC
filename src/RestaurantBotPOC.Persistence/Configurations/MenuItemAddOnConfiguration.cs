@@ -11,7 +11,7 @@ public class MenuItemAddOnConfiguration : IEntityTypeConfiguration<MenuItemAddOn
 {
     public void Configure(EntityTypeBuilder<MenuItemAddOn> builder)
     {
-        builder.ToTable("MenuItemAddOns");
+        builder.ToTable("MenuItemAddOns", schema: "restaurant");
 
         builder.HasKey(ma => ma.Id);
 

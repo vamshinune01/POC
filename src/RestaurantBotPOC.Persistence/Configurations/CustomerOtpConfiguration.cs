@@ -8,7 +8,7 @@ public class CustomerOtpConfiguration : IEntityTypeConfiguration<CustomerOtp>
 {
     public void Configure(EntityTypeBuilder<CustomerOtp> builder)
     {
-        builder.ToTable("CustomerOtps");
+        builder.ToTable("CustomerOtps", schema: "restaurant");
 
         builder.HasKey(o => o.Id);
 

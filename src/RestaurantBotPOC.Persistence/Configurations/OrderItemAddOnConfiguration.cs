@@ -11,6 +11,8 @@ public class OrderItemAddOnConfiguration : IEntityTypeConfiguration<OrderItemAdd
 {
     public void Configure(EntityTypeBuilder<OrderItemAddOn> builder)
     {
+        builder.ToTable("OrderItemAddOns", schema: "restaurant");
+
         builder.HasKey(oia => oia.Id);
 
         builder.Property(oia => oia.AddOnName)
