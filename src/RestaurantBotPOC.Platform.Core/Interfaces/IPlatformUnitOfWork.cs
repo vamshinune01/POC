@@ -86,6 +86,11 @@ public interface IPlatformUnitOfWork
     IGenericRepository<AuditEvent> AuditEvents { get; }
 
     /// <summary>
+    /// Gets the repository instance for Integrations.
+    /// </summary>
+    IGenericRepository<Integration> Integrations { get; }
+
+    /// <summary>
     /// Commits all changes made in this unit of work to the database.
     /// </summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
