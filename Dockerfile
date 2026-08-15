@@ -9,6 +9,7 @@ COPY src/RestaurantBotPOC.Contracts/RestaurantBotPOC.Contracts.csproj src/Restau
 COPY src/RestaurantBotPOC.Application/RestaurantBotPOC.Application.csproj src/RestaurantBotPOC.Application/
 COPY src/RestaurantBotPOC.Infrastructure/RestaurantBotPOC.Infrastructure.csproj src/RestaurantBotPOC.Infrastructure/
 COPY src/RestaurantBotPOC.Persistence/RestaurantBotPOC.Persistence.csproj src/RestaurantBotPOC.Persistence/
+COPY src/RestaurantBotPOC.Platform.Core/RestaurantBotPOC.Platform.Core.csproj src/RestaurantBotPOC.Platform.Core/
 COPY src/RestaurantBotPOC.Api/RestaurantBotPOC.Api.csproj src/RestaurantBotPOC.Api/
 
 # Restore dependencies
