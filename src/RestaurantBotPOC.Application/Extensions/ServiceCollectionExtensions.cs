@@ -70,6 +70,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<ICustomerIssueService, CustomerIssueService>();
         services.AddScoped<IExternalOrderSyncService, ExternalOrderSyncService>();
+        services.AddScoped<IDataCleanupService, DataCleanupService>();
 
         return services;
     }

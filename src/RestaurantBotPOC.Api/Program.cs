@@ -10,6 +10,7 @@ using RestaurantBotPOC.Infrastructure.Extensions;
 using RestaurantBotPOC.Persistence.Context;
 using RestaurantBotPOC.Persistence.Extensions;
 using RestaurantBotPOC.Persistence.Seed;
+using RestaurantBotPOC.Api.BackgroundServices;
 using RestaurantBotPOC.Api.Middleware;
 
 try
@@ -37,6 +38,8 @@ try
 
     builder.Services.AddHealthChecks()
         .AddDbContextCheck<RestaurantBotPOCDbContext>(name: "database", tags: new[] { "ready" });
+
+    builder.Services.AddHostedService<DataCleanupBackgroundService>();
 
     // 3. Configure CORS (Allow localhost Angular app)
     builder.Services.AddCors(options =>
