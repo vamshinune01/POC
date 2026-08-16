@@ -44,6 +44,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IToolRegistry, ToolRegistry>();
         services.AddScoped<IAuditService, AuditService>();
         services.AddScoped<IIntegrationRegistry, IntegrationRegistry>();
+        services.AddSingleton<IIntegrationResiliencePipelineFactory, IntegrationResiliencePipelineFactory>();
         services.AddScoped<IPlatformPaymentService, PlatformPaymentService>();
         services.AddScoped<IPlatformNotificationService, PlatformNotificationService>();
 

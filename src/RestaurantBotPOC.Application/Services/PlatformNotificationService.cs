@@ -13,11 +13,14 @@ namespace RestaurantBotPOC.Application.Services;
 public class PlatformNotificationService : IPlatformNotificationService
 {
     private readonly IIntegrationRegistry _integrationRegistry;
+    private readonly IIntegrationResiliencePipelineFactory _pipelineFactory;
     private readonly Dictionary<string, INotificationAdapter> _adaptersByProvider;
 
-    public PlatformNotificationService(IIntegrationRegistry integrationRegistry, IEnumerable<INotificationAdapter> adapters)
+    public PlatformNotificationService(
+        IIntegrationRegistry integrationRegistry, IIntegrationResiliencePipelineFactory pipelineFactory, IEnumerable<INotificationAdapter> adapters)
     {
         _integrationRegistry = integrationRegistry;
+        _pipelineFactory = pipelineFactory;
         _adaptersByProvider = adapters.ToDictionary(a => a.ProviderName);
     }
 
@@ -35,6 +38,7 @@ public class PlatformNotificationService : IPlatformNotificationService
             throw new InvalidOperationException($"No notification adapter registered for provider '{integration.Provider}'.");
         }
 
-        await adapter.NotifyAsync(tenantId, eventType, payload, cancellationToken);
+        var pipeline = _pipelineFactory.GetPipeline(tenantId, IntegrationType.Notification, integration.Provider);
+        await pipeline.ExecuteAsync(async ct => await adapter.NotifyAsync(tenantId, eventType, payload, ct), cancellationToken);
     }
 }

@@ -23,4 +23,10 @@ public interface IIntegrationRegistry
         string? credentialReference,
         string? settingsJson,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Updates only the Status of the tenant's existing integration configuration (Phase 4 Step 6.6
+    /// health-state signal). No-op if no configuration exists for this tenant/type.
+    /// </summary>
+    Task SetStatusAsync(Guid tenantId, IntegrationType type, IntegrationStatus status, CancellationToken cancellationToken = default);
 }

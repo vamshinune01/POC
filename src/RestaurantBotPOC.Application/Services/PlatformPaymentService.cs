@@ -13,11 +13,14 @@ namespace RestaurantBotPOC.Application.Services;
 public class PlatformPaymentService : IPlatformPaymentService
 {
     private readonly IIntegrationRegistry _integrationRegistry;
+    private readonly IIntegrationResiliencePipelineFactory _pipelineFactory;
     private readonly Dictionary<string, IPaymentAdapter> _adaptersByProvider;
 
-    public PlatformPaymentService(IIntegrationRegistry integrationRegistry, IEnumerable<IPaymentAdapter> adapters)
+    public PlatformPaymentService(
+        IIntegrationRegistry integrationRegistry, IIntegrationResiliencePipelineFactory pipelineFactory, IEnumerable<IPaymentAdapter> adapters)
     {
         _integrationRegistry = integrationRegistry;
+        _pipelineFactory = pipelineFactory;
         _adaptersByProvider = adapters.ToDictionary(a => a.ProviderName);
     }
 
@@ -35,6 +38,8 @@ public class PlatformPaymentService : IPlatformPaymentService
             return new PaymentResult(false, string.Empty, $"No payment adapter registered for provider '{integration.Provider}'.");
         }
 
-        return await adapter.ChargeAsync(tenantId, amount, currency, metadata, cancellationToken);
+        var pipeline = _pipelineFactory.GetPipeline(tenantId, IntegrationType.Payment, integration.Provider);
+        return await pipeline.ExecuteAsync(
+            async ct => await adapter.ChargeAsync(tenantId, amount, currency, metadata, ct), cancellationToken);
     }
 }

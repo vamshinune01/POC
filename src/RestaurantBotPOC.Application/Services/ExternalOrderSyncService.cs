@@ -13,11 +13,14 @@ namespace RestaurantBotPOC.Application.Services;
 public class ExternalOrderSyncService : IExternalOrderSyncService
 {
     private readonly IIntegrationRegistry _integrationRegistry;
+    private readonly IIntegrationResiliencePipelineFactory _pipelineFactory;
     private readonly Dictionary<string, IOrderProvider> _providersByName;
 
-    public ExternalOrderSyncService(IIntegrationRegistry integrationRegistry, IEnumerable<IOrderProvider> providers)
+    public ExternalOrderSyncService(
+        IIntegrationRegistry integrationRegistry, IIntegrationResiliencePipelineFactory pipelineFactory, IEnumerable<IOrderProvider> providers)
     {
         _integrationRegistry = integrationRegistry;
+        _pipelineFactory = pipelineFactory;
         _providersByName = providers.ToDictionary(p => p.ProviderName);
     }
 
@@ -34,6 +37,8 @@ public class ExternalOrderSyncService : IExternalOrderSyncService
             throw new InvalidOperationException($"No order provider registered for provider '{integration.Provider}'.");
         }
 
-        return await provider.CreateOrderAsync(tenantId, orderPayloadJson, cancellationToken);
+        var pipeline = _pipelineFactory.GetPipeline(tenantId, IntegrationType.ExternalBusinessSystem, integration.Provider);
+        return await pipeline.ExecuteAsync(
+            async ct => await provider.CreateOrderAsync(tenantId, orderPayloadJson, ct), cancellationToken);
     }
 }

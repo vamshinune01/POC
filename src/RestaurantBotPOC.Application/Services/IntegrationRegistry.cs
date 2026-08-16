@@ -60,4 +60,17 @@ public class IntegrationRegistry : IIntegrationRegistry
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return existing;
     }
+
+    public async Task SetStatusAsync(Guid tenantId, IntegrationType type, IntegrationStatus status, CancellationToken cancellationToken = default)
+    {
+        var existing = (await _unitOfWork.Integrations.FindAsync(i => i.TenantId == tenantId && i.Type == type)).FirstOrDefault();
+        if (existing == null)
+        {
+            return;
+        }
+
+        existing.Status = status;
+        _unitOfWork.Integrations.Update(existing);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
 }
