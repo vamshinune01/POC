@@ -125,16 +125,20 @@ try
 
     var app = builder.Build();
 
-    // 6. Database Migrations & Seeding at Startup
-    Log.Information("Initializing database migrations and seeding...");
-    await DatabaseSeeder.SeedAsync(app.Services);
+    // 6. Database Migrations & Seeding at Startup - skipped in the "Testing" environment, where
+    // WebApplicationFactory-based integration tests build their own isolated schema directly
+    // (real Postgres migrations contain provider-specific SQL that doesn't run against a test DB).
+    if (!app.Environment.IsEnvironment("Testing"))
+    {
+        Log.Information("Initializing database migrations and seeding...");
+        await DatabaseSeeder.SeedAsync(app.Services);
+    }
 
     // 7. Request pipeline configuration
     app.UseMiddleware<ExceptionMiddleware>();
     app.UseMiddleware<BotCredentialResolutionMiddleware>();
 
     app.UseRouting();
-    app.UseMiddleware<TenantResolutionMiddleware>();
 
     // Enable Swagger in all environments for POC discovery
     app.UseSwagger();
@@ -150,7 +154,12 @@ try
 
     app.UseCors("AngularApp");
 
+    // TenantResolutionMiddleware must run after UseAuthentication() - it reads JWT claims from
+    // context.User, which authentication populates. It must also run before UseAuthorization()/
+    // MapControllers() so AuthorizeTenantAttribute sees an already-resolved, claims-verified
+    // tenant context rather than deriving from scratch on every request.
     app.UseAuthentication();
+    app.UseMiddleware<TenantResolutionMiddleware>();
     app.UseAuthorization();
 
     app.MapControllers();
@@ -168,3 +177,9 @@ finally
 {
     Log.CloseAndFlush();
 }
+
+/// <summary>
+/// Testability marker - top-level statements otherwise generate an internal Program class that
+/// WebApplicationFactory&lt;Program&gt; (used by integration tests) cannot see. No behavior change.
+/// </summary>
+public partial class Program { }
