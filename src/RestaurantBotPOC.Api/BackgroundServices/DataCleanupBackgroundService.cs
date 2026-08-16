@@ -25,20 +25,28 @@ public class DataCleanupBackgroundService : BackgroundService
         using var timer = new PeriodicTimer(Interval);
         do
         {
-            try
-            {
-                using var scope = _scopeFactory.CreateScope();
-                var cleanupService = scope.ServiceProvider.GetRequiredService<IDataCleanupService>();
-                var purged = await cleanupService.PurgeExpiredOtpCodesAsync(stoppingToken);
-                var deactivated = await cleanupService.DeactivateStaleBotSessionsAsync(stoppingToken);
-                _logger.LogInformation(
-                    "Cleanup run: purged {Purged} expired OTPs, deactivated {Deactivated} stale bot sessions.",
-                    purged, deactivated);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _logger.LogError(ex, "Cleanup job run failed.");
-            }
+            using var scope = _scopeFactory.CreateScope();
+            var cleanupService = scope.ServiceProvider.GetRequiredService<IDataCleanupService>();
+
+            await RunSafelyAsync("purge expired OTP codes", () => cleanupService.PurgeExpiredOtpCodesAsync(stoppingToken));
+            await RunSafelyAsync("deactivate stale bot sessions", () => cleanupService.DeactivateStaleBotSessionsAsync(stoppingToken));
         } while (await timer.WaitForNextTickAsync(stoppingToken));
+    }
+
+    /// <summary>
+    /// Runs one cleanup operation independently, so a failure in one does not obscure whether the
+    /// other succeeded.
+    /// </summary>
+    private async Task RunSafelyAsync(string operationName, Func<Task<int>> operation)
+    {
+        try
+        {
+            var affected = await operation();
+            _logger.LogInformation("Cleanup job '{Operation}' affected {Count} rows.", operationName, affected);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogError(ex, "Cleanup job '{Operation}' failed.", operationName);
+        }
     }
 }

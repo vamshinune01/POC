@@ -74,7 +74,7 @@ public interface IRestaurantUnitOfWork : IDisposable
     /// <summary>
     /// Gets the repository instance for CustomerOtps.
     /// </summary>
-    IGenericRepository<CustomerOtp> CustomerOtps { get; }
+    ICustomerOtpRepository CustomerOtps { get; }
 
     /// <summary>
     /// Gets the repository instance for CustomerIssues.

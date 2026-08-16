@@ -34,15 +34,6 @@ public interface IGenericRepository<T> where T : BaseEntity
     Task<IReadOnlyList<T>> FindIgnoringTenantScopeAsync(Expression<Func<T, bool>> predicate);
 
     /// <summary>
-    /// Physically deletes entities matching a predicate while bypassing both the tenant isolation
-    /// filter and the soft-delete rewrite that SaveChangesAsync normally applies - a genuine hard
-    /// delete via EF Core's ExecuteDelete, not tracked or interceptable. Reserved for cleanup jobs
-    /// with no tenant context that must purge across every tenant. The predicate must include its
-    /// own correctness conditions, same rule as FindIgnoringTenantScopeAsync.
-    /// </summary>
-    Task<int> ExecuteDeleteIgnoringTenantScopeAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default);
-
-    /// <summary>
     /// Retrieves a paged lists of entities.
     /// </summary>
     Task<(IReadOnlyList<T> Items, int TotalCount)> GetPagedAsync(

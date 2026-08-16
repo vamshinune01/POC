@@ -20,4 +20,14 @@ public class BotSessionRepository : GenericRepository<BotSession>, IBotSessionRe
             .Include(s => s.RestaurantCustomer)
             .FirstOrDefaultAsync(s => s.SessionId == sessionId && !s.IsDeleted);
     }
+
+    public async Task<IReadOnlyList<BotSession>> FindStaleActiveSessionsAsync(DateTime inactiveSince, int maxRows, CancellationToken cancellationToken = default)
+    {
+        return await DbSet
+            .IgnoreQueryFilters()
+            .Where(s => s.IsActive && !s.IsDeleted && s.LastActivityDate < inactiveSince)
+            .OrderBy(s => s.Id)
+            .Take(maxRows)
+            .ToListAsync(cancellationToken);
+    }
 }

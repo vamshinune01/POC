@@ -34,7 +34,7 @@ public class UnitOfWork : IPlatformUnitOfWork, IRestaurantUnitOfWork
     private IPaymentRepository? _payments;
     private IBotSessionRepository? _botSessions;
     private IGenericRepository<TenantPhoneMapping>? _restaurantPhoneMappings;
-    private IGenericRepository<CustomerOtp>? _customerOtps;
+    private ICustomerOtpRepository? _customerOtps;
     private IGenericRepository<CustomerIssue>? _customerIssues;
     private IGenericRepository<TenantBotCredential>? _tenantBotCredentials;
     private IGenericRepository<UsageEvent>? _usageEvents;
@@ -87,7 +87,7 @@ public class UnitOfWork : IPlatformUnitOfWork, IRestaurantUnitOfWork
 
     public IGenericRepository<TenantPhoneMapping> TenantPhoneMappings => _restaurantPhoneMappings ??= new GenericRepository<TenantPhoneMapping>(_context);
 
-    public IGenericRepository<CustomerOtp> CustomerOtps => _customerOtps ??= new GenericRepository<CustomerOtp>(_context);
+    public ICustomerOtpRepository CustomerOtps => _customerOtps ??= new CustomerOtpRepository(_context);
 
     public IGenericRepository<CustomerIssue> CustomerIssues => _customerIssues ??= new GenericRepository<CustomerIssue>(_context);
 
