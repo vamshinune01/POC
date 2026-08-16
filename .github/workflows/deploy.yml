@@ -59,4 +59,4 @@ jobs:
             --allow-unauthenticated \
             --port 8080 \
             --clear-env-vars \
-            --set-secrets "ConnectionStrings__DefaultConnection=db-connection-string:latest,JwtSettings__Secret=jwt-signing-secret:latest,BotIntegration__ApiKey=bot-api-key:latest"
+            --set-secrets "ConnectionStrings__DefaultConnection=db-connection-string:latest,JwtSettings__Secret=jwt-signing-secret:latest"
