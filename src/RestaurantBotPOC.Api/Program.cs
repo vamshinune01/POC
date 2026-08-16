@@ -1,11 +1,13 @@
 using System.Reflection;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
 using RestaurantBotPOC.Application.Extensions;
 using RestaurantBotPOC.Infrastructure.Extensions;
+using RestaurantBotPOC.Persistence.Context;
 using RestaurantBotPOC.Persistence.Extensions;
 using RestaurantBotPOC.Persistence.Seed;
 using RestaurantBotPOC.Api.Middleware;
@@ -32,6 +34,9 @@ try
 
     builder.Services.AddControllers();
     builder.Services.AddEndpointsApiExplorer();
+
+    builder.Services.AddHealthChecks()
+        .AddDbContextCheck<RestaurantBotPOCDbContext>(name: "database", tags: new[] { "ready" });
 
     // 3. Configure CORS (Allow localhost Angular app)
     builder.Services.AddCors(options =>
@@ -146,6 +151,9 @@ try
     app.UseAuthorization();
 
     app.MapControllers();
+
+    app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+    app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 
     app.Run();
 }
