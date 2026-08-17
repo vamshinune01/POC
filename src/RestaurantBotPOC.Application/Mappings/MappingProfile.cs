@@ -44,7 +44,8 @@ public class MappingProfile : Profile
         CreateMap<MenuCategory, MenuCategoryDto>().ReverseMap();
         CreateMap<CreateMenuCategoryRequest, MenuCategory>();
         CreateMap<UpdateMenuCategoryRequest, MenuCategory>()
-            .ForMember(dest => dest.Id, opt => opt.Ignore());
+            .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ForMember(dest => dest.TenantId, opt => opt.Ignore());
 
         // MenuItem mappings (flattens spice levels and add-ons join collections)
         CreateMap<MenuItem, MenuItemDto>()
@@ -55,6 +56,7 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.MenuItemAddOns, opt => opt.Ignore());
         CreateMap<UpdateMenuItemRequest, MenuItem>()
             .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ForMember(dest => dest.TenantId, opt => opt.Ignore())
             .ForMember(dest => dest.MenuItemSpiceLevels, opt => opt.Ignore())
             .ForMember(dest => dest.MenuItemAddOns, opt => opt.Ignore());
 
@@ -62,7 +64,8 @@ public class MappingProfile : Profile
         CreateMap<AddOn, AddOnDto>().ReverseMap();
         CreateMap<CreateAddOnRequest, AddOn>();
         CreateMap<UpdateAddOnRequest, AddOn>()
-            .ForMember(dest => dest.Id, opt => opt.Ignore());
+            .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ForMember(dest => dest.TenantId, opt => opt.Ignore());
 
         // SpiceLevel mappings
         CreateMap<SpiceLevel, SpiceLevelDto>().ReverseMap();

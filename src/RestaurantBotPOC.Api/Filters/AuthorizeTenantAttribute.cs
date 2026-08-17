@@ -43,18 +43,19 @@ public class AuthorizeTenantAttribute : Attribute, IAsyncActionFilter
             return;
         }
 
-        // 3. Resolve TenantId from context, route, or action arguments
+        // 3. Resolve TenantId - explicit target (route/DTO) takes priority over ambient context.
+        // An action that names a specific target tenant/entity (route {tenantId}, an {id} that
+        // resolves to an owned entity, or a DTO implementing IHaveTenantId) must be authorized
+        // against THAT target, not against whatever tenant the caller's own JWT happens to
+        // default to - those can differ, and the controller/service downstream acts on the
+        // target, not on the caller's ambient tenant. Ambient context is only used as a fallback
+        // for actions with no explicit target at all (e.g. a pure list/read-all action).
         Guid? tenantId = null;
 
         var tenantContext = httpContext.RequestServices.GetRequiredService<ITenantContext>();
-        if (tenantContext.TenantId.HasValue)
-        {
-            tenantId = tenantContext.TenantId;
-        }
 
-        if (!tenantId.HasValue)
         {
-            if (context.RouteData.Values.TryGetValue("tenantId", out var routeVal) && 
+            if (context.RouteData.Values.TryGetValue("tenantId", out var routeVal) &&
                 Guid.TryParse(routeVal?.ToString(), out var parsedRouteId))
             {
                 tenantId = parsedRouteId;
@@ -187,6 +188,14 @@ public class AuthorizeTenantAttribute : Attribute, IAsyncActionFilter
                     break;
                 }
             }
+        }
+
+        // Fallback: no explicit target found in the request (route/id-lookup/IHaveTenantId all
+        // came up empty) - use the caller's own ambient tenant context, e.g. for a pure list/
+        // read-all action with nothing else to target.
+        if (!tenantId.HasValue && tenantContext.TenantId.HasValue)
+        {
+            tenantId = tenantContext.TenantId;
         }
 
         if (!tenantId.HasValue)

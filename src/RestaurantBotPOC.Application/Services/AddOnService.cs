@@ -5,6 +5,7 @@ using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Menu;
 using RestaurantBotPOC.Domain.Entities;
 using RestaurantBotPOC.Domain.Interfaces;
+using RestaurantBotPOC.Platform.Core.Interfaces;
 
 namespace RestaurantBotPOC.Application.Services;
 
@@ -16,15 +17,18 @@ public class AddOnService : IAddOnService
     private readonly IRestaurantUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly ILogger<AddOnService> _logger;
+    private readonly ITenantContext _tenantContext;
 
     public AddOnService(
         IRestaurantUnitOfWork unitOfWork,
         IMapper mapper,
-        ILogger<AddOnService> logger)
+        ILogger<AddOnService> logger,
+        ITenantContext tenantContext)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _logger = logger;
+        _tenantContext = tenantContext;
     }
 
     public async Task<ApiResponse<AddOnDto>> GetByIdAsync(Guid id)
@@ -52,7 +56,10 @@ public class AddOnService : IAddOnService
 
     public async Task<ApiResponse<AddOnDto>> CreateAsync(CreateAddOnRequest request)
     {
+        // TenantId comes from the already-validated ambient context (AuthorizeTenantAttribute),
+        // never trusted from the request body directly.
         var addOn = _mapper.Map<AddOn>(request);
+        addOn.TenantId = _tenantContext.TenantId!.Value;
         await _unitOfWork.AddOns.AddAsync(addOn);
         await _unitOfWork.SaveChangesAsync();
 

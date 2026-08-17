@@ -5,6 +5,7 @@ using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Menu;
 using RestaurantBotPOC.Domain.Entities;
 using RestaurantBotPOC.Domain.Interfaces;
+using RestaurantBotPOC.Platform.Core.Interfaces;
 
 namespace RestaurantBotPOC.Application.Services;
 
@@ -16,15 +17,18 @@ public class MenuItemService : IMenuItemService
     private readonly IRestaurantUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly ILogger<MenuItemService> _logger;
+    private readonly ITenantContext _tenantContext;
 
     public MenuItemService(
         IRestaurantUnitOfWork unitOfWork,
         IMapper mapper,
-        ILogger<MenuItemService> logger)
+        ILogger<MenuItemService> logger,
+        ITenantContext tenantContext)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _logger = logger;
+        _tenantContext = tenantContext;
     }
 
     public async Task<ApiResponse<MenuItemDto>> GetByIdAsync(Guid id)
@@ -76,8 +80,10 @@ public class MenuItemService : IMenuItemService
             );
         }
 
-        // 2. Map core entity
+        // 2. Map core entity - TenantId comes from the already-validated ambient context
+        // (AuthorizeTenantAttribute), never trusted from the request body directly.
         var menuItem = _mapper.Map<MenuItem>(request);
+        menuItem.TenantId = _tenantContext.TenantId!.Value;
 
         // 3. Link Spice Levels
         if (request.SpiceLevelIds != null)

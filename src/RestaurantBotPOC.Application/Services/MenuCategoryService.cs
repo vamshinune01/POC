@@ -5,6 +5,7 @@ using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Menu;
 using RestaurantBotPOC.Domain.Entities;
 using RestaurantBotPOC.Domain.Interfaces;
+using RestaurantBotPOC.Platform.Core.Interfaces;
 
 namespace RestaurantBotPOC.Application.Services;
 
@@ -16,15 +17,18 @@ public class MenuCategoryService : IMenuCategoryService
     private readonly IRestaurantUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly ILogger<MenuCategoryService> _logger;
+    private readonly ITenantContext _tenantContext;
 
     public MenuCategoryService(
         IRestaurantUnitOfWork unitOfWork,
         IMapper mapper,
-        ILogger<MenuCategoryService> logger)
+        ILogger<MenuCategoryService> logger,
+        ITenantContext tenantContext)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _logger = logger;
+        _tenantContext = tenantContext;
     }
 
     public async Task<ApiResponse<MenuCategoryDto>> GetByIdAsync(Guid id)
@@ -52,11 +56,17 @@ public class MenuCategoryService : IMenuCategoryService
 
     public async Task<ApiResponse<MenuCategoryDto>> CreateAsync(CreateMenuCategoryRequest request)
     {
+        // The caller's target tenant was already resolved and validated by AuthorizeTenantAttribute
+        // (from the route/DTO, cross-checked against JWT claims + DB membership) and set as the
+        // ambient context - use that validated value for the write, not request.TenantId directly,
+        // which the attacker fully controls and must not be trusted as-is.
+        var tenantId = _tenantContext.TenantId!.Value;
+
         // 1. Business Rule: Tenant cannot create duplicate categories
-        var exists = await _unitOfWork.MenuCategories.ExistsByNameAsync(request.Name, request.TenantId);
+        var exists = await _unitOfWork.MenuCategories.ExistsByNameAsync(request.Name, tenantId);
         if (exists)
         {
-            _logger.LogWarning("Create category failed. Duplicate name '{Name}' in restaurant {TenantId}", request.Name, request.TenantId);
+            _logger.LogWarning("Create category failed. Duplicate name '{Name}' in restaurant {TenantId}", request.Name, tenantId);
             return ApiResponse<MenuCategoryDto>.FailureResponse(
                 new List<string> { $"A menu category named '{request.Name}' already exists in this restaurant." },
                 "Duplicate category name conflict."
@@ -65,6 +75,7 @@ public class MenuCategoryService : IMenuCategoryService
 
         // 2. Map & Add
         var category = _mapper.Map<MenuCategory>(request);
+        category.TenantId = tenantId;
         await _unitOfWork.MenuCategories.AddAsync(category);
         await _unitOfWork.SaveChangesAsync();
 
