@@ -47,6 +47,16 @@ def run_tests(base_url, tenant_id, menu_item_id, spice_level_id, addon_id):
         failed += 1
         results.append(("Create Customer", False, f"Code: {code}"))
 
+    # 1.5 Verify OTP for this customer's phone - guest cart/order/profile endpoints now require
+    # a currently-verified OTP session for the target customer's real phone number (production
+    # hardening: closes an IDOR where any caller could act on another customer's resources just
+    # by knowing their GUID). Uses the test-only bypass code, gated behind
+    # OtpSettings:AllowTestBypassCode (enabled in appsettings.Development.json).
+    request(
+        f"{base_url}/api/customer/otp/verify", "POST",
+        {"phoneNumber": "5551234567", "tenantId": tenant_id, "otpCode": "123456"}
+    )
+
     # 2. Get Customer by ID
     if customer_id:
         success, code, body = request(f"{base_url}/api/customer/{customer_id}", "GET")

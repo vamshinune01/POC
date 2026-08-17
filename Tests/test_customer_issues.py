@@ -38,14 +38,16 @@ def run_tests(base_url, owner_token, admin_token, tenant_a_id, menu_item_id, spi
     )
     if success:
         customer_a_id = body["data"]["id"]
+        # Verify OTP before touching the cart - cart/order endpoints now require a currently-
+        # verified OTP session for the target customer's real phone number.
+        request(f"{base_url}/api/customer/otp/send", "POST", {"phoneNumber": cust_a_phone, "tenantId": tenant_a_id})
+        request(f"{base_url}/api/customer/otp/verify", "POST", {"phoneNumber": cust_a_phone, "tenantId": tenant_a_id, "otpCode": "123456"})
+
         request(
             f"{base_url}/api/cart/items", "POST",
             {"restaurantCustomerId": customer_a_id, "menuItemId": menu_item_id, "quantity": 1, "spiceLevelId": spice_level_id, "addOnIds": [addon_id]}
         )
-        # Verify OTP
-        request(f"{base_url}/api/customer/otp/send", "POST", {"phoneNumber": cust_a_phone, "tenantId": tenant_a_id})
-        request(f"{base_url}/api/customer/otp/verify", "POST", {"phoneNumber": cust_a_phone, "tenantId": tenant_a_id, "otpCode": "123456"})
-        
+
         # Checkout
         success, code, body = request(
             f"{base_url}/api/orders/checkout", "POST",

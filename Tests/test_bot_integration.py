@@ -26,6 +26,11 @@ def run_tests(base_url, api_key, tenant_id, menu_item_id):
         except Exception as e:
             return False, 500, {"errors": [str(e)]}
 
+    # api_key is the shared-gateway (IVR) bot credential (TenantId == null). Production hardening
+    # now requires shared-gateway credentials to resolve tenant via dialedPhoneNumber only, not a
+    # direct tenantId in the request body - closes a gap where any caller holding the shared key
+    # could claim any tenant directly. "+14045551111" is the seeded phone mapping for this demo
+    # tenant (DatabaseSeeder.cs).
     unique_phone = f"555{int(time.time()) % 10000000:07d}"
     customer_id = None
     session_id = None
@@ -34,7 +39,7 @@ def run_tests(base_url, api_key, tenant_id, menu_item_id):
     # Test 1: API key missing
     success, code, body = request(
         f"{base_url}/api/bot/session/start", "POST",
-        {"tenantId": tenant_id, "phoneNumber": unique_phone, "channel": "Chat"},
+        {"dialedPhoneNumber": "+14045551111", "phoneNumber": unique_phone, "channel": "Chat"},
         key=None
     )
     if not success and code == 401:
@@ -47,7 +52,7 @@ def run_tests(base_url, api_key, tenant_id, menu_item_id):
     # Test 2: Invalid API key
     success, code, body = request(
         f"{base_url}/api/bot/session/start", "POST",
-        {"tenantId": tenant_id, "phoneNumber": unique_phone, "channel": "Chat"},
+        {"dialedPhoneNumber": "+14045551111", "phoneNumber": unique_phone, "channel": "Chat"},
         key="invalid-key"
     )
     if not success and code == 401:
@@ -60,7 +65,7 @@ def run_tests(base_url, api_key, tenant_id, menu_item_id):
     # Test 3: Start Session
     success, code, body = request(
         f"{base_url}/api/bot/session/start", "POST",
-        {"tenantId": tenant_id, "phoneNumber": unique_phone, "channel": "Chat"},
+        {"dialedPhoneNumber": "+14045551111", "phoneNumber": unique_phone, "channel": "Chat"},
         key=api_key
     )
     if success and code == 200:
@@ -76,7 +81,7 @@ def run_tests(base_url, api_key, tenant_id, menu_item_id):
     if customer_id and session_id:
         success, code, body = request(
             f"{base_url}/api/bot/session/start", "POST",
-            {"tenantId": tenant_id, "phoneNumber": unique_phone, "channel": "Voice"},
+            {"dialedPhoneNumber": "+14045551111", "phoneNumber": unique_phone, "channel": "Voice"},
             key=api_key
         )
         if success and code == 200 and body["data"]["restaurantCustomerId"] == customer_id and body["data"]["sessionId"] != session_id:

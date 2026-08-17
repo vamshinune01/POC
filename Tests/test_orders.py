@@ -28,13 +28,19 @@ def run_tests(base_url, tenant_id, menu_item_id, spice_level_id, addon_id):
     customer_id = None
     order_id = None
 
-    # Prerequisites: create customer & add item to cart
+    # Prerequisites: create customer, verify phone via OTP, then add item to cart - cart/order
+    # endpoints now require a currently-verified OTP session for the target customer's real
+    # phone number (production hardening: closes an IDOR where any caller could act on another
+    # customer's resources just by knowing their GUID), so verification must happen before the
+    # cart is touched at all, not just before checkout.
     success, _, body = request(
         f"{base_url}/api/customer", "POST",
         {"tenantId": tenant_id, "firstName": "John", "lastName": "Doe", "phoneNumber": "5551112222", "email": unique_email}
     )
     if success:
         customer_id = body["data"]["id"]
+        request(f"{base_url}/api/customer/otp/send", "POST", {"phoneNumber": "5551112222", "tenantId": tenant_id})
+        request(f"{base_url}/api/customer/otp/verify", "POST", {"phoneNumber": "5551112222", "tenantId": tenant_id, "otpCode": "123456"})
         request(
             f"{base_url}/api/cart/items", "POST",
             {"restaurantCustomerId": customer_id, "menuItemId": menu_item_id, "quantity": 1, "spiceLevelId": spice_level_id, "addOnIds": [addon_id]}
@@ -42,10 +48,6 @@ def run_tests(base_url, tenant_id, menu_item_id, spice_level_id, addon_id):
 
     # 1. Checkout (POST)
     if customer_id:
-        # Verify customer phone via OTP
-        request(f"{base_url}/api/customer/otp/send", "POST", {"phoneNumber": "5551112222", "tenantId": tenant_id})
-        request(f"{base_url}/api/customer/otp/verify", "POST", {"phoneNumber": "5551112222", "tenantId": tenant_id, "otpCode": "123456"})
-
         success, code, body = request(
             f"{base_url}/api/orders/checkout", "POST",
             {

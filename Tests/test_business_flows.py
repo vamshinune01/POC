@@ -201,7 +201,11 @@ def run_tests(base_url, owner_token, admin_token, tenant_a_id, menu_item_id, spi
         {"restaurantCustomerId": cust_id, "menuItemId": menu_item_id, "quantity": 1}
     )
 
-    # 5. Checkout 2 (Double Checkout without re-requesting OTP - should fail now)
+    # 5. Checkout 2 (Double checkout without re-requesting OTP - now DELIBERATELY allowed).
+    # Production hardening changed this: a verified OTP session is now valid for a 60-minute
+    # window (OtpService.SessionValidityWindow) covering the whole guest visit, not consumed
+    # after one checkout - consuming it would have broken post-checkout actions like viewing the
+    # resulting order, which now also require the same verified-session check.
     success2, code2, body2 = request(
         f"{base_url}/api/orders/checkout", "POST",
         {
@@ -212,7 +216,7 @@ def run_tests(base_url, owner_token, admin_token, tenant_a_id, menu_item_id, spi
             "cvv": "123"
         }
     )
-    log_result("Flow C.2: OTP Session Reuse Blocked (Consumed)", not success2 and code2 == 400, "400 Bad Request", f"{code2} {body2}")
+    log_result("Flow C.2: OTP Session Reusable Within Window", success2 and code2 == 201, "201 Created", f"{code2} {body2}")
 
 
     # ----------------------------------------------------

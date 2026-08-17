@@ -38,7 +38,7 @@ def run_tests(base_url, token):
             "slug": unique_name.lower().replace(' ', '-'),
             "description": "Integration testing tenant",
             "phoneNumber": "555-111-2222",
-            "email": "test@testkitchen.com",
+            "email": f"test_{int(time.time())}@testkitchen.com",
             "city": "Atlanta",
             "state": "GA",
             "country": "USA",
