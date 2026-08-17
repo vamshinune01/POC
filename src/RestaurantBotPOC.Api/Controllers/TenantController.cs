@@ -24,9 +24,11 @@ public class TenantController : ControllerBase
     }
 
     /// <summary>
-    /// Creates a new tenant profile.
+    /// Creates a new tenant profile. Platform-admin only - creating a new restaurant location is a
+    /// platform-level operation, not a self-service one for existing tenant owners.
     /// </summary>
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(ApiResponse<TenantResponse>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(BaseResponse))]
@@ -42,9 +44,12 @@ public class TenantController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves all active tenants in the system.
+    /// Retrieves all active tenants in the system. Platform-admin only - this deliberately bypasses
+    /// the tenant isolation filter (TenantService.GetAllAsync), so it must not be reachable by an
+    /// ordinary RestaurantOwner, who should only ever see their own tenant.
     /// </summary>
     [HttpGet]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IReadOnlyList<TenantResponse>>))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status403Forbidden, Type = typeof(BaseResponse))]
