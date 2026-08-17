@@ -23,6 +23,7 @@ public class OrderService : IOrderService
     private readonly INotificationService _notificationService;
     private readonly ILogger<OrderService> _logger;
     private readonly ITenantContext _tenantContext;
+    private readonly IOtpService _otpService;
 
     public OrderService(
         IRestaurantUnitOfWork unitOfWork,
@@ -31,7 +32,8 @@ public class OrderService : IOrderService
         IMapper mapper,
         INotificationService notificationService,
         ILogger<OrderService> logger,
-        ITenantContext tenantContext)
+        ITenantContext tenantContext,
+        IOtpService otpService)
     {
         _unitOfWork = unitOfWork;
         _tenantRepository = tenantRepository;
@@ -40,6 +42,7 @@ public class OrderService : IOrderService
         _notificationService = notificationService;
         _logger = logger;
         _tenantContext = tenantContext;
+        _otpService = otpService;
     }
 
     /// <summary>
@@ -109,14 +112,7 @@ public class OrderService : IOrderService
         }
 
         // OTP Gate verification check
-        var verifiedOtps = await _unitOfWork.CustomerOtps.FindAsync(o => 
-            o.PhoneNumber == customer.PhoneNumber && 
-            o.TenantId == cart.TenantId && 
-            o.IsVerified && 
-            o.ExpiresAt >= System.DateTime.UtcNow && 
-            !o.IsDeleted);
-
-        if (!verifiedOtps.Any())
+        if (!await _otpService.IsPhoneVerifiedAsync(customer.PhoneNumber, cart.TenantId))
         {
             _logger.LogWarning("Checkout blocked — Phone number {Phone} is not verified via OTP for Tenant {TenantId}.", 
                 customer.PhoneNumber, cart.TenantId);
@@ -278,14 +274,11 @@ public class OrderService : IOrderService
             cart.ModifiedBy = "CustomerSystem";
             _unitOfWork.Carts.Update(cart);
 
-            // 7.5 Consume OTP (Soft delete)
-            foreach (var otp in verifiedOtps)
-            {
-                otp.IsDeleted = true;
-                otp.ModifiedDate = DateTime.UtcNow;
-                otp.ModifiedBy = "CheckoutConsumption";
-                _unitOfWork.CustomerOtps.Update(otp);
-            }
+            // Note: the OTP is deliberately NOT consumed/soft-deleted here anymore. The same
+            // verified session (now valid for a 60-minute window, see OtpService.SessionValidityWindow)
+            // is also what IsPhoneVerifiedAsync checks to authorize post-checkout actions like
+            // viewing the resulting order or a repeat order within the same visit - consuming it
+            // at checkout would break those for a customer still within their session window.
 
             await _unitOfWork.SaveChangesAsync();
             await _unitOfWork.CommitTransactionAsync();
@@ -339,6 +332,16 @@ public class OrderService : IOrderService
                 new List<string> { "Order not found." });
         }
 
+        // A GUID existing within the resolved tenant is not authorization by itself - confirm the
+        // caller's current session is OTP-verified for this specific order's owning customer,
+        // closing the IDOR gap where any caller who knows/guesses an orderId could view another
+        // customer's order details.
+        if (order.RestaurantCustomer == null || !await _otpService.IsPhoneVerifiedAsync(order.RestaurantCustomer.PhoneNumber, order.TenantId))
+        {
+            return ApiResponse<OrderDto>.FailureResponse(
+                new List<string> { "Phone verification required. Please verify your phone number via OTP before accessing this resource." });
+        }
+
         var dto = _mapper.Map<OrderDto>(order);
         return ApiResponse<OrderDto>.SuccessResponse(dto);
     }
@@ -346,6 +349,12 @@ public class OrderService : IOrderService
     public async Task<ApiResponse<IReadOnlyList<OrderDto>>> GetCustomerOrdersAsync(Guid restaurantCustomerId)
     {
         if (!await EnsureTenantContextFromCustomerAsync(restaurantCustomerId))
+        {
+            return ApiResponse<IReadOnlyList<OrderDto>>.SuccessResponse(new List<OrderDto>());
+        }
+
+        var customer = await _unitOfWork.Customers.GetByIdAsync(restaurantCustomerId);
+        if (customer == null || customer.IsDeleted || !await _otpService.IsPhoneVerifiedAsync(customer.PhoneNumber, customer.TenantId))
         {
             return ApiResponse<IReadOnlyList<OrderDto>>.SuccessResponse(new List<OrderDto>());
         }

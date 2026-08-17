@@ -38,6 +38,7 @@ public class TenantIdentifierTrustTests : IClassFixture<CustomWebApplicationFact
         var tenantB = await TestDataSeeder.CreateTenantAsync(db, "Tenant B");
         var customer = await TestDataSeeder.CreateCustomerAsync(db, tenantA.Id);
         var menuItem = await TestDataSeeder.CreateMenuItemAsync(db, tenantA.Id);
+        await TestDataSeeder.CreateVerifiedOtpAsync(db, customer.PhoneNumber, tenantA.Id);
 
         var client = _factory.CreateClient();
 
@@ -81,6 +82,7 @@ public class TenantIdentifierTrustTests : IClassFixture<CustomWebApplicationFact
         var tenantA = await TestDataSeeder.CreateTenantAsync(db, "Tenant A Control");
         var customer = await TestDataSeeder.CreateCustomerAsync(db, tenantA.Id);
         var menuItem = await TestDataSeeder.CreateMenuItemAsync(db, tenantA.Id);
+        await TestDataSeeder.CreateVerifiedOtpAsync(db, customer.PhoneNumber, tenantA.Id);
 
         var client = _factory.CreateClient();
 

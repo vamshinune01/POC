@@ -19,19 +19,22 @@ public class CustomerService : ICustomerService
     private readonly IMapper _mapper;
     private readonly ILogger<CustomerService> _logger;
     private readonly ITenantContext _tenantContext;
+    private readonly IOtpService _otpService;
 
     public CustomerService(
         IRestaurantUnitOfWork unitOfWork,
         ITenantRepository tenantRepository,
         IMapper mapper,
         ILogger<CustomerService> _logger,
-        ITenantContext tenantContext)
+        ITenantContext tenantContext,
+        IOtpService otpService)
     {
         this._unitOfWork = unitOfWork;
         this._tenantRepository = tenantRepository;
         this._mapper = mapper;
         this._logger = _logger;
         this._tenantContext = tenantContext;
+        this._otpService = otpService;
     }
 
     public async Task<ApiResponse<CustomerDto>> CreateAsync(CreateCustomerRequest request)
@@ -90,6 +93,16 @@ public class CustomerService : ICustomerService
         {
             return ApiResponse<CustomerDto>.FailureResponse(
                 new List<string> { "RestaurantCustomer profile not found." });
+        }
+
+        // A GUID existing within the resolved tenant is not authorization by itself - confirm the
+        // caller's current session is OTP-verified for this specific customer's real phone number,
+        // closing the IDOR gap where any caller who knows/guesses a RestaurantCustomerId could
+        // view another customer's profile (name/phone/email).
+        if (!await _otpService.IsPhoneVerifiedAsync(customer.PhoneNumber, customer.TenantId))
+        {
+            return ApiResponse<CustomerDto>.FailureResponse(
+                new List<string> { "Phone verification required. Please verify your phone number via OTP before accessing this resource." });
         }
 
         var dto = _mapper.Map<CustomerDto>(customer);

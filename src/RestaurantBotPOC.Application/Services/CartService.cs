@@ -19,19 +19,37 @@ public class CartService : ICartService
     private readonly IMapper _mapper;
     private readonly ILogger<CartService> _logger;
     private readonly ITenantContext _tenantContext;
+    private readonly IOtpService _otpService;
 
     public CartService(
         IRestaurantUnitOfWork unitOfWork,
         ITenantRepository tenantRepository,
         IMapper mapper,
         ILogger<CartService> logger,
-        ITenantContext tenantContext)
+        ITenantContext tenantContext,
+        IOtpService otpService)
     {
         _unitOfWork = unitOfWork;
         _tenantRepository = tenantRepository;
         _mapper = mapper;
         _logger = logger;
         _tenantContext = tenantContext;
+        _otpService = otpService;
+    }
+
+    /// <summary>
+    /// A GUID existing within the resolved tenant is not authorization by itself - this confirms
+    /// the caller's current session is OTP-verified for this specific customer's real phone
+    /// number, closing the IDOR gap where any caller who knows/guesses a cartItemId/
+    /// restaurantCustomerId could act on another customer's cart.
+    /// </summary>
+    private async Task<string?> GetPhoneVerificationFailureAsync(RestaurantCustomer customer)
+    {
+        if (!await _otpService.IsPhoneVerifiedAsync(customer.PhoneNumber, customer.TenantId))
+        {
+            return "Phone verification required. Please verify your phone number via OTP before accessing this resource.";
+        }
+        return null;
     }
 
     /// <summary>
@@ -104,6 +122,12 @@ public class CartService : ICartService
         {
             return ApiResponse<CartDto>.FailureResponse(
                 new List<string> { $"RestaurantCustomer with ID {request.RestaurantCustomerId} does not exist." });
+        }
+
+        var phoneVerificationFailure = await GetPhoneVerificationFailureAsync(customer);
+        if (phoneVerificationFailure != null)
+        {
+            return ApiResponse<CartDto>.FailureResponse(new List<string> { phoneVerificationFailure });
         }
 
         // 2. Validate MenuItem
@@ -242,6 +266,19 @@ public class CartService : ICartService
                 new List<string> { "No active cart found for this customer." });
         }
 
+        var customer = await _unitOfWork.Customers.GetByIdAsync(restaurantCustomerId);
+        if (customer == null || customer.IsDeleted)
+        {
+            return ApiResponse<CartDto>.FailureResponse(
+                new List<string> { "No active cart found for this customer." });
+        }
+
+        var phoneVerificationFailure = await GetPhoneVerificationFailureAsync(customer);
+        if (phoneVerificationFailure != null)
+        {
+            return ApiResponse<CartDto>.FailureResponse(new List<string> { phoneVerificationFailure });
+        }
+
         var cart = await _unitOfWork.Carts.GetByCustomerIdWithDetailsAsync(restaurantCustomerId);
         if (cart == null)
         {
@@ -281,6 +318,18 @@ public class CartService : ICartService
         {
             return ApiResponse<CartDto>.FailureResponse(
                 new List<string> { "Cart associated with the item is inactive or missing." });
+        }
+
+        var owningCustomer = await _unitOfWork.Customers.GetByIdAsync(cart.RestaurantCustomerId);
+        if (owningCustomer == null || owningCustomer.IsDeleted)
+        {
+            return ApiResponse<CartDto>.FailureResponse(new List<string> { "Cart item not found." });
+        }
+
+        var phoneVerificationFailure = await GetPhoneVerificationFailureAsync(owningCustomer);
+        if (phoneVerificationFailure != null)
+        {
+            return ApiResponse<CartDto>.FailureResponse(new List<string> { phoneVerificationFailure });
         }
 
         // 2. Validate MenuItem options
@@ -368,6 +417,24 @@ public class CartService : ICartService
                 new List<string> { "Cart item not found." });
         }
 
+        var owningCart = await _unitOfWork.Carts.GetByIdAsync(cartItem.CartId);
+        if (owningCart == null || owningCart.IsDeleted)
+        {
+            return ApiResponse<bool>.FailureResponse(new List<string> { "Cart item not found." });
+        }
+
+        var owningCustomer = await _unitOfWork.Customers.GetByIdAsync(owningCart.RestaurantCustomerId);
+        if (owningCustomer == null || owningCustomer.IsDeleted)
+        {
+            return ApiResponse<bool>.FailureResponse(new List<string> { "Cart item not found." });
+        }
+
+        var phoneVerificationFailure = await GetPhoneVerificationFailureAsync(owningCustomer);
+        if (phoneVerificationFailure != null)
+        {
+            return ApiResponse<bool>.FailureResponse(new List<string> { phoneVerificationFailure });
+        }
+
         cartItem.IsDeleted = true;
         cartItem.ModifiedDate = DateTime.UtcNow;
         cartItem.ModifiedBy = "CustomerSystem";
@@ -384,6 +451,18 @@ public class CartService : ICartService
         if (!await EnsureTenantContextFromCustomerAsync(restaurantCustomerId))
         {
             return ApiResponse<bool>.FailureResponse(new List<string> { "No active cart found to clear." });
+        }
+
+        var customer = await _unitOfWork.Customers.GetByIdAsync(restaurantCustomerId);
+        if (customer == null || customer.IsDeleted)
+        {
+            return ApiResponse<bool>.FailureResponse(new List<string> { "No active cart found to clear." });
+        }
+
+        var phoneVerificationFailure = await GetPhoneVerificationFailureAsync(customer);
+        if (phoneVerificationFailure != null)
+        {
+            return ApiResponse<bool>.FailureResponse(new List<string> { phoneVerificationFailure });
         }
 
         var cart = await _unitOfWork.Carts.GetByCustomerIdWithDetailsAsync(restaurantCustomerId);
