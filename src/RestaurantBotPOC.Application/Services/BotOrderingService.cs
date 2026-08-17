@@ -82,6 +82,20 @@ public class BotOrderingService : IBotOrderingService
         }
         else if (request.TenantId.HasValue)
         {
+            // A tenant-bound bot credential already set ITenantContext before this method runs
+            // (BotCredentialResolutionMiddleware), so a request.TenantId here is just a
+            // cross-check against that already-verified value (line ~104 below rejects a
+            // mismatch). But if context is NOT yet set, this is a shared-gateway credential with
+            // no tenant-bound identity of its own - it must resolve tenant only via a verified
+            // DialedPhoneNumber lookup, never by trusting a caller-supplied TenantId directly.
+            // Allowing that would let any caller holding a shared-gateway key claim any tenant.
+            if (!_tenantContext.TenantId.HasValue)
+            {
+                return ApiResponse<BotSessionResponse>.FailureResponse(
+                    new List<string> { "Shared-gateway bot credentials must resolve the restaurant via DialedPhoneNumber." },
+                    "Tenant resolution not permitted for this credential.");
+            }
+
             tenantId = request.TenantId.Value;
             var restaurant = await _tenantRepository.GetByIdAsync(tenantId);
             if (restaurant == null || restaurant.IsDeleted || !restaurant.IsActive || restaurant.Status != "Active")

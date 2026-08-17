@@ -32,19 +32,68 @@ public static class TestDataSeeder
         return tenant;
     }
 
-    public static async Task<RestaurantCustomer> CreateCustomerAsync(RestaurantBotPOCDbContext db, Guid tenantId)
+    public static async Task<RestaurantCustomer> CreateCustomerAsync(RestaurantBotPOCDbContext db, Guid tenantId, string? phoneNumber = null)
     {
         var customer = new RestaurantCustomer
         {
             TenantId = tenantId,
             FirstName = "Test",
             LastName = "Customer",
-            PhoneNumber = "555-111-2222",
+            PhoneNumber = phoneNumber ?? $"555-{Guid.NewGuid().ToString("N")[..7]}",
             Email = $"{Guid.NewGuid():N}@test.local"
         };
         db.Customers.Add(customer);
         await db.SaveChangesAsync();
         return customer;
+    }
+
+    /// <summary>
+    /// Seeds an already-verified, unexpired CustomerOtp row directly - bypasses the HTTP send/
+    /// verify flow so tests can set up "this phone is currently verified" state directly.
+    /// </summary>
+    public static async Task CreateVerifiedOtpAsync(RestaurantBotPOCDbContext db, string phoneNumber, Guid tenantId)
+    {
+        db.CustomerOtps.Add(new CustomerOtp
+        {
+            PhoneNumber = phoneNumber,
+            TenantId = tenantId,
+            OtpCode = "999999",
+            IsVerified = true,
+            VerifiedAt = DateTime.UtcNow,
+            ExpiresAt = DateTime.UtcNow.AddMinutes(60)
+        });
+        await db.SaveChangesAsync();
+    }
+
+    public static async Task<TenantPhoneMapping> CreatePhoneMappingAsync(RestaurantBotPOCDbContext db, string phoneNumber, Guid tenantId)
+    {
+        var mapping = new TenantPhoneMapping
+        {
+            PhoneNumber = phoneNumber,
+            TenantId = tenantId,
+            IsActive = true
+        };
+        db.TenantPhoneMappings.Add(mapping);
+        await db.SaveChangesAsync();
+        return mapping;
+    }
+
+    /// <summary>
+    /// tenantId null creates a shared-gateway credential; a value creates a tenant-bound one.
+    /// Returns the raw (unhashed) key to present as X-Bot-Api-Key.
+    /// </summary>
+    public static async Task<string> CreateBotCredentialAsync(RestaurantBotPOCDbContext db, Guid? tenantId)
+    {
+        var rawKey = RestaurantBotPOC.Platform.Core.Common.BotCredentialHasher.GenerateRawKey();
+        db.TenantBotCredentials.Add(new TenantBotCredential
+        {
+            TenantId = tenantId,
+            KeyHash = RestaurantBotPOC.Platform.Core.Common.BotCredentialHasher.ComputeHash(rawKey),
+            Label = "Test Credential",
+            Status = "Active"
+        });
+        await db.SaveChangesAsync();
+        return rawKey;
     }
 
     public static async Task<MenuItem> CreateMenuItemAsync(RestaurantBotPOCDbContext db, Guid tenantId)
