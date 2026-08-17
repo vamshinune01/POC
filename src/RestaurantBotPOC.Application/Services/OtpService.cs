@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
@@ -16,17 +17,25 @@ namespace RestaurantBotPOC.Application.Services;
 /// </summary>
 public class OtpService : IOtpService
 {
+    private static readonly TimeSpan SessionValidityWindow = TimeSpan.FromMinutes(60);
+
     private readonly IRestaurantUnitOfWork _unitOfWork;
     private readonly ITenantRepository _tenantRepository;
     private readonly ILogger<OtpService> _logger;
     private readonly ITenantContext _tenantContext;
+    private readonly bool _allowTestBypassCode;
 
-    public OtpService(IRestaurantUnitOfWork unitOfWork, ITenantRepository tenantRepository, ILogger<OtpService> logger, ITenantContext tenantContext)
+    public OtpService(
+        IRestaurantUnitOfWork unitOfWork, ITenantRepository tenantRepository, ILogger<OtpService> logger, ITenantContext tenantContext, IConfiguration configuration)
     {
         _unitOfWork = unitOfWork;
         _tenantRepository = tenantRepository;
         _logger = logger;
         _tenantContext = tenantContext;
+        // Defaults to false/absent. deploy.yml never sets this key, so it is structurally absent
+        // in production regardless of environment name - a developer must explicitly opt in via
+        // their own local appsettings.Development.json to use the test bypass code below.
+        _allowTestBypassCode = configuration.GetValue<bool>("OtpSettings:AllowTestBypassCode");
     }
 
     /// <summary>
@@ -140,8 +149,9 @@ public class OtpService : IOtpService
 
         CustomerOtp? otp = null;
 
-        // Master bypass for integration tests
-        if (code == "123456")
+        // Master bypass for integration tests - only active when explicitly enabled via
+        // OtpSettings:AllowTestBypassCode (see constructor). Never set in production config.
+        if (_allowTestBypassCode && code == "123456")
         {
             var matches = await _unitOfWork.CustomerOtps.FindAsync(o => 
                 o.PhoneNumber == phoneNumber && 
@@ -191,15 +201,19 @@ public class OtpService : IOtpService
             return ApiResponse<string>.FailureResponse(new List<string> { "Invalid or expired OTP code." });
         }
 
-        // 2. Check expiration window (5-minutes)
+        // 2. Check expiration window (5-minutes) - this is the code-entry window, not the guest
+        // session window; ExpiresAt is extended below once the code is confirmed correct.
         if (otp.ExpiresAt < DateTime.UtcNow)
         {
             return ApiResponse<string>.FailureResponse(new List<string> { "OTP code has expired. Please request a new one." });
         }
 
-        // 3. Mark OTP verified
+        // 3. Mark OTP verified, and extend ExpiresAt into a session-length window - IsPhoneVerifiedAsync
+        // uses this same field to gate guest cart/order/profile access for the rest of the
+        // customer's shopping session, which needs to outlast the short code-entry window.
         otp.IsVerified = true;
         otp.VerifiedAt = DateTime.UtcNow;
+        otp.ExpiresAt = DateTime.UtcNow.Add(SessionValidityWindow);
         otp.ModifiedDate = DateTime.UtcNow;
         otp.ModifiedBy = "SystemOtpService";
 
@@ -210,5 +224,17 @@ public class OtpService : IOtpService
 
         // 4. Return OTP verification ID (validation token)
         return ApiResponse<string>.SuccessResponse(otp.Id.ToString(), "OTP verified successfully.");
+    }
+
+    public async Task<bool> IsPhoneVerifiedAsync(string phoneNumber, Guid tenantId)
+    {
+        var verifiedOtps = await _unitOfWork.CustomerOtps.FindAsync(o =>
+            o.PhoneNumber == phoneNumber &&
+            o.TenantId == tenantId &&
+            o.IsVerified &&
+            o.ExpiresAt >= DateTime.UtcNow &&
+            !o.IsDeleted);
+
+        return verifiedOtps.Any();
     }
 }
