@@ -1,9 +1,11 @@
 using System.Linq;
 using AutoMapper;
 using Microsoft.Extensions.Logging;
+using RestaurantBotPOC.Application.Events;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Order;
+using RestaurantBotPOC.Contracts.Platform;
 using RestaurantBotPOC.Domain.Entities;
 using RestaurantBotPOC.Domain.Enums;
 using RestaurantBotPOC.Domain.Interfaces;
@@ -20,7 +22,7 @@ public class OrderService : IOrderService
     private readonly ITenantRepository _tenantRepository;
     private readonly IPaymentService _paymentService;
     private readonly IMapper _mapper;
-    private readonly INotificationService _notificationService;
+    private readonly IDomainEventDispatcher _domainEventDispatcher;
     private readonly ILogger<OrderService> _logger;
     private readonly ITenantContext _tenantContext;
     private readonly IOtpService _otpService;
@@ -30,7 +32,7 @@ public class OrderService : IOrderService
         ITenantRepository tenantRepository,
         IPaymentService paymentService,
         IMapper mapper,
-        INotificationService notificationService,
+        IDomainEventDispatcher domainEventDispatcher,
         ILogger<OrderService> logger,
         ITenantContext tenantContext,
         IOtpService otpService)
@@ -39,7 +41,7 @@ public class OrderService : IOrderService
         _tenantRepository = tenantRepository;
         _paymentService = paymentService;
         _mapper = mapper;
-        _notificationService = notificationService;
+        _domainEventDispatcher = domainEventDispatcher;
         _logger = logger;
         _tenantContext = tenantContext;
         _otpService = otpService;
@@ -295,8 +297,15 @@ public class OrderService : IOrderService
         _logger.LogInformation("Payment Created: TransactionId={TransactionId} for Order {OrderNumber}", 
             payment.TransactionId, order.OrderNumber);
 
-        // Dispatch order notification (non-blocking)
-        _ = _notificationService.NotifyOrderCreatedAsync(order.Id, order.OrderNumber, order.TotalAmount);
+        // Publish OrderCreated - Notification, Metering, and Audit each subscribe independently
+        // (frozen architecture §21); checkout logic no longer knows about any of them directly.
+        await _domainEventDispatcher.PublishAsync(new OrderCreatedEvent(
+            OrderId: order.Id,
+            OrderNumber: order.OrderNumber,
+            TenantId: order.TenantId,
+            RestaurantCustomerId: order.RestaurantCustomerId,
+            TotalAmount: order.TotalAmount,
+            CorrelationId: order.Id.ToString()));
 
         var response = new OrderResponse
         {

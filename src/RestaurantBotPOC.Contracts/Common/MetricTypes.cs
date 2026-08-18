@@ -13,4 +13,5 @@ public static class MetricTypes
     public const string Message = "MESSAGE";
     public const string WorkflowExecution = "WORKFLOW_EXECUTION";
     public const string StorageGb = "STORAGE_GB";
+    public const string OrderPlaced = "ORDER_PLACED";
 }

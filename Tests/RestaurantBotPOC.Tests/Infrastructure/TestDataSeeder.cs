@@ -32,6 +32,15 @@ public static class TestDataSeeder
         return tenant;
     }
 
+    public static async Task CreateRestaurantTenantSettingsAsync(RestaurantBotPOCDbContext db, Guid tenantId)
+    {
+        db.RestaurantTenantSettings.Add(new RestaurantTenantSettings
+        {
+            TenantId = tenantId
+        });
+        await db.SaveChangesAsync();
+    }
+
     public static async Task<RestaurantCustomer> CreateCustomerAsync(RestaurantBotPOCDbContext db, Guid tenantId, string? phoneNumber = null)
     {
         var customer = new RestaurantCustomer

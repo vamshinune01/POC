@@ -1,6 +1,8 @@
 using System.Reflection;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using RestaurantBotPOC.Application.Events;
+using RestaurantBotPOC.Application.Events.Handlers;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Application.Services;
 using RestaurantBotPOC.Contracts.Platform;
@@ -47,6 +49,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IIntegrationResiliencePipelineFactory, IntegrationResiliencePipelineFactory>();
         services.AddScoped<IPlatformPaymentService, PlatformPaymentService>();
         services.AddScoped<IPlatformNotificationService, PlatformNotificationService>();
+        services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
 
         return services;
     }
@@ -71,6 +74,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICustomerIssueService, CustomerIssueService>();
         services.AddScoped<IExternalOrderSyncService, ExternalOrderSyncService>();
         services.AddScoped<IDataCleanupService, DataCleanupService>();
+
+        services.AddScoped<IDomainEventHandler<OrderCreatedEvent>, NotificationOrderCreatedHandler>();
+        services.AddScoped<IDomainEventHandler<OrderCreatedEvent>, MeteringOrderCreatedHandler>();
+        services.AddScoped<IDomainEventHandler<OrderCreatedEvent>, AuditOrderCreatedHandler>();
 
         return services;
     }
