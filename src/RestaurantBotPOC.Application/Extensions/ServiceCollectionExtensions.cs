@@ -5,6 +5,8 @@ using RestaurantBotPOC.Application.Events;
 using RestaurantBotPOC.Application.Events.Handlers;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Application.Services;
+using RestaurantBotPOC.Application.Services.AI;
+using RestaurantBotPOC.Application.Services.AITools;
 using RestaurantBotPOC.Contracts.Platform;
 
 namespace RestaurantBotPOC.Application.Extensions;
@@ -44,6 +46,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBillingService, BillingService>();
         services.AddScoped<IWorkflowEngine, WorkflowEngine>();
         services.AddScoped<IToolRegistry, ToolRegistry>();
+        services.AddSingleton<IConversationContextStore, InMemoryConversationContextStore>();
+        services.AddScoped<IAIOrchestrator, RuleBasedAIOrchestrator>();
         services.AddScoped<IAuditService, AuditService>();
         services.AddScoped<IIntegrationRegistry, IntegrationRegistry>();
         services.AddSingleton<IIntegrationResiliencePipelineFactory, IntegrationResiliencePipelineFactory>();
@@ -74,6 +78,11 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICustomerIssueService, CustomerIssueService>();
         services.AddScoped<IExternalOrderSyncService, ExternalOrderSyncService>();
         services.AddScoped<IDataCleanupService, DataCleanupService>();
+
+        // Restaurant module's AI-callable tools, resolved by ToolRegistry via IEnumerable<IAITool>.
+        services.AddScoped<IAITool, SearchMenuTool>();
+        services.AddScoped<IAITool, AddToCartTool>();
+        services.AddScoped<IAITool, CreateOrderTool>();
 
         services.AddScoped<IDomainEventHandler<OrderCreatedEvent>, NotificationOrderCreatedHandler>();
         services.AddScoped<IDomainEventHandler<OrderCreatedEvent>, MeteringOrderCreatedHandler>();

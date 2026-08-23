@@ -13,6 +13,12 @@ public interface IConversationContext
     string Channel { get; }
 
     IReadOnlyList<ConversationMessage> History { get; }
+
+    /// <summary>
+    /// Appends one message to conversation history. Called by the orchestrator as a turn
+    /// progresses; no implementation existed to call this until Phase 3's orchestrator was built.
+    /// </summary>
+    void AddMessage(string role, string content);
 }
 
 /// <summary>

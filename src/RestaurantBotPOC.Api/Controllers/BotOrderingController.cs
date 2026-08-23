@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Bot;
+using RestaurantBotPOC.Contracts.Platform;
+using RestaurantBotPOC.Platform.Core.Interfaces;
 
 namespace RestaurantBotPOC.Api.Controllers;
 
@@ -23,17 +25,26 @@ public class BotOrderingController : ControllerBase
     private readonly IValidator<BotSessionRequest> _sessionValidator;
     private readonly IValidator<BotAddToCartRequest> _addToCartValidator;
     private readonly IValidator<BotCheckoutRequest> _checkoutValidator;
+    private readonly IAIOrchestrator _aiOrchestrator;
+    private readonly IConversationContextStore _conversationContextStore;
+    private readonly ITenantContext _tenantContext;
 
     public BotOrderingController(
         IBotOrderingService botService,
         IValidator<BotSessionRequest> sessionValidator,
         IValidator<BotAddToCartRequest> addToCartValidator,
-        IValidator<BotCheckoutRequest> checkoutValidator)
+        IValidator<BotCheckoutRequest> checkoutValidator,
+        IAIOrchestrator aiOrchestrator,
+        IConversationContextStore conversationContextStore,
+        ITenantContext tenantContext)
     {
         _botService = botService;
         _sessionValidator = sessionValidator;
         _addToCartValidator = addToCartValidator;
         _checkoutValidator = checkoutValidator;
+        _aiOrchestrator = aiOrchestrator;
+        _conversationContextStore = conversationContextStore;
+        _tenantContext = tenantContext;
     }
 
     /// <summary>
@@ -261,5 +272,65 @@ public class BotOrderingController : ControllerBase
         }
 
         return Ok(result);
+    }
+
+    /// <summary>
+    /// Runs one AI-orchestrated conversation turn (Phase 3 Step 5.4). Send
+    /// {"tool":"search_menu","arguments":{"query":"..."}} to invoke a capability directly, or any
+    /// other message to get back the list of tools available for this tenant's industry - see
+    /// RuleBasedAIOrchestrator for why this is a protocol dispatcher rather than NLU.
+    /// </summary>
+    [HttpPost("converse")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<AIConverseResponse>))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(BaseResponse))]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized, Type = typeof(BaseResponse))]
+    public async Task<IActionResult> Converse([FromBody] AIConverseRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Message))
+        {
+            return BadRequest(ApiResponse<AIConverseResponse>.FailureResponse(
+                new List<string> { "'message' is required." }));
+        }
+
+        // Same trust pattern as GetMenu/SearchMenu: a tenant-bound bot credential already set
+        // context via BotCredentialResolutionMiddleware, in which case a body TenantId is only
+        // cross-checked, never trusted to override it. A shared-gateway credential has no tenant
+        // context yet, so the body value is what establishes it.
+        Guid tenantId;
+        if (_tenantContext.TenantId.HasValue)
+        {
+            if (request.TenantId.HasValue && request.TenantId.Value != _tenantContext.TenantId.Value)
+            {
+                return BadRequest(ApiResponse<AIConverseResponse>.FailureResponse(
+                    new List<string> { "The requested tenant does not match the authenticated bot credential." }));
+            }
+
+            tenantId = _tenantContext.TenantId.Value;
+        }
+        else if (request.TenantId.HasValue)
+        {
+            tenantId = request.TenantId.Value;
+        }
+        else
+        {
+            return BadRequest(ApiResponse<AIConverseResponse>.FailureResponse(
+                new List<string> { "TenantId is required for a shared-gateway bot credential." }));
+        }
+
+        var conversationId = string.IsNullOrWhiteSpace(request.ConversationId)
+            ? Guid.NewGuid().ToString()
+            : request.ConversationId;
+
+        var context = _conversationContextStore.GetOrCreate(tenantId, conversationId, request.Channel);
+        var orchestratorResult = await _aiOrchestrator.HandleTurnAsync(context, request.Message);
+
+        var response = new AIConverseResponse
+        {
+            ConversationId = conversationId,
+            Message = orchestratorResult.Message,
+            ConversationEnded = orchestratorResult.ConversationEnded
+        };
+
+        return Ok(ApiResponse<AIConverseResponse>.SuccessResponse(response));
     }
 }
