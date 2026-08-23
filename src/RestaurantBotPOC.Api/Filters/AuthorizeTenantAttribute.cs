@@ -36,7 +36,12 @@ public class AuthorizeTenantAttribute : Attribute, IAsyncActionFilter
             return;
         }
 
-        bool isAdmin = user.IsInRole("Admin") || user.IsInRole("PlatformAdmin");
+        // 2. Global PlatformAdmin/Admin bypass
+        if (user.IsInRole("Admin") || user.IsInRole("PlatformAdmin"))
+        {
+            await next();
+            return;
+        }
 
         // 3. Resolve TenantId - explicit target (route/DTO) takes priority over ambient context.
         // An action that names a specific target tenant/entity (route {tenantId}, an {id} that
@@ -191,21 +196,6 @@ public class AuthorizeTenantAttribute : Attribute, IAsyncActionFilter
         if (!tenantId.HasValue && tenantContext.TenantId.HasValue)
         {
             tenantId = tenantContext.TenantId;
-        }
-
-        // Global PlatformAdmin/Admin bypass. Still needs the ambient tenant context set - from
-        // the target resolved above via route/DB lookup, never from an unvalidated ambient claim -
-        // because downstream repository queries fail closed on ITenantContext.TenantId regardless
-        // of who's asking. Admin skips the active-tenant/claims/membership checks below since
-        // those model a restaurant-owner's relationship to one tenant, not a platform account's.
-        if (isAdmin)
-        {
-            if (tenantId.HasValue)
-            {
-                tenantContext.SetTenantId(tenantId.Value);
-            }
-            await next();
-            return;
         }
 
         if (!tenantId.HasValue)
