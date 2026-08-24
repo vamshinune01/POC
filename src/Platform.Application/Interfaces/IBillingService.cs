@@ -17,4 +17,22 @@ public interface IBillingService
         DateTime periodStart,
         DateTime periodEnd,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Lists a tenant's invoices, most recent first. Platform-admin read path - bypasses the
+    /// tenant isolation filter the same way <see cref="GenerateInvoiceAsync"/> does, since the
+    /// caller (a platform admin) has no tenant context of its own and the tenantId parameter is
+    /// the authority here, not ambient context.
+    /// </summary>
+    Task<IReadOnlyList<Invoice>> GetInvoicesForTenantAsync(Guid tenantId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Lists every invoice across every tenant, most recent first. Platform-admin only.
+    /// </summary>
+    Task<IReadOnlyList<Invoice>> GetAllInvoicesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Retrieves one invoice with its line items, or null if it does not exist.
+    /// </summary>
+    Task<Invoice?> GetInvoiceByIdAsync(Guid invoiceId, CancellationToken cancellationToken = default);
 }

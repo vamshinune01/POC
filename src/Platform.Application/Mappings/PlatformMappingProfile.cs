@@ -1,5 +1,6 @@
 using AutoMapper;
 using RestaurantBotPOC.Contracts.DTOs.Auth;
+using RestaurantBotPOC.Contracts.DTOs.Billing;
 using RestaurantBotPOC.Contracts.DTOs.Tenant;
 using RestaurantBotPOC.Platform.Core.Entities;
 
@@ -23,5 +24,8 @@ public class PlatformMappingProfile : Profile
         CreateMap<CreateTenantRequest, Tenant>();
         CreateMap<UpdateTenantRequest, Tenant>()
             .ForMember(dest => dest.Id, opt => opt.Ignore());
+
+        CreateMap<Invoice, InvoiceDto>();
+        CreateMap<InvoiceLine, InvoiceLineDto>();
     }
 }

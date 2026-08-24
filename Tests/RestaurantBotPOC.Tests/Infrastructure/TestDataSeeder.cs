@@ -156,6 +156,45 @@ public static class TestDataSeeder
     /// Inserting via raw SQL sidesteps EF's generated-column handling entirely, without touching
     /// the real (correct, Postgres-specific) entity configuration.
     /// </summary>
+    /// <summary>
+    /// Assigns a tenant to a freshly created single-rate pricing plan and records one usage event
+    /// for it, priced at <paramref name="unitPrice"/> per unit of <paramref name="metricType"/> -
+    /// the minimal graph BillingService.GenerateInvoiceAsync needs to produce a non-zero invoice.
+    /// </summary>
+    public static async Task AssignPricingPlanWithUsageAsync(
+        RestaurantBotPOCDbContext db, Guid tenantId, string metricType, decimal quantity, decimal unitPrice, DateTime? occurredAt = null)
+    {
+        var plan = new PricingPlan
+        {
+            Name = $"Test Plan {Guid.NewGuid():N}",
+            Currency = "USD",
+            IsActive = true
+        };
+        db.PricingPlans.Add(plan);
+        await db.SaveChangesAsync();
+
+        db.PricingPlanRates.Add(new PricingPlanRate
+        {
+            PricingPlanId = plan.Id,
+            MetricType = metricType,
+            UnitPrice = unitPrice
+        });
+
+        var tenant = await db.Tenants.IgnoreQueryFilters().FirstAsync(t => t.Id == tenantId);
+        tenant.PricingPlanId = plan.Id;
+
+        db.UsageEvents.Add(new UsageEvent
+        {
+            TenantId = tenantId,
+            MetricType = metricType,
+            Quantity = quantity,
+            Timestamp = occurredAt ?? DateTime.UtcNow,
+            CorrelationId = Guid.NewGuid().ToString()
+        });
+
+        await db.SaveChangesAsync();
+    }
+
     public static async Task<TenantMembership> CreateTenantMembershipAsync(RestaurantBotPOCDbContext db, Guid userId, Guid tenantId, string role)
     {
         var membership = new TenantMembership

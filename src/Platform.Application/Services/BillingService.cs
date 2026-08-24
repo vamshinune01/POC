@@ -38,7 +38,12 @@ public class BillingService : IBillingService
         var rates = await _unitOfWork.PricingPlanRates.FindAsync(r => r.PricingPlanId == plan.Id);
         var rateByMetricType = rates.ToDictionary(r => r.MetricType, r => r.UnitPrice);
 
-        var usageEvents = await _unitOfWork.UsageEvents.FindAsync(
+        // IgnoringTenantScope, not FindAsync: this service is invoked by platform-admin callers
+        // (no tenant JWT claim, so ITenantContext.TenantId is null) as well as tenant-scoped ones.
+        // The fail-closed global filter would otherwise silently return zero usage events - and a
+        // zero-usage invoice - whenever the ambient tenant context doesn't happen to match
+        // tenantId. The explicit e.TenantId == tenantId check is the actual authority here.
+        var usageEvents = await _unitOfWork.UsageEvents.FindIgnoringTenantScopeAsync(
             e => e.TenantId == tenantId && e.Timestamp >= periodStart && e.Timestamp < periodEnd);
 
         var usageByMetricType = usageEvents
@@ -88,6 +93,35 @@ public class BillingService : IBillingService
 
         await _unitOfWork.Invoices.AddAsync(invoice);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return invoice;
+    }
+
+    public async Task<IReadOnlyList<Invoice>> GetInvoicesForTenantAsync(Guid tenantId, CancellationToken cancellationToken = default)
+    {
+        var invoices = await _unitOfWork.Invoices.FindIgnoringTenantScopeAsync(i => i.TenantId == tenantId);
+        return invoices.OrderByDescending(i => i.IssuedDate).ToList();
+    }
+
+    public async Task<IReadOnlyList<Invoice>> GetAllInvoicesAsync(CancellationToken cancellationToken = default)
+    {
+        var invoices = await _unitOfWork.Invoices.FindIgnoringTenantScopeAsync(i => true);
+        return invoices.OrderByDescending(i => i.IssuedDate).ToList();
+    }
+
+    public async Task<Invoice?> GetInvoiceByIdAsync(Guid invoiceId, CancellationToken cancellationToken = default)
+    {
+        var invoices = await _unitOfWork.Invoices.FindIgnoringTenantScopeAsync(i => i.Id == invoiceId);
+        var invoice = invoices.SingleOrDefault();
+        if (invoice == null)
+        {
+            return null;
+        }
+
+        // InvoiceLine carries no TenantId of its own, so it was never subject to the tenant filter
+        // in the first place - a plain FindAsync is correct here, not FindIgnoringTenantScopeAsync.
+        var lines = await _unitOfWork.InvoiceLines.FindAsync(l => l.InvoiceId == invoiceId);
+        invoice.Lines = lines.ToList();
 
         return invoice;
     }
