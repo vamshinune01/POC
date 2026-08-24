@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using RestaurantBotPOC.Api.Filters;
+using Modules.Restaurant.Api.Filters;
 using Platform.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Tenant;
 
-namespace RestaurantBotPOC.Api.Controllers;
+namespace Modules.Restaurant.Api.Controllers;
 
 /// <summary>
 /// Handles tenant profile management operations.

@@ -1,6 +1,6 @@
 using Modules.Restaurant.Application.Interfaces;
 
-namespace RestaurantBotPOC.Api.BackgroundServices;
+namespace Modules.Restaurant.Api.BackgroundServices;
 
 /// <summary>
 /// Runs periodic data-hygiene cleanup (Phase 4 Step 6.7) - resolves IDataCleanupService via a fresh

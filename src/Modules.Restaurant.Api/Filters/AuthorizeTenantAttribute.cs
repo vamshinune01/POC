@@ -11,7 +11,7 @@ using Modules.Restaurant.Domain.Interfaces;
 using RestaurantBotPOC.Platform.Core.Interfaces;
 using RestaurantBotPOC.Persistence.Context;
 
-namespace RestaurantBotPOC.Api.Filters;
+namespace Modules.Restaurant.Api.Filters;
 
 /// <summary>
 /// Enforces multi-tenant authorization boundaries by validating the user's tenant memberships and contextual roles.

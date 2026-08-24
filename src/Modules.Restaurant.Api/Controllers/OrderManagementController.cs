@@ -7,9 +7,9 @@ using Modules.Restaurant.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using Modules.Restaurant.Contracts.DTOs.Order;
 
-using RestaurantBotPOC.Api.Filters;
+using Modules.Restaurant.Api.Filters;
 
-namespace RestaurantBotPOC.Api.Controllers;
+namespace Modules.Restaurant.Api.Controllers;
 
 /// <summary>
 /// Handles restaurant owner-facing order management, pending queue monitoring, and order status lifecycle updates.

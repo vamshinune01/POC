@@ -10,9 +10,9 @@ using Modules.Restaurant.Contracts.DTOs.Dashboard;
 using Modules.Restaurant.Contracts.DTOs.Order;
 using RestaurantBotPOC.Platform.Core.Interfaces;
 
-using RestaurantBotPOC.Api.Filters;
+using Modules.Restaurant.Api.Filters;
 
-namespace RestaurantBotPOC.Api.Controllers;
+namespace Modules.Restaurant.Api.Controllers;
 
 /// <summary>
 /// Tenant Operations Dashboard API.

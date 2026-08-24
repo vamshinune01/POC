@@ -7,7 +7,7 @@ using Modules.Restaurant.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using Modules.Restaurant.Contracts.DTOs.Customer;
 
-namespace RestaurantBotPOC.Api.Controllers;
+namespace Modules.Restaurant.Api.Controllers;
 
 /// <summary>
 /// Handles customer profile creation and details operations.

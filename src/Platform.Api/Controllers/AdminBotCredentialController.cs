@@ -5,7 +5,7 @@ using Platform.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.BotCredential;
 
-namespace RestaurantBotPOC.Api.Controllers;
+namespace Platform.Api.Controllers;
 
 /// <summary>
 /// Platform-admin operations on bot credentials that aren't scoped to a single tenant - namely,

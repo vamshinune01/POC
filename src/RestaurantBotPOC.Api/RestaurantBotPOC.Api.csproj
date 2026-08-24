@@ -27,6 +27,8 @@
     <ProjectReference Include="..\Platform.Infrastructure\Platform.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules.Restaurant.Contracts\Modules.Restaurant.Contracts.csproj" />
     <ProjectReference Include="..\Modules.Restaurant.Application\Modules.Restaurant.Application.csproj" />
+    <ProjectReference Include="..\Platform.Api\Platform.Api.csproj" />
+    <ProjectReference Include="..\Modules.Restaurant.Api\Modules.Restaurant.Api.csproj" />
   </ItemGroup>
 
 </Project>

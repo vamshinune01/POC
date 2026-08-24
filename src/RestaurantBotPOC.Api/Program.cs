@@ -11,7 +11,7 @@ using Platform.Infrastructure.Extensions;
 using RestaurantBotPOC.Persistence.Context;
 using RestaurantBotPOC.Persistence.Extensions;
 using RestaurantBotPOC.Persistence.Seed;
-using RestaurantBotPOC.Api.BackgroundServices;
+using Modules.Restaurant.Api.BackgroundServices;
 using RestaurantBotPOC.Api.Middleware;
 
 try
@@ -35,7 +35,12 @@ try
     builder.Services.AddInfrastructureServices();
     builder.Services.AddPersistenceServices(builder.Configuration);
 
-    builder.Services.AddControllers();
+    // Controllers live in Platform.Api and Modules.Restaurant.Api, not this Host assembly -
+    // AddControllers() only scans the entry assembly by default, so each module's controller
+    // assembly must be added explicitly or its routes silently disappear (no compile error).
+    builder.Services.AddControllers()
+        .AddApplicationPart(typeof(Platform.Api.Controllers.AuthController).Assembly)
+        .AddApplicationPart(typeof(Modules.Restaurant.Api.Controllers.CartController).Assembly);
     builder.Services.AddEndpointsApiExplorer();
 
     builder.Services.AddHealthChecks()

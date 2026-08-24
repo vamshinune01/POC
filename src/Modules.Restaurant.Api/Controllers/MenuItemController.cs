@@ -7,39 +7,39 @@ using Modules.Restaurant.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using Modules.Restaurant.Contracts.DTOs.Menu;
 
-using RestaurantBotPOC.Api.Filters;
+using Modules.Restaurant.Api.Filters;
 
-namespace RestaurantBotPOC.Api.Controllers;
+namespace Modules.Restaurant.Api.Controllers;
 
 /// <summary>
-/// Handles menu add-on management operations.
+/// Handles menu item management operations.
 /// </summary>
 [ApiController]
-[Route("api/addons")]
+[Route("api/menuitems")]
 [AuthorizeTenant(Roles = "RestaurantOwner")]
-public class AddOnController : ControllerBase
+public class MenuItemController : ControllerBase
 {
-    private readonly IAddOnService _addOnService;
-    private readonly IValidator<CreateAddOnRequest> _createValidator;
-    private readonly IValidator<UpdateAddOnRequest> _updateValidator;
+    private readonly IMenuItemService _menuItemService;
+    private readonly IValidator<CreateMenuItemRequest> _createValidator;
+    private readonly IValidator<UpdateMenuItemRequest> _updateValidator;
 
-    public AddOnController(
-        IAddOnService addOnService,
-        IValidator<CreateAddOnRequest> createValidator,
-        IValidator<UpdateAddOnRequest> updateValidator)
+    public MenuItemController(
+        IMenuItemService menuItemService,
+        IValidator<CreateMenuItemRequest> createValidator,
+        IValidator<UpdateMenuItemRequest> updateValidator)
     {
-        _addOnService = addOnService;
+        _menuItemService = menuItemService;
         _createValidator = createValidator;
         _updateValidator = updateValidator;
     }
 
     /// <summary>
-    /// Creates a new add-on choice option.
+    /// Creates a new menu item.
     /// </summary>
     [HttpPost]
-    [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(ApiResponse<AddOnDto>))]
+    [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(ApiResponse<MenuItemDto>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(BaseResponse))]
-    public async Task<IActionResult> Create([FromBody] CreateAddOnRequest request)
+    public async Task<IActionResult> Create([FromBody] CreateMenuItemRequest request)
     {
         var validationResult = await _createValidator.ValidateAsync(request);
         if (!validationResult.IsValid)
@@ -47,7 +47,7 @@ public class AddOnController : ControllerBase
             throw new ValidationException(validationResult.Errors);
         }
 
-        var response = await _addOnService.CreateAsync(request);
+        var response = await _menuItemService.CreateAsync(request);
         if (!response.Success)
         {
             return BadRequest(response);
@@ -57,25 +57,25 @@ public class AddOnController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves all active add-on options configured for a specific restaurant.
+    /// Retrieves all active menu items for a specific restaurant.
     /// </summary>
     [HttpGet]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IReadOnlyList<AddOnDto>>))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IReadOnlyList<MenuItemDto>>))]
     public async Task<IActionResult> GetAll([FromQuery] Guid tenantId)
     {
-        var response = await _addOnService.GetAllAsync(tenantId);
+        var response = await _menuItemService.GetAllAsync(tenantId);
         return Ok(response);
     }
 
     /// <summary>
-    /// Retrieves a single add-on option detail by its unique ID.
+    /// Retrieves a single menu item by its unique ID.
     /// </summary>
     [HttpGet("{id}")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<AddOnDto>))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<MenuItemDto>))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
     public async Task<IActionResult> GetById(Guid id)
     {
-        var response = await _addOnService.GetByIdAsync(id);
+        var response = await _menuItemService.GetByIdAsync(id);
         if (!response.Success)
         {
             return NotFound(response);
@@ -84,17 +84,28 @@ public class AddOnController : ControllerBase
     }
 
     /// <summary>
-    /// Updates details of an existing add-on option.
+    /// Retrieves active menu items grouped under a specified category.
+    /// </summary>
+    [HttpGet("category/{categoryId}")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IReadOnlyList<MenuItemDto>>))]
+    public async Task<IActionResult> GetByCategory(Guid categoryId)
+    {
+        var response = await _menuItemService.GetByCategoryAsync(categoryId);
+        return Ok(response);
+    }
+
+    /// <summary>
+    /// Updates an existing menu item.
     /// </summary>
     [HttpPut("{id}")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<AddOnDto>))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<MenuItemDto>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
-    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateAddOnRequest request)
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateMenuItemRequest request)
     {
         if (id != request.Id)
         {
-            return BadRequest(ApiResponse<AddOnDto>.FailureResponse(
+            return BadRequest(ApiResponse<MenuItemDto>.FailureResponse(
                 new List<string> { "Route ID parameter does not match payload ID." },
                 "Request ID mismatch."
             ));
@@ -106,7 +117,7 @@ public class AddOnController : ControllerBase
             throw new ValidationException(validationResult.Errors);
         }
 
-        var response = await _addOnService.UpdateAsync(id, request);
+        var response = await _menuItemService.UpdateAsync(id, request);
         if (!response.Success)
         {
             if (response.Errors.Any(e => e.Contains("was not found")))
@@ -120,21 +131,16 @@ public class AddOnController : ControllerBase
     }
 
     /// <summary>
-    /// Soft-deletes a menu add-on option from the system.
+    /// Soft-deletes a menu item from the system.
     /// </summary>
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<bool>))]
-    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(BaseResponse))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var response = await _addOnService.DeleteAsync(id);
+        var response = await _menuItemService.DeleteAsync(id);
         if (!response.Success)
         {
-            if (response.Errors.Any(e => e.Contains("referenced by")))
-            {
-                return BadRequest(response); // Business rule check failed
-            }
             return NotFound(response);
         }
         return Ok(response);

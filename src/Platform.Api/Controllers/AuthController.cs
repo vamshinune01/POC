@@ -4,7 +4,7 @@ using Platform.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Auth;
 
-namespace RestaurantBotPOC.Api.Controllers;
+namespace Platform.Api.Controllers;
 
 /// <summary>
 /// Handles user login requests.

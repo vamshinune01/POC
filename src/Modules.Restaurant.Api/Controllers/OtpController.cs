@@ -8,7 +8,7 @@ using Modules.Restaurant.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using Modules.Restaurant.Contracts.DTOs.Customer;
 
-namespace RestaurantBotPOC.Api.Controllers;
+namespace Modules.Restaurant.Api.Controllers;
 
 /// <summary>
 /// API handling customer phone number One-Time Password (OTP) requests.

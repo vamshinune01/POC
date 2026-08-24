@@ -9,7 +9,7 @@ using Modules.Restaurant.Contracts.DTOs.Bot;
 using RestaurantBotPOC.Contracts.Platform;
 using RestaurantBotPOC.Platform.Core.Interfaces;
 
-namespace RestaurantBotPOC.Api.Controllers;
+namespace Modules.Restaurant.Api.Controllers;
 
 /// <summary>
 /// AI Ordering Integration API.

@@ -28,6 +28,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\RestaurantBotPOC.Api\RestaurantBotPOC.Api.csproj" />
     <ProjectReference Include="..\..\src\Modules.Restaurant.Contracts\Modules.Restaurant.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Platform.Api\Platform.Api.csproj" />
+    <ProjectReference Include="..\..\src\Modules.Restaurant.Api\Modules.Restaurant.Api.csproj" />
   </ItemGroup>
 
 </Project>

@@ -6,9 +6,9 @@ using Modules.Restaurant.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using Modules.Restaurant.Contracts.DTOs.Menu;
 
-using RestaurantBotPOC.Api.Filters;
+using Modules.Restaurant.Api.Filters;
 
-namespace RestaurantBotPOC.Api.Controllers;
+namespace Modules.Restaurant.Api.Controllers;
 
 /// <summary>
 /// Handles retrieving configurable spice levels.
