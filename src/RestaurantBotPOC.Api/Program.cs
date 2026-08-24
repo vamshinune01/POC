@@ -30,7 +30,7 @@ try
 
     // 2. Add Clean Architecture Layers
     builder.Services.AddMemoryCache();
-    builder.Services.AddPlatformModuleServices();
+    builder.Services.AddPlatformModuleServices(builder.Configuration);
     builder.Services.AddRestaurantModuleServices();
     builder.Services.AddInfrastructureServices();
     builder.Services.AddPersistenceServices(builder.Configuration);

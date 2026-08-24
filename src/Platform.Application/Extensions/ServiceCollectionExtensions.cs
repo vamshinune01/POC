@@ -1,5 +1,6 @@
 using System.Reflection;
 using FluentValidation;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application.Interfaces;
 using Platform.Application.Services;
@@ -18,7 +19,7 @@ namespace Platform.Application.Extensions;
 /// </summary>
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddPlatformModuleServices(this IServiceCollection services)
+    public static IServiceCollection AddPlatformModuleServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddAutoMapper(Assembly.GetExecutingAssembly());
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
@@ -33,7 +34,25 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IWorkflowEngine, WorkflowEngine>();
         services.AddScoped<IToolRegistry, ToolRegistry>();
         services.AddSingleton<IConversationContextStore, InMemoryConversationContextStore>();
-        services.AddScoped<IAIOrchestrator, RuleBasedAIOrchestrator>();
+
+        // Real provider (Gemini) whenever a key is configured; RuleBasedAIOrchestrator (a
+        // deterministic tool-dispatch protocol, not real NLU) otherwise - same "Mock until
+        // configured" shape as payments/notifications. This is also what the existing test suite
+        // exercises, since it has no live API access and needs deterministic behavior.
+        var geminiApiKey = configuration["GeminiSettings:ApiKey"];
+        if (!string.IsNullOrWhiteSpace(geminiApiKey))
+        {
+            services.AddHttpClient<IAIOrchestrator, GeminiAIOrchestrator>(client =>
+            {
+                client.BaseAddress = new Uri("https://generativelanguage.googleapis.com/");
+                client.Timeout = TimeSpan.FromSeconds(30);
+            });
+        }
+        else
+        {
+            services.AddScoped<IAIOrchestrator, RuleBasedAIOrchestrator>();
+        }
+
         services.AddScoped<IAuditService, AuditService>();
         services.AddScoped<IIntegrationRegistry, IntegrationRegistry>();
         services.AddSingleton<IIntegrationResiliencePipelineFactory, IntegrationResiliencePipelineFactory>();
