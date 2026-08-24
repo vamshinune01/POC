@@ -185,6 +185,22 @@ public class AuthorizeTenantAttribute : Attribute, IAsyncActionFilter
             }
         }
 
+        // A "tenantId" action argument bound from the query string (e.g. the menu/add-on list
+        // actions, GET /api/menucategories?tenantId=...) names a target just as explicitly as a
+        // route {tenantId} or an IHaveTenantId DTO does, so treat it the same way. This is a
+        // candidate target only, not a grant: for a non-admin caller it still has to survive the
+        // active-tenant, tenant_id-claim and membership checks below, so passing someone else's
+        // tenant here yields 403 rather than access. Without this, those actions resolved no
+        // target at all, fell back to ambient context, and returned a silent empty list to any
+        // caller with no ambient tenant (notably platform Admin) even though they were authorized.
+        if (!tenantId.HasValue &&
+            context.ActionArguments.TryGetValue("tenantId", out var argTenantId) &&
+            argTenantId is Guid argTenantGuid &&
+            argTenantGuid != Guid.Empty)
+        {
+            tenantId = argTenantGuid;
+        }
+
         // Fallback: no explicit target found in the request (route/id-lookup/IHaveTenantId all
         // came up empty) - use the caller's own ambient tenant context, e.g. for a pure list/
         // read-all action with nothing else to target.
