@@ -18,9 +18,15 @@ public class RestaurantMappingProfile : Profile
     {
         // RestaurantTenantSettings carries the industry-specific Tenant fields (Phase 2 Stage 4).
         // Property-name matches handle the 4 fields shared with the Tenant DTOs; the rest of each
-        // DTO/entity has no matching member on the other side and AutoMapper ignores it.
-        CreateMap<RestaurantTenantSettings, TenantDto>();
-        CreateMap<RestaurantTenantSettings, TenantResponse>();
+        // DTO/entity has no matching member on the other side and AutoMapper ignores it. Id must
+        // be explicitly ignored here: TenantService merges this mapping onto a TenantResponse/
+        // TenantDto that already has the correct Tenant.Id set - without the ignore, AutoMapper's
+        // by-name convention overwrites it with RestaurantTenantSettings' own (unrelated) Id,
+        // corrupting every tenant response's id field with the settings row's primary key instead.
+        CreateMap<RestaurantTenantSettings, TenantDto>()
+            .ForMember(dest => dest.Id, opt => opt.Ignore());
+        CreateMap<RestaurantTenantSettings, TenantResponse>()
+            .ForMember(dest => dest.Id, opt => opt.Ignore());
         CreateMap<CreateTenantRequest, RestaurantTenantSettings>();
         CreateMap<UpdateTenantRequest, RestaurantTenantSettings>()
             .ForMember(dest => dest.Id, opt => opt.Ignore())
