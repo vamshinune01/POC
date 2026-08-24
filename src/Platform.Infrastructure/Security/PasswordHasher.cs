@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using RestaurantBotPOC.Application.Interfaces;
 
-namespace RestaurantBotPOC.Infrastructure.Security;
+namespace Platform.Infrastructure.Security;
 
 /// <summary>
 /// Cryptographic password hashing utility using PBKDF2.

@@ -13,7 +13,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RestaurantBotPOC.Contracts"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RestaurantBotPOC.Application", "src\RestaurantBotPOC.Application\RestaurantBotPOC.Application.csproj", "{C958575D-48E1-4824-9243-29C694E38F9F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RestaurantBotPOC.Infrastructure", "src\RestaurantBotPOC.Infrastructure\RestaurantBotPOC.Infrastructure.csproj", "{00994D5D-3DFC-4141-BBF8-BDAB8B909DDA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Platform.Infrastructure", "src\Platform.Infrastructure\Platform.Infrastructure.csproj", "{00994D5D-3DFC-4141-BBF8-BDAB8B909DDA}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RestaurantBotPOC.Persistence", "src\RestaurantBotPOC.Persistence\RestaurantBotPOC.Persistence.csproj", "{C346ED11-5BA6-4B90-87A6-ECC8156AE5C4}"
 EndProject

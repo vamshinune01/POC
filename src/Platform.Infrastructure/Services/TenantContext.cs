@@ -1,6 +1,6 @@
 using RestaurantBotPOC.Platform.Core.Interfaces;
 
-namespace RestaurantBotPOC.Infrastructure.Services;
+namespace Platform.Infrastructure.Services;
 
 /// <summary>
 /// Scoped implementation of the tenant context.

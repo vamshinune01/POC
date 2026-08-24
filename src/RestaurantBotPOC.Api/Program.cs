@@ -6,7 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
 using RestaurantBotPOC.Application.Extensions;
-using RestaurantBotPOC.Infrastructure.Extensions;
+using Platform.Infrastructure.Extensions;
 using RestaurantBotPOC.Persistence.Context;
 using RestaurantBotPOC.Persistence.Extensions;
 using RestaurantBotPOC.Persistence.Seed;

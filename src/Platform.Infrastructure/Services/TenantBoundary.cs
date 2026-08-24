@@ -1,7 +1,7 @@
 using System;
 using RestaurantBotPOC.Platform.Core.Interfaces;
 
-namespace RestaurantBotPOC.Infrastructure.Services;
+namespace Platform.Infrastructure.Services;
 
 /// <summary>
 /// Scoped manager to establish explicit tenant execution boundaries.

@@ -1,10 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Platform.Core.Interfaces;
-using RestaurantBotPOC.Infrastructure.Security;
-using RestaurantBotPOC.Infrastructure.Services;
+using Platform.Infrastructure.Security;
+using Platform.Infrastructure.Services;
 
-namespace RestaurantBotPOC.Infrastructure.Extensions;
+namespace Platform.Infrastructure.Extensions;
 
 /// <summary>
 /// Service collection extension methods for registering Infrastructure dependencies.

@@ -1,6 +1,6 @@
 using System;
 
-namespace RestaurantBotPOC.Infrastructure.Services;
+namespace Platform.Infrastructure.Services;
 
 /// <summary>
 /// Allows running blocks of code within a specific tenant context boundary.

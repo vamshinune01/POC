@@ -7,7 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 using RestaurantBotPOC.Application.Interfaces;
 using Modules.Restaurant.Domain.Entities;
 
-namespace RestaurantBotPOC.Infrastructure.Security;
+namespace Platform.Infrastructure.Security;
 
 /// <summary>
 /// Generates JSON Web Tokens (JWT) for authenticated users.
