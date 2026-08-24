@@ -35,7 +35,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISpiceLevelService, SpiceLevelService>();
         services.AddScoped<ICustomerService, CustomerService>();
         services.AddScoped<ICartService, CartService>();
-        services.AddScoped<IPaymentService, PaymentService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IBotOrderingService, BotOrderingService>();

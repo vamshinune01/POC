@@ -7,11 +7,14 @@ namespace Platform.Application.Services;
 /// <summary>
 /// Implements <see cref="IPlatformNotificationService"/> by resolving the tenant's configured
 /// notification Integration (Phase 4 Step 6.1) and delegating to the matching
-/// <see cref="INotificationAdapter"/>. No real adapter is registered yet, so a notification cannot
-/// actually be sent today - that's the honest current state, not a bug.
+/// <see cref="INotificationAdapter"/>. A tenant with no notification integration configured falls
+/// back to the "Mock" provider, symmetric with <see cref="PlatformPaymentService"/> - see there for
+/// why.
 /// </summary>
 public class PlatformNotificationService : IPlatformNotificationService
 {
+    private const string DefaultProvider = "Mock";
+
     private readonly IIntegrationRegistry _integrationRegistry;
     private readonly IIntegrationResiliencePipelineFactory _pipelineFactory;
     private readonly Dictionary<string, INotificationAdapter> _adaptersByProvider;
@@ -28,17 +31,14 @@ public class PlatformNotificationService : IPlatformNotificationService
         Guid tenantId, string eventType, IDictionary<string, string> payload, CancellationToken cancellationToken = default)
     {
         var integration = await _integrationRegistry.GetActiveIntegrationAsync(tenantId, IntegrationType.Notification, cancellationToken);
-        if (integration == null)
+        var providerName = integration?.Provider ?? DefaultProvider;
+
+        if (!_adaptersByProvider.TryGetValue(providerName, out var adapter))
         {
-            throw new InvalidOperationException("No active notification integration configured for this tenant.");
+            throw new InvalidOperationException($"No notification adapter registered for provider '{providerName}'.");
         }
 
-        if (!_adaptersByProvider.TryGetValue(integration.Provider, out var adapter))
-        {
-            throw new InvalidOperationException($"No notification adapter registered for provider '{integration.Provider}'.");
-        }
-
-        var pipeline = _pipelineFactory.GetPipeline(tenantId, IntegrationType.Notification, integration.Provider);
+        var pipeline = _pipelineFactory.GetPipeline(tenantId, IntegrationType.Notification, providerName);
         await pipeline.ExecuteAsync(async ct => await adapter.NotifyAsync(tenantId, eventType, payload, ct), cancellationToken);
     }
 }

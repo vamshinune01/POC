@@ -20,7 +20,7 @@ public class OrderService : IOrderService
 {
     private readonly IRestaurantUnitOfWork _unitOfWork;
     private readonly ITenantRepository _tenantRepository;
-    private readonly IPaymentService _paymentService;
+    private readonly IPlatformPaymentService _platformPaymentService;
     private readonly IMapper _mapper;
     private readonly IDomainEventDispatcher _domainEventDispatcher;
     private readonly ILogger<OrderService> _logger;
@@ -30,7 +30,7 @@ public class OrderService : IOrderService
     public OrderService(
         IRestaurantUnitOfWork unitOfWork,
         ITenantRepository tenantRepository,
-        IPaymentService paymentService,
+        IPlatformPaymentService platformPaymentService,
         IMapper mapper,
         IDomainEventDispatcher domainEventDispatcher,
         ILogger<OrderService> logger,
@@ -39,7 +39,7 @@ public class OrderService : IOrderService
     {
         _unitOfWork = unitOfWork;
         _tenantRepository = tenantRepository;
-        _paymentService = paymentService;
+        _platformPaymentService = platformPaymentService;
         _mapper = mapper;
         _domainEventDispatcher = domainEventDispatcher;
         _logger = logger;
@@ -258,8 +258,32 @@ public class OrderService : IOrderService
         {
             await _unitOfWork.Orders.AddAsync(order);
 
-            // 6. Process Mock Payment
-            payment = await _paymentService.ProcessMockPaymentAsync(order.Id, paymentMethodEnum, totalAmount);
+            // 6. Charge via the tenant's configured payment provider (falls back to the "Mock"
+            // provider if the tenant hasn't configured a real one - see PlatformPaymentService).
+            var chargeResult = await _platformPaymentService.ChargeAsync(
+                cart.TenantId,
+                totalAmount,
+                restaurant.Currency,
+                new Dictionary<string, string> { ["orderId"] = order.Id.ToString(), ["orderNumber"] = order.OrderNumber });
+
+            if (!chargeResult.Succeeded)
+            {
+                await _unitOfWork.RollbackTransactionAsync();
+                return ApiResponse<OrderResponse>.FailureResponse(
+                    new List<string> { chargeResult.FailureReason ?? "Payment could not be processed." },
+                    "Payment failed.");
+            }
+
+            payment = new Payment
+            {
+                OrderId = order.Id,
+                TransactionId = chargeResult.ProviderReference,
+                PaymentMethod = paymentMethodEnum,
+                Amount = totalAmount,
+                PaymentStatus = PaymentStatus.Completed,
+                PaymentDate = DateTime.UtcNow,
+                CreatedDate = DateTime.UtcNow
+            };
             order.Payment = payment;
             order.PaymentStatus = PaymentStatus.Completed;
 

@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Platform.Application.Interfaces;
 using Platform.Application.Services;
 using Platform.Application.Services.AI;
+using Platform.Application.Services.Integrations;
 using RestaurantBotPOC.Contracts.Platform;
 
 namespace Platform.Application.Extensions;
@@ -39,6 +40,12 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPlatformPaymentService, PlatformPaymentService>();
         services.AddScoped<IPlatformNotificationService, PlatformNotificationService>();
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
+
+        // Default providers - every tenant gets these until they configure a real one via
+        // IIntegrationRegistry. A real adapter (StripePaymentAdapter, TwilioNotificationAdapter,
+        // ...) registers alongside these the same way; nothing else in Platform changes.
+        services.AddScoped<IPaymentAdapter, MockPaymentAdapter>();
+        services.AddScoped<INotificationAdapter, MockNotificationAdapter>();
 
         return services;
     }
