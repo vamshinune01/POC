@@ -599,12 +599,10 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrderNumber")
-                        .IsUnique();
-
                     b.HasIndex("RestaurantCustomerId");
 
-                    b.HasIndex("TenantId");
+                    b.HasIndex("TenantId", "OrderNumber")
+                        .IsUnique();
 
                     b.ToTable("Orders", "restaurant");
                 });

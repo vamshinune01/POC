@@ -19,7 +19,14 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
             .IsRequired()
             .HasMaxLength(50);
 
-        builder.HasIndex(o => o.OrderNumber)
+        // OrderNumber is a per-tenant sequence ("ORD-{date}-{tenant's Nth order that day}"), not
+        // globally unique by design - BotOrderingService.GetOrderStatusAsync's own doc comment
+        // already says as much. A global unique index on OrderNumber alone was a real bug: any two
+        // tenants placing their first order of a given day both generate "ORD-{date}-0001" and the
+        // second one's checkout fails outright on a duplicate-key violation. Scoping the
+        // uniqueness to (TenantId, OrderNumber) matches what the generation logic actually
+        // produces.
+        builder.HasIndex(o => new { o.TenantId, o.OrderNumber })
             .IsUnique();
 
         builder.Property(o => o.Subtotal)
