@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Modules.Restaurant.Domain.Entities;
 using RestaurantBotPOC.Persistence.Context;
 using RestaurantBotPOC.Platform.Core.Entities;
+using RestaurantBotPOC.Platform.Core.Enums;
 
 namespace RestaurantBotPOC.Tests.Infrastructure;
 
@@ -103,6 +104,24 @@ public static class TestDataSeeder
         });
         await db.SaveChangesAsync();
         return rawKey;
+    }
+
+    public static async Task<Integration> CreateActiveIntegrationAsync(
+        RestaurantBotPOCDbContext db, Guid tenantId, IntegrationType type, string provider, string? credentialReference = null)
+    {
+        var integration = new Integration
+        {
+            TenantId = tenantId,
+            Type = type,
+            Provider = provider,
+            Status = IntegrationStatus.Active,
+            CredentialReference = credentialReference,
+            CreatedDate = DateTime.UtcNow,
+            CreatedBy = "Test"
+        };
+        db.Integrations.Add(integration);
+        await db.SaveChangesAsync();
+        return integration;
     }
 
     public static async Task<MenuItem> CreateMenuItemAsync(RestaurantBotPOCDbContext db, Guid tenantId)

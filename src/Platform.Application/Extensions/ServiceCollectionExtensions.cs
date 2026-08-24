@@ -37,6 +37,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAuditService, AuditService>();
         services.AddScoped<IIntegrationRegistry, IntegrationRegistry>();
         services.AddSingleton<IIntegrationResiliencePipelineFactory, IntegrationResiliencePipelineFactory>();
+        services.AddScoped<IWebhookIdempotencyStore, WebhookIdempotencyStore>();
         services.AddScoped<IPlatformPaymentService, PlatformPaymentService>();
         services.AddScoped<IPlatformNotificationService, PlatformNotificationService>();
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();

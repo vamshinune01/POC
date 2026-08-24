@@ -91,6 +91,11 @@ public interface IPlatformUnitOfWork
     IGenericRepository<Integration> Integrations { get; }
 
     /// <summary>
+    /// Gets the repository instance for WebhookEvents.
+    /// </summary>
+    IGenericRepository<WebhookEvent> WebhookEvents { get; }
+
+    /// <summary>
     /// Commits all changes made in this unit of work to the database.
     /// </summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

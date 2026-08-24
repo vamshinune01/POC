@@ -60,6 +60,7 @@ public class RestaurantBotPOCDbContext : DbContext
     public DbSet<WorkflowExecution> WorkflowExecutions => Set<WorkflowExecution>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<Integration> Integrations => Set<Integration>();
+    public DbSet<WebhookEvent> WebhookEvents => Set<WebhookEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
