@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RestaurantBotPOC.Api.Filters;
-using RestaurantBotPOC.Application.Interfaces;
+using Platform.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Tenant;
 

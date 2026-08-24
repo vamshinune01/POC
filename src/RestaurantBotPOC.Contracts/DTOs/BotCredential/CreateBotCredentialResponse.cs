@@ -1,4 +1,4 @@
-namespace Modules.Restaurant.Contracts.DTOs.BotCredential;
+namespace RestaurantBotPOC.Contracts.DTOs.BotCredential;
 
 /// <summary>
 /// Server response payload returned once, immediately after creating a bot credential. The raw

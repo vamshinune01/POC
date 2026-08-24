@@ -1,4 +1,4 @@
-using RestaurantBotPOC.Application.Interfaces;
+using Modules.Restaurant.Application.Interfaces;
 
 namespace RestaurantBotPOC.Api.BackgroundServices;
 

@@ -1,4 +1,4 @@
-namespace Modules.Restaurant.Contracts.DTOs.BotCredential;
+namespace RestaurantBotPOC.Contracts.DTOs.BotCredential;
 
 /// <summary>
 /// Data Transfer Object representing a bot credential's metadata. Never includes the raw key or

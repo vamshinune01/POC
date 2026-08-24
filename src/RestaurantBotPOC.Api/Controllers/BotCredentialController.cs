@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RestaurantBotPOC.Api.Filters;
-using RestaurantBotPOC.Application.Interfaces;
+using Platform.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
-using Modules.Restaurant.Contracts.DTOs.BotCredential;
+using RestaurantBotPOC.Contracts.DTOs.BotCredential;
 
 namespace RestaurantBotPOC.Api.Controllers;
 

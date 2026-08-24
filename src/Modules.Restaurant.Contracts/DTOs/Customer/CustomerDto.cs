@@ -1,4 +1,4 @@
-namespace RestaurantBotPOC.Contracts.DTOs.RestaurantCustomer;
+namespace Modules.Restaurant.Contracts.DTOs.Customer;
 
 /// <summary>
 /// Data transfer object representing customer details.

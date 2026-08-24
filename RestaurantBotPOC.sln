@@ -11,7 +11,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RestaurantBotPOC.Platform.C
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RestaurantBotPOC.Contracts", "src\RestaurantBotPOC.Contracts\RestaurantBotPOC.Contracts.csproj", "{FE2C5A72-77AA-44E8-9F9C-F79D8EAEB6F6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RestaurantBotPOC.Application", "src\RestaurantBotPOC.Application\RestaurantBotPOC.Application.csproj", "{C958575D-48E1-4824-9243-29C694E38F9F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Platform.Application", "src\Platform.Application\Platform.Application.csproj", "{C958575D-48E1-4824-9243-29C694E38F9F}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Platform.Infrastructure", "src\Platform.Infrastructure\Platform.Infrastructure.csproj", "{00994D5D-3DFC-4141-BBF8-BDAB8B909DDA}"
 EndProject
@@ -24,6 +24,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RestaurantBotPOC.Tests", "Tests\RestaurantBotPOC.Tests\RestaurantBotPOC.Tests.csproj", "{A596BF3A-1688-456A-A47A-48CBDCF1954C}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Modules.Restaurant.Contracts", "src\Modules.Restaurant.Contracts\Modules.Restaurant.Contracts.csproj", "{9370A108-715C-45B9-B0AD-D6833666E31B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Modules.Restaurant.Application", "src\Modules.Restaurant.Application\Modules.Restaurant.Application.csproj", "{A9487E1D-9C6F-469F-BCD4-4983D57C1E5C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -143,6 +145,18 @@ Global
 		{9370A108-715C-45B9-B0AD-D6833666E31B}.Release|x64.Build.0 = Release|Any CPU
 		{9370A108-715C-45B9-B0AD-D6833666E31B}.Release|x86.ActiveCfg = Release|Any CPU
 		{9370A108-715C-45B9-B0AD-D6833666E31B}.Release|x86.Build.0 = Release|Any CPU
+		{A9487E1D-9C6F-469F-BCD4-4983D57C1E5C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A9487E1D-9C6F-469F-BCD4-4983D57C1E5C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A9487E1D-9C6F-469F-BCD4-4983D57C1E5C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A9487E1D-9C6F-469F-BCD4-4983D57C1E5C}.Debug|x64.Build.0 = Debug|Any CPU
+		{A9487E1D-9C6F-469F-BCD4-4983D57C1E5C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A9487E1D-9C6F-469F-BCD4-4983D57C1E5C}.Debug|x86.Build.0 = Debug|Any CPU
+		{A9487E1D-9C6F-469F-BCD4-4983D57C1E5C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A9487E1D-9C6F-469F-BCD4-4983D57C1E5C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A9487E1D-9C6F-469F-BCD4-4983D57C1E5C}.Release|x64.ActiveCfg = Release|Any CPU
+		{A9487E1D-9C6F-469F-BCD4-4983D57C1E5C}.Release|x64.Build.0 = Release|Any CPU
+		{A9487E1D-9C6F-469F-BCD4-4983D57C1E5C}.Release|x86.ActiveCfg = Release|Any CPU
+		{A9487E1D-9C6F-469F-BCD4-4983D57C1E5C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -157,5 +171,6 @@ Global
 		{E529043E-48C9-44BB-AC6C-866CD21F9767} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{A596BF3A-1688-456A-A47A-48CBDCF1954C} = {4EA8A411-46D4-4A25-86D4-13719C588F7C}
 		{9370A108-715C-45B9-B0AD-D6833666E31B} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{A9487E1D-9C6F-469F-BCD4-4983D57C1E5C} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

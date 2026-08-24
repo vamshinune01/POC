@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using RestaurantBotPOC.Application.Interfaces;
+using Platform.Application.Interfaces;
 using Modules.Restaurant.Domain.Entities;
 using RestaurantBotPOC.Platform.Core.Entities;
 using Modules.Restaurant.Domain.Enums;

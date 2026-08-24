@@ -1,4 +1,4 @@
-namespace RestaurantBotPOC.Contracts.DTOs.RestaurantCustomer;
+namespace Modules.Restaurant.Contracts.DTOs.Customer;
 
 /// <summary>
 /// Payload to create a customer profile.

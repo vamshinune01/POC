@@ -4,8 +4,7 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
-using RestaurantBotPOC.Application.Interfaces;
-using Modules.Restaurant.Domain.Entities;
+using Platform.Application.Interfaces;
 
 namespace Platform.Infrastructure.Security;
 

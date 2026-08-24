@@ -5,7 +5,8 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
-using RestaurantBotPOC.Application.Extensions;
+using Platform.Application.Extensions;
+using Modules.Restaurant.Application.Extensions;
 using Platform.Infrastructure.Extensions;
 using RestaurantBotPOC.Persistence.Context;
 using RestaurantBotPOC.Persistence.Extensions;
@@ -29,7 +30,8 @@ try
 
     // 2. Add Clean Architecture Layers
     builder.Services.AddMemoryCache();
-    builder.Services.AddApplicationServices();
+    builder.Services.AddPlatformModuleServices();
+    builder.Services.AddRestaurantModuleServices();
     builder.Services.AddInfrastructureServices();
     builder.Services.AddPersistenceServices(builder.Configuration);
 

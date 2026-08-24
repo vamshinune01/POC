@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
-using RestaurantBotPOC.Application.Services;
+using Platform.Application.Services;
 using RestaurantBotPOC.Contracts.Platform;
 using Xunit;
 

@@ -1,5 +1,5 @@
 using System.Security.Cryptography;
-using RestaurantBotPOC.Application.Interfaces;
+using Platform.Application.Interfaces;
 
 namespace Platform.Infrastructure.Security;
 
