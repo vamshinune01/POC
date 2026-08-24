@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using RestaurantBotPOC.Application.Interfaces;
-using RestaurantBotPOC.Domain.Entities;
-using RestaurantBotPOC.Domain.Enums;
+using Modules.Restaurant.Domain.Entities;
+using Modules.Restaurant.Domain.Enums;
 
 namespace RestaurantBotPOC.Application.Services;
 

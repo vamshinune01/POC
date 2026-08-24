@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using RestaurantBotPOC.Domain.Entities;
-using RestaurantBotPOC.Domain.Enums;
-using RestaurantBotPOC.Domain.Interfaces;
+using Modules.Restaurant.Domain.Entities;
+using Modules.Restaurant.Domain.Enums;
+using Modules.Restaurant.Domain.Interfaces;
 using RestaurantBotPOC.Persistence.Context;
 
 namespace RestaurantBotPOC.Persistence.Repositories;

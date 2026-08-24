@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using RestaurantBotPOC.Domain.Entities;
+using Modules.Restaurant.Domain.Entities;
 
 namespace RestaurantBotPOC.Persistence.Configurations;
 

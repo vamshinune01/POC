@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore.Storage;
-using RestaurantBotPOC.Domain.Entities;
+using Modules.Restaurant.Domain.Entities;
 using RestaurantBotPOC.Platform.Core.Entities;
-using RestaurantBotPOC.Domain.Interfaces;
+using Modules.Restaurant.Domain.Interfaces;
 using RestaurantBotPOC.Platform.Core.Interfaces;
 using RestaurantBotPOC.Persistence.Context;
 

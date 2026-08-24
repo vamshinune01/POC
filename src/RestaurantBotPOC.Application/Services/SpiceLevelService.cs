@@ -2,7 +2,7 @@ using AutoMapper;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Menu;
-using RestaurantBotPOC.Domain.Interfaces;
+using Modules.Restaurant.Domain.Interfaces;
 
 namespace RestaurantBotPOC.Application.Services;
 

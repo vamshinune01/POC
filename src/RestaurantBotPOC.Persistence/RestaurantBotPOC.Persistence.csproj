@@ -2,7 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\RestaurantBotPOC.Application\RestaurantBotPOC.Application.csproj" />
-    <ProjectReference Include="..\RestaurantBotPOC.Domain\RestaurantBotPOC.Domain.csproj" />
+    <ProjectReference Include="..\Modules.Restaurant.Domain\Modules.Restaurant.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

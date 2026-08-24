@@ -22,7 +22,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.AddOn", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.AddOn", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -72,7 +72,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("AddOns", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.BotSession", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.BotSession", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -128,7 +128,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("BotSessions", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.Cart", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.Cart", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -167,7 +167,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("Carts", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.CartItem", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.CartItem", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -220,7 +220,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("CartItems", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.CartItemAddOn", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.CartItemAddOn", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -248,7 +248,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("CartItemAddOns", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.CustomerIssue", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.CustomerIssue", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -309,7 +309,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("CustomerIssues", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.CustomerOtp", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.CustomerOtp", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -364,7 +364,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("CustomerOtps", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.MenuCategory", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.MenuCategory", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -411,7 +411,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("MenuCategories", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.MenuItem", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.MenuItem", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -489,7 +489,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("MenuItems", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.MenuItemAddOn", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.MenuItemAddOn", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -511,7 +511,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("MenuItemAddOns", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.MenuItemSpiceLevel", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.MenuItemSpiceLevel", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -533,7 +533,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("MenuItemSpiceLevels", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.Order", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.Order", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -609,7 +609,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("Orders", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.OrderItem", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.OrderItem", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -652,7 +652,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("OrderItems", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.OrderItemAddOn", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.OrderItemAddOn", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -679,7 +679,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("OrderItemAddOns", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.Payment", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.Payment", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -720,7 +720,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("Payments", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.RestaurantCustomer", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.RestaurantCustomer", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -773,7 +773,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("RestaurantCustomers", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.RestaurantTenantSettings", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.RestaurantTenantSettings", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -833,7 +833,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("RestaurantTenantSettings", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.SpiceLevel", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.SpiceLevel", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -858,7 +858,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("SpiceLevels", "restaurant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.TenantPhoneMapping", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.TenantPhoneMapping", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1764,7 +1764,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.ToTable("WorkflowExecutions", "platform");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.AddOn", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.AddOn", b =>
                 {
                     b.HasOne("RestaurantBotPOC.Platform.Core.Entities.Tenant", "Tenant")
                         .WithMany()
@@ -1775,9 +1775,9 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("Tenant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.BotSession", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.BotSession", b =>
                 {
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.RestaurantCustomer", "RestaurantCustomer")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.RestaurantCustomer", "RestaurantCustomer")
                         .WithMany()
                         .HasForeignKey("RestaurantCustomerId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -1793,11 +1793,11 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("Tenant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.Cart", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.Cart", b =>
                 {
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.RestaurantCustomer", "RestaurantCustomer")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.RestaurantCustomer", "RestaurantCustomer")
                         .WithOne("Cart")
-                        .HasForeignKey("RestaurantBotPOC.Domain.Entities.Cart", "RestaurantCustomerId")
+                        .HasForeignKey("Modules.Restaurant.Domain.Entities.Cart", "RestaurantCustomerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1812,21 +1812,21 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("Tenant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.CartItem", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.CartItem", b =>
                 {
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.Cart", "Cart")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.Cart", "Cart")
                         .WithMany("CartItems")
                         .HasForeignKey("CartId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.MenuItem", "MenuItem")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.MenuItem", "MenuItem")
                         .WithMany()
                         .HasForeignKey("MenuItemId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.SpiceLevel", "SpiceLevel")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.SpiceLevel", "SpiceLevel")
                         .WithMany()
                         .HasForeignKey("SpiceLevelId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -1838,14 +1838,14 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("SpiceLevel");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.CartItemAddOn", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.CartItemAddOn", b =>
                 {
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.AddOn", "AddOn")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.AddOn", "AddOn")
                         .WithMany()
                         .HasForeignKey("AddOnId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.CartItem", "CartItem")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.CartItem", "CartItem")
                         .WithMany("CartItemAddOns")
                         .HasForeignKey("CartItemId")
                         .OnDelete(DeleteBehavior.Cascade);
@@ -1855,9 +1855,9 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("CartItem");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.CustomerIssue", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.CustomerIssue", b =>
                 {
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.Order", "Order")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.Order", "Order")
                         .WithMany()
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1874,7 +1874,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("Tenant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.CustomerOtp", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.CustomerOtp", b =>
                 {
                     b.HasOne("RestaurantBotPOC.Platform.Core.Entities.Tenant", "Tenant")
                         .WithMany()
@@ -1885,7 +1885,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("Tenant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.MenuCategory", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.MenuCategory", b =>
                 {
                     b.HasOne("RestaurantBotPOC.Platform.Core.Entities.Tenant", "Tenant")
                         .WithMany()
@@ -1896,9 +1896,9 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("Tenant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.MenuItem", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.MenuItem", b =>
                 {
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.MenuCategory", "Category")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.MenuCategory", "Category")
                         .WithMany("MenuItems")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1915,14 +1915,14 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("Tenant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.MenuItemAddOn", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.MenuItemAddOn", b =>
                 {
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.AddOn", "AddOn")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.AddOn", "AddOn")
                         .WithMany("MenuItemAddOns")
                         .HasForeignKey("AddOnId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.MenuItem", "MenuItem")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.MenuItem", "MenuItem")
                         .WithMany("MenuItemAddOns")
                         .HasForeignKey("MenuItemId")
                         .OnDelete(DeleteBehavior.Cascade);
@@ -1932,14 +1932,14 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("MenuItem");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.MenuItemSpiceLevel", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.MenuItemSpiceLevel", b =>
                 {
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.MenuItem", "MenuItem")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.MenuItem", "MenuItem")
                         .WithMany("MenuItemSpiceLevels")
                         .HasForeignKey("MenuItemId")
                         .OnDelete(DeleteBehavior.Cascade);
 
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.SpiceLevel", "SpiceLevel")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.SpiceLevel", "SpiceLevel")
                         .WithMany("MenuItemSpiceLevels")
                         .HasForeignKey("SpiceLevelId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1950,9 +1950,9 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("SpiceLevel");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.Order", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.Order", b =>
                 {
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.RestaurantCustomer", "RestaurantCustomer")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.RestaurantCustomer", "RestaurantCustomer")
                         .WithMany("Orders")
                         .HasForeignKey("RestaurantCustomerId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1969,14 +1969,14 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("Tenant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.OrderItem", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.OrderItem", b =>
                 {
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.MenuItem", "MenuItem")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.MenuItem", "MenuItem")
                         .WithMany()
                         .HasForeignKey("MenuItemId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.Order", "Order")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.Order", "Order")
                         .WithMany("OrderItems")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade);
@@ -1986,9 +1986,9 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("Order");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.OrderItemAddOn", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.OrderItemAddOn", b =>
                 {
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.OrderItem", "OrderItem")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.OrderItem", "OrderItem")
                         .WithMany("OrderItemAddOns")
                         .HasForeignKey("OrderItemId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1997,17 +1997,17 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("OrderItem");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.Payment", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.Payment", b =>
                 {
-                    b.HasOne("RestaurantBotPOC.Domain.Entities.Order", "Order")
+                    b.HasOne("Modules.Restaurant.Domain.Entities.Order", "Order")
                         .WithOne("Payment")
-                        .HasForeignKey("RestaurantBotPOC.Domain.Entities.Payment", "OrderId")
+                        .HasForeignKey("Modules.Restaurant.Domain.Entities.Payment", "OrderId")
                         .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Order");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.RestaurantCustomer", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.RestaurantCustomer", b =>
                 {
                     b.HasOne("RestaurantBotPOC.Platform.Core.Entities.Tenant", "Tenant")
                         .WithMany()
@@ -2018,7 +2018,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("Tenant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.RestaurantTenantSettings", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.RestaurantTenantSettings", b =>
                 {
                     b.HasOne("RestaurantBotPOC.Platform.Core.Entities.Tenant", "Tenant")
                         .WithMany()
@@ -2029,7 +2029,7 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("Tenant");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.TenantPhoneMapping", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.TenantPhoneMapping", b =>
                 {
                     b.HasOne("RestaurantBotPOC.Platform.Core.Entities.Tenant", "Tenant")
                         .WithMany()
@@ -2099,53 +2099,53 @@ namespace RestaurantBotPOC.Persistence.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.AddOn", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.AddOn", b =>
                 {
                     b.Navigation("MenuItemAddOns");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.Cart", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.Cart", b =>
                 {
                     b.Navigation("CartItems");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.CartItem", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.CartItem", b =>
                 {
                     b.Navigation("CartItemAddOns");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.MenuCategory", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.MenuCategory", b =>
                 {
                     b.Navigation("MenuItems");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.MenuItem", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.MenuItem", b =>
                 {
                     b.Navigation("MenuItemAddOns");
 
                     b.Navigation("MenuItemSpiceLevels");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.Order", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.Order", b =>
                 {
                     b.Navigation("OrderItems");
 
                     b.Navigation("Payment");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.OrderItem", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.OrderItem", b =>
                 {
                     b.Navigation("OrderItemAddOns");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.RestaurantCustomer", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.RestaurantCustomer", b =>
                 {
                     b.Navigation("Cart");
 
                     b.Navigation("Orders");
                 });
 
-            modelBuilder.Entity("RestaurantBotPOC.Domain.Entities.SpiceLevel", b =>
+            modelBuilder.Entity("Modules.Restaurant.Domain.Entities.SpiceLevel", b =>
                 {
                     b.Navigation("MenuItemSpiceLevels");
                 });

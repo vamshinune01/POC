@@ -6,8 +6,8 @@ using Microsoft.Extensions.Logging;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Order;
-using RestaurantBotPOC.Domain.Entities;
-using RestaurantBotPOC.Domain.Interfaces;
+using Modules.Restaurant.Domain.Entities;
+using Modules.Restaurant.Domain.Interfaces;
 using RestaurantBotPOC.Platform.Core.Interfaces;
 
 namespace RestaurantBotPOC.Application.Services;

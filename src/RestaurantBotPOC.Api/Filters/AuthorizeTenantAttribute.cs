@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
-using RestaurantBotPOC.Domain.Interfaces;
+using Modules.Restaurant.Domain.Interfaces;
 using RestaurantBotPOC.Platform.Core.Interfaces;
 using RestaurantBotPOC.Persistence.Context;
 

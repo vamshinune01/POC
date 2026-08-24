@@ -6,9 +6,9 @@ using RestaurantBotPOC.Contracts.DTOs.Bot;
 using RestaurantBotPOC.Contracts.DTOs.Cart;
 using RestaurantBotPOC.Contracts.DTOs.RestaurantCustomer;
 using RestaurantBotPOC.Contracts.DTOs.Order;
-using RestaurantBotPOC.Domain.Entities;
-using RestaurantBotPOC.Domain.Enums;
-using RestaurantBotPOC.Domain.Interfaces;
+using Modules.Restaurant.Domain.Entities;
+using Modules.Restaurant.Domain.Enums;
+using Modules.Restaurant.Domain.Interfaces;
 using RestaurantBotPOC.Platform.Core.Interfaces;
 
 namespace RestaurantBotPOC.Application.Services;
@@ -460,11 +460,11 @@ public class BotOrderingService : IBotOrderingService
                 new List<string> { "A phone number is required to look up an order status for this channel." });
         }
 
-        RestaurantBotPOC.Domain.Entities.Order? order;
+        Modules.Restaurant.Domain.Entities.Order? order;
 
         if (tenantId.HasValue)
         {
-            System.Linq.Expressions.Expression<System.Func<RestaurantBotPOC.Domain.Entities.Order, bool>> predicate = string.IsNullOrWhiteSpace(phoneNumber)
+            System.Linq.Expressions.Expression<System.Func<Modules.Restaurant.Domain.Entities.Order, bool>> predicate = string.IsNullOrWhiteSpace(phoneNumber)
                 ? o => o.OrderNumber == orderNumber && !o.IsDeleted && o.TenantId == tenantId.Value
                 : o => o.OrderNumber == orderNumber && !o.IsDeleted && o.TenantId == tenantId.Value &&
                        o.RestaurantCustomer != null && o.RestaurantCustomer.PhoneNumber == phoneNumber;

@@ -2,9 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using RestaurantBotPOC.Application.Interfaces;
-using RestaurantBotPOC.Domain.Entities;
+using Modules.Restaurant.Domain.Entities;
 using RestaurantBotPOC.Platform.Core.Entities;
-using RestaurantBotPOC.Domain.Enums;
+using Modules.Restaurant.Domain.Enums;
 using RestaurantBotPOC.Persistence.Context;
 
 namespace RestaurantBotPOC.Persistence.Seed;

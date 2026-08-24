@@ -5,7 +5,7 @@ using System.Text;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using RestaurantBotPOC.Application.Interfaces;
-using RestaurantBotPOC.Domain.Entities;
+using Modules.Restaurant.Domain.Entities;
 
 namespace RestaurantBotPOC.Infrastructure.Security;
 

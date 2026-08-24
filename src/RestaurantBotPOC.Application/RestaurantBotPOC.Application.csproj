@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\RestaurantBotPOC.Domain\RestaurantBotPOC.Domain.csproj" />
+    <ProjectReference Include="..\Modules.Restaurant.Domain\Modules.Restaurant.Domain.csproj" />
     <ProjectReference Include="..\RestaurantBotPOC.Contracts\RestaurantBotPOC.Contracts.csproj" />
   </ItemGroup>
 

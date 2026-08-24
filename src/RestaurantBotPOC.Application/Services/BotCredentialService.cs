@@ -5,8 +5,8 @@ using RestaurantBotPOC.Contracts.DTOs.BotCredential;
 using RestaurantBotPOC.Platform.Core.Common;
 using RestaurantBotPOC.Platform.Core.Entities;
 using RestaurantBotPOC.Platform.Core.Interfaces;
-using RestaurantBotPOC.Domain.Entities;
-using RestaurantBotPOC.Domain.Interfaces;
+using Modules.Restaurant.Domain.Entities;
+using Modules.Restaurant.Domain.Interfaces;
 
 namespace RestaurantBotPOC.Application.Services;
 

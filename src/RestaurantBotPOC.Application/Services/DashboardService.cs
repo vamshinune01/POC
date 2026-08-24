@@ -4,8 +4,8 @@ using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using RestaurantBotPOC.Contracts.DTOs.Dashboard;
 using RestaurantBotPOC.Contracts.DTOs.Order;
-using RestaurantBotPOC.Domain.Enums;
-using RestaurantBotPOC.Domain.Interfaces;
+using Modules.Restaurant.Domain.Enums;
+using Modules.Restaurant.Domain.Interfaces;
 using RestaurantBotPOC.Platform.Core.Interfaces;
 
 namespace RestaurantBotPOC.Application.Services;

@@ -1,7 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using RestaurantBotPOC.Domain.Entities;
+using Modules.Restaurant.Domain.Entities;
 using RestaurantBotPOC.Persistence.Context;
 using RestaurantBotPOC.Platform.Core.Entities;
 
