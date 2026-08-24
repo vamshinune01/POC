@@ -61,11 +61,16 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPlatformNotificationService, PlatformNotificationService>();
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
 
-        // Default providers - every tenant gets these until they configure a real one via
-        // IIntegrationRegistry. A real adapter (StripePaymentAdapter, TwilioNotificationAdapter,
-        // ...) registers alongside these the same way; nothing else in Platform changes.
+        // Default providers - every tenant gets "Mock" until they configure a real one via
+        // IIntegrationRegistry. "Stripe"/"Twilio" are also selectable today - same fake-charge/
+        // fake-send behavior as "Mock", just shaped like the real provider's data (pi_... /
+        // SM... references) - so a tenant can be configured to look Stripe/Twilio-backed with zero
+        // real credentials or billing. A real adapter later registers under the SAME provider name
+        // ("Stripe", "Twilio"); nothing else in Platform changes.
         services.AddScoped<IPaymentAdapter, MockPaymentAdapter>();
+        services.AddScoped<IPaymentAdapter, MockStripePaymentAdapter>();
         services.AddScoped<INotificationAdapter, MockNotificationAdapter>();
+        services.AddScoped<INotificationAdapter, MockTwilioNotificationAdapter>();
 
         return services;
     }
