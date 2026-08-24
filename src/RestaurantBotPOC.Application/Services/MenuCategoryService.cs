@@ -2,7 +2,7 @@ using AutoMapper;
 using Microsoft.Extensions.Logging;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.Menu;
+using Modules.Restaurant.Contracts.DTOs.Menu;
 using Modules.Restaurant.Domain.Entities;
 using Modules.Restaurant.Domain.Interfaces;
 using RestaurantBotPOC.Platform.Core.Interfaces;

@@ -1,5 +1,5 @@
 using FluentValidation;
-using RestaurantBotPOC.Contracts.DTOs.Customer;
+using Modules.Restaurant.Contracts.DTOs.Customer;
 
 namespace RestaurantBotPOC.Application.Validators.Customer;
 

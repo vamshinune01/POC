@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 using RestaurantBotPOC.Application.Events;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.Order;
+using Modules.Restaurant.Contracts.DTOs.Order;
 using RestaurantBotPOC.Contracts.Platform;
 using Modules.Restaurant.Domain.Entities;
 using Modules.Restaurant.Domain.Enums;

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.Order;
+using Modules.Restaurant.Contracts.DTOs.Order;
 
 namespace RestaurantBotPOC.Api.Controllers;
 

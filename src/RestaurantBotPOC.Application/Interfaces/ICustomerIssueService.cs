@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.Order;
+using Modules.Restaurant.Contracts.DTOs.Order;
 
 namespace RestaurantBotPOC.Application.Interfaces;
 

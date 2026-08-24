@@ -1,4 +1,4 @@
-namespace RestaurantBotPOC.Contracts.DTOs.BotCredential;
+namespace Modules.Restaurant.Contracts.DTOs.BotCredential;
 
 /// <summary>
 /// Model containing parameters required to create a new bot credential.

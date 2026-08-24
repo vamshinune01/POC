@@ -1,5 +1,5 @@
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.Cart;
+using Modules.Restaurant.Contracts.DTOs.Cart;
 
 namespace RestaurantBotPOC.Application.Interfaces;
 

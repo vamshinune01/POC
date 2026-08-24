@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.BotCredential;
+using Modules.Restaurant.Contracts.DTOs.BotCredential;
 using RestaurantBotPOC.Platform.Core.Common;
 using RestaurantBotPOC.Platform.Core.Entities;
 using RestaurantBotPOC.Platform.Core.Interfaces;

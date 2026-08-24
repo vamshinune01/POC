@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.Customer;
+using Modules.Restaurant.Contracts.DTOs.Customer;
 
 namespace RestaurantBotPOC.Api.Controllers;
 

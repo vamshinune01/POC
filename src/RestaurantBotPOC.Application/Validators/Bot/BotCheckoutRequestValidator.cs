@@ -1,5 +1,5 @@
 using FluentValidation;
-using RestaurantBotPOC.Contracts.DTOs.Bot;
+using Modules.Restaurant.Contracts.DTOs.Bot;
 using Modules.Restaurant.Domain.Enums;
 
 namespace RestaurantBotPOC.Application.Validators.Bot;

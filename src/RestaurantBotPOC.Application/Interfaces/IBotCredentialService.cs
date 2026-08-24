@@ -1,5 +1,5 @@
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.BotCredential;
+using Modules.Restaurant.Contracts.DTOs.BotCredential;
 
 namespace RestaurantBotPOC.Application.Interfaces;
 

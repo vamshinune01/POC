@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.Dashboard;
-using RestaurantBotPOC.Contracts.DTOs.Order;
+using Modules.Restaurant.Contracts.DTOs.Dashboard;
+using Modules.Restaurant.Contracts.DTOs.Order;
 using RestaurantBotPOC.Platform.Core.Interfaces;
 
 using RestaurantBotPOC.Api.Filters;

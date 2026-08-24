@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.Bot;
+using Modules.Restaurant.Contracts.DTOs.Bot;
 using RestaurantBotPOC.Contracts.Platform;
 using RestaurantBotPOC.Platform.Core.Interfaces;
 

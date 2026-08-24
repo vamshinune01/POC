@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Modules.Restaurant.Domain\Modules.Restaurant.Domain.csproj" />
     <ProjectReference Include="..\RestaurantBotPOC.Contracts\RestaurantBotPOC.Contracts.csproj" />
+    <ProjectReference Include="..\Modules.Restaurant.Contracts\Modules.Restaurant.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

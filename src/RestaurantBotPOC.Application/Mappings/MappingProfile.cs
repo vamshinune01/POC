@@ -1,11 +1,11 @@
 using System.Linq;
 using AutoMapper;
 using RestaurantBotPOC.Contracts.DTOs.Auth;
-using RestaurantBotPOC.Contracts.DTOs.Menu;
+using Modules.Restaurant.Contracts.DTOs.Menu;
 using RestaurantBotPOC.Contracts.DTOs.Tenant;
 using RestaurantBotPOC.Contracts.DTOs.RestaurantCustomer;
-using RestaurantBotPOC.Contracts.DTOs.Cart;
-using RestaurantBotPOC.Contracts.DTOs.Order;
+using Modules.Restaurant.Contracts.DTOs.Cart;
+using Modules.Restaurant.Contracts.DTOs.Order;
 using Modules.Restaurant.Domain.Entities;
 using RestaurantBotPOC.Platform.Core.Entities;
 

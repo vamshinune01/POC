@@ -1,5 +1,5 @@
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.Menu;
+using Modules.Restaurant.Contracts.DTOs.Menu;
 
 namespace RestaurantBotPOC.Application.Interfaces;
 

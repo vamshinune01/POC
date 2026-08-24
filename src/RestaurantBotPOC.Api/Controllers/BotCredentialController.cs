@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using RestaurantBotPOC.Api.Filters;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.BotCredential;
+using Modules.Restaurant.Contracts.DTOs.BotCredential;
 
 namespace RestaurantBotPOC.Api.Controllers;
 

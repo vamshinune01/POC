@@ -4,7 +4,7 @@ using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using RestaurantBotPOC.Contracts.DTOs.Cart;
+using Modules.Restaurant.Contracts.DTOs.Cart;
 using RestaurantBotPOC.Persistence.Context;
 using RestaurantBotPOC.Tests.Infrastructure;
 using Xunit;

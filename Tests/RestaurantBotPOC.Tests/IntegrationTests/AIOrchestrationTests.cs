@@ -2,7 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.Bot;
+using Modules.Restaurant.Contracts.DTOs.Bot;
 using RestaurantBotPOC.Persistence.Context;
 using RestaurantBotPOC.Tests.Infrastructure;
 using Xunit;

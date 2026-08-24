@@ -1,7 +1,7 @@
 using System.Text.Json;
 using RestaurantBotPOC.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.Bot;
+using Modules.Restaurant.Contracts.DTOs.Bot;
 using RestaurantBotPOC.Contracts.Platform;
 using RestaurantBotPOC.Platform.Core.Interfaces;
 

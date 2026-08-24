@@ -25,6 +25,7 @@
   <ItemGroup>
     <ProjectReference Include="..\RestaurantBotPOC.Persistence\RestaurantBotPOC.Persistence.csproj" />
     <ProjectReference Include="..\Platform.Infrastructure\Platform.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules.Restaurant.Contracts\Modules.Restaurant.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

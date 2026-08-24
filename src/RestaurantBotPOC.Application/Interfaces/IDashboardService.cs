@@ -1,6 +1,6 @@
 using RestaurantBotPOC.Contracts.Common;
-using RestaurantBotPOC.Contracts.DTOs.Dashboard;
-using RestaurantBotPOC.Contracts.DTOs.Order;
+using Modules.Restaurant.Contracts.DTOs.Dashboard;
+using Modules.Restaurant.Contracts.DTOs.Order;
 
 namespace RestaurantBotPOC.Application.Interfaces;
 
