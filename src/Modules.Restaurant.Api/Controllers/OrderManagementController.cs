@@ -6,6 +6,7 @@ using Platform.Application.Interfaces;
 using Modules.Restaurant.Application.Interfaces;
 using RestaurantBotPOC.Contracts.Common;
 using Modules.Restaurant.Contracts.DTOs.Order;
+using RestaurantBotPOC.Platform.Core.Interfaces;
 
 using Modules.Restaurant.Api.Filters;
 
@@ -20,17 +21,23 @@ namespace Modules.Restaurant.Api.Controllers;
 public class OrderManagementController : ControllerBase
 {
     private readonly IOrderService _orderService;
+    private readonly IDashboardService _dashboardService;
     private readonly ICustomerIssueService _issueService;
     private readonly IValidator<UpdateOrderStatusRequest> _statusValidator;
+    private readonly ITenantContext _tenantContext;
 
     public OrderManagementController(
         IOrderService orderService,
+        IDashboardService dashboardService,
         ICustomerIssueService issueService,
-        IValidator<UpdateOrderStatusRequest> statusValidator)
+        IValidator<UpdateOrderStatusRequest> statusValidator,
+        ITenantContext tenantContext)
     {
         _orderService = orderService;
+        _dashboardService = dashboardService;
         _issueService = issueService;
         _statusValidator = statusValidator;
+        _tenantContext = tenantContext;
     }
 
     /// <summary>
@@ -45,17 +52,28 @@ public class OrderManagementController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves complete order details for management review.
+    /// Retrieves complete order details for management review. Uses IDashboardService, not
+    /// IOrderService.GetOrderByIdAsync - that method enforces the order's own CUSTOMER being
+    /// phone/OTP-verified (a customer-self-service IDOR guard), which has nothing to do with this
+    /// endpoint's caller: a RestaurantOwner already authorized for this order's tenant by
+    /// AuthorizeTenantAttribute above. Applying the customer check here made this endpoint 404
+    /// for essentially every real order, since OTP verification is a live, ephemeral session
+    /// state - not something a past order's customer stays "verified" for indefinitely.
     /// </summary>
     [HttpGet("manage/{id:guid}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<OrderDto>))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(BaseResponse))]
     public async Task<IActionResult> GetManagementDetails([FromRoute] Guid id)
     {
-        var result = await _orderService.GetOrderByIdAsync(id);
+        // AuthorizeTenantAttribute has already resolved and set the owning tenant for this order
+        // id before this action runs (see its "OrderManagement" route-id branch), so TenantId is
+        // guaranteed set here for any caller that passed authorization.
+        var result = await _dashboardService.GetOrderDetailAsync(_tenantContext.TenantId!.Value, id);
         if (!result.Success)
         {
-            return NotFound(result);
+            return result.Message == "Access denied."
+                ? Forbid()
+                : NotFound(result);
         }
 
         return Ok(result);

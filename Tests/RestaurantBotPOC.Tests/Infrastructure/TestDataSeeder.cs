@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Modules.Restaurant.Domain.Entities;
+using Modules.Restaurant.Domain.Enums;
 using RestaurantBotPOC.Persistence.Context;
 using RestaurantBotPOC.Platform.Core.Entities;
 using RestaurantBotPOC.Platform.Core.Enums;
@@ -193,6 +194,46 @@ public static class TestDataSeeder
         });
 
         await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Seeds a minimal, valid Order for an existing customer - the customer is deliberately never
+    /// OTP-verified, since the whole point of some tests using this is to confirm a staff-facing
+    /// endpoint does NOT require it (only a customer-self-service endpoint should).
+    /// </summary>
+    public static async Task<Order> CreateOrderAsync(RestaurantBotPOCDbContext db, Guid tenantId, Guid restaurantCustomerId)
+    {
+        var order = new Order
+        {
+            Id = Guid.NewGuid(),
+            TenantId = tenantId,
+            RestaurantCustomerId = restaurantCustomerId,
+            OrderNumber = $"ORD-TEST-{Guid.NewGuid():N}"[..20],
+            Subtotal = 10m,
+            TaxAmount = 1m,
+            TotalAmount = 11m,
+            OrderStatus = OrderStatus.New,
+            PaymentStatus = PaymentStatus.Completed,
+            PaymentMethod = PaymentMethod.Card
+        };
+        db.Orders.Add(order);
+        await db.SaveChangesAsync();
+        return order;
+    }
+
+    public static async Task<User> CreateUserAsync(RestaurantBotPOCDbContext db, string? globalRole = "None")
+    {
+        var user = new User
+        {
+            Username = $"user-{Guid.NewGuid():N}",
+            Email = $"{Guid.NewGuid():N}@test.local",
+            PasswordHash = "not-used-in-tests",
+            Salt = "not-used-in-tests",
+            GlobalRole = globalRole ?? "None"
+        };
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
+        return user;
     }
 
     public static async Task<TenantMembership> CreateTenantMembershipAsync(RestaurantBotPOCDbContext db, Guid userId, Guid tenantId, string role)

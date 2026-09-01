@@ -192,6 +192,13 @@ public class DashboardController : ControllerBase
         if (fromDate == default) fromDate = DateTime.UtcNow.AddDays(-30);
         if (toDate == default) toDate = DateTime.UtcNow;
 
+        // A client-supplied ?fromDate=2026-08-01 model-binds as Kind=Unspecified, which Npgsql
+        // rejects outright against a timestamptz column ("only UTC is supported") - the defaulted
+        // branch above is already Utc and unaffected, but this normalizes both paths the same way
+        // rather than leaving a client-supplied date to crash the request with a 500.
+        fromDate = DateTime.SpecifyKind(fromDate, DateTimeKind.Utc);
+        toDate = DateTime.SpecifyKind(toDate, DateTimeKind.Utc);
+
         var result = await _dashboardService.GetSalesReportAsync(tenantId, fromDate, toDate);
         if (!result.Success)
         {

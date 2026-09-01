@@ -58,9 +58,20 @@ public class JwtTokenGenerator : IJwtTokenGenerator
 
         if (user.TenantMemberships != null)
         {
+            var addedRoles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var membership in user.TenantMemberships.Where(m => m.Status == "Active" && !m.IsDeleted))
             {
                 claims.Add(new Claim("tenant_id", membership.TenantId.ToString()));
+
+                // Without this, a tenant-scoped role (e.g. "RestaurantOwner") only ever lived in
+                // the TenantMembership row itself - AuthorizeTenantAttribute re-checks it there on
+                // every request regardless, but a bare [Authorize(Roles = "RestaurantOwner")] (no
+                // AuthorizeTenant involved, e.g. TenantController's class-level attribute) has
+                // nothing to check against and 403s every real tenant-owner login.
+                if (!string.IsNullOrWhiteSpace(membership.Role) && addedRoles.Add(membership.Role))
+                {
+                    claims.Add(new Claim(ClaimTypes.Role, membership.Role));
+                }
             }
         }
 
